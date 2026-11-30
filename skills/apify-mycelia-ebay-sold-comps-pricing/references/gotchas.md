@@ -26,22 +26,28 @@ apify actors info "mycelia/ebay-sold-comps-intelligence" --json \
   --user-agent apify-awesome-skills/apify-mycelia-ebay-sold-comps-pricing 2>/dev/null
 ```
 
-## The eBay edge refuses datacenter egress (measured 2026-12-01)
+## The eBay edge refuses every route we have reached (measured 2026-12-01)
 
 Every `/sch/` search request we could send returns a **`403` "Error Page | eBay"** (~1.9 KB Akamai
-`reference-id` page), from all four routes tested:
+`reference-id` page), from every one of these routes:
 
-1. local ISP;
+1. a residential ISP exit (`182.52.237.99`, `AS23969 TOT`, Thailand) — refused even at
+   `https://www.ebay.com/`, so it is **not** a datacenter-only rule;
 2. Apify cloud with no proxy;
-3. the Apify Proxy pool — measured exit ASNs were datacenter ranges (`AS49532 Eonix` in Frankfurt,
-   `AS36352 ColoCrossing`/`HostPapa`, `AS264850 TODAS LAS REDES`);
+3. the Apify Proxy pool at `BASIC`, `EXTENDED` and `RESIDENTIAL` — every measured exit was a
+   datacenter range (`AS49532 Eonix` Frankfurt, `AS36352 ColoCrossing` Los Angeles/Dallas,
+   `AS264850 TODAS LAS REDES` New York);
 4. a third-party US server-side fetcher.
 
 `https://ipinfo.io/json` fetched through the *same* proxy returned `200`, so the proxy path works —
 eBay simply refuses those ASNs.
 
-Practical consequence: **enable a residential proxy tier** on the Apify account and select it in
-`proxyConfiguration`, or accept `blocked_by_challenge: true`. Do not report "no data" as a parser bug.
+Two traps while chasing this. `proxyConfiguration.proxyCountries` pining is **not honoured** — a
+`GB`-pinned run exited on a US IP — and asking for the `RESIDENTIAL` tier on an account where it is
+not enabled produces **no error**, it just uses the datacenter pool. So verify the exit ASN (fetch
+`https://ipinfo.io/json` with `debugSaveRawHtml: true`), never the tier name. A **US/UK residential
+exit is the one configuration still untested**; until one is available, accept
+`blocked_by_challenge: true` and never report "no data" as a parser bug.
 
 If eBay's official Browse API is available to the account, `soldItems` requests are the better route
 for production quote engines — this Actor exists for the scraping-shaped case.

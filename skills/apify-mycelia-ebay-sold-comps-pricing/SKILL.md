@@ -43,10 +43,9 @@ Out of scope (the boundary):
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
-- **Residential proxy entitlement.** eBay's edge refuses datacenter egress (measured, see
-  `references/gotchas.md`), so a live run needs `proxyConfiguration` with a residential tier enabled on
-  your Apify account. Without it the run still finishes in a few seconds and costs nothing, but returns
-  `blocked_by_challenge: true` instead of rows.
+- **An egress eBay accepts.** eBay's edge currently refuses every route we have reached — including a
+  residential ISP exit (measured, see `references/gotchas.md`). A run without accepted egress still
+  finishes in a few seconds and costs nothing, but returns `blocked_by_challenge: true` instead of rows.
 
 ## Workflow
 
