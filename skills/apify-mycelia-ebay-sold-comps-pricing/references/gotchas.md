@@ -49,6 +49,28 @@ not enabled produces **no error**, it just uses the datacenter pool. So verify t
 exit is the one configuration still untested**; until one is available, accept
 `blocked_by_challenge: true` and never report "no data" as a parser bug.
 
+## What has already been ruled out (measured 2026-12-01, Actor `0.2`)
+
+Do not try to solve the block with request shape. The same byte-identical 1,896 B Akamai error page
+comes back from all 8 TLS/browser profiles (including an explicit HTTP/1.1 fallback), after a
+same-session homepage cookie warm-up with `Referer`, on `m.ebay.com`, and as `&_rss=1`.
+`https://ipinfo.io/json` fetched through those same sessions returns `200`, so the fetch layer is fine.
+
+Error values you will see, and what they mean:
+
+- `blocked_by_challenge` — Akamai refused the request. Run `debugSaveRawHtml: true` and read
+  `RAW_HTML_00_0_sold_p1` (and the `..._sold_p1_mobile` / `..._sold_p1_rss` fallbacks) before
+  assuming the parser broke. Blocked runs are charged `$0`.
+- `blocked_<profile>` (e.g. `blocked_firefox_h1`) — which profile gave up last; useful only for
+  proving the profile matrix was exhausted.
+- `signin_wall_redirect` — you got **past** Akamai and eBay wants a signed-in session. Pass the
+  optional `sessionCookie` input (a `Cookie:` header string from your browser session). This value
+  has never been observed from our egress, so do not claim it as eBay behaviour you measured.
+
+Do not plan on eBay's official API either: the Finding API — including `findCompletedItems`, the
+only call that returned sold items — was decommissioned on 2025-02-05, Browse returns active listings
+only, and `Marketplace Insights` is eligibility-restricted.
+
 If eBay's official Browse API is available to the account, `soldItems` requests are the better route
 for production quote engines — this Actor exists for the scraping-shaped case.
 
