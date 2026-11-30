@@ -51,10 +51,37 @@ This skill calls the author-maintained paid Pay-Per-Event Actor `mellowbot/corpo
 
 ### Option A: Apify CLI (Recommended)
 
-```bash
+~~~bash
 apify actors call "mellowbot/corporate-ecommerce-brand-database" \
   -i '{"platforms":["shopify","shopify_plus"],"businessModels":["OWN_BRAND_DTC"],"requiredApps":["Klaviyo","Recharge"],"verifiedCorporateOnly":true,"maxResults":25}' \
   --max-total-charge-usd 0.25 \
   --json \
   --user-agent apify-awesome-skills/apify-corporate-ecommerce-brand-database \
   2>/dev/null
+~~~
+
+### Option B: Streamable HTTP MCP (`query_ecommerce_brands`)
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "query_ecommerce_brands",
+    "arguments": {
+      "platforms": ["shopify_plus"],
+      "businessModels": ["OWN_BRAND_DTC"],
+      "requiredApps": ["Klaviyo"],
+      "verifiedCorporateOnly": true,
+      "maxResults": 20
+    }
+  }
+}
+~~~
+
+## Caveats & Troubleshooting
+
+- **Zero rows returned:** Drop one restrictive filter (such as `requireRoleEmail` or a multi-app `requiredApps` combination) and retry with `maxResults: 25`.
+- **Payload size in Standby mode:** Standby HTTP `/query` responses stay under `200 KB` before billing for Clay and spreadsheet cell compatibility; use batch runs for large exports.
+- **Compliance:** Returns corporate storefront metadata and generic corporate role inboxes only.
