@@ -29,7 +29,8 @@ Out of scope (the boundary):
 ## Prerequisites
 
 - Apify account ([sign up](https://apify.com))
-- Authentication via one of:
+- Either the Apify MCP connector already connected in the assistant, or the Apify CLI
+- CLI authentication via one of:
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
@@ -51,7 +52,7 @@ How to choose:
 ## Workflow
 
 1. **Pin down the market.** Ask for country and language if the user did not give them. Volumes differ a lot by country, and an empty `geo` means worldwide. Do not guess a country.
-2. **Pick the Actor and mode** from the routing table.
+2. **Pick the Actor and mode** from the routing table. If the Apify MCP tools are available, run it through the connector (see below); otherwise use the Apify CLI.
 3. **Estimate the cost** as rows times price (see Cost). Tell the user the estimate. Ask for confirmation above about $5.
 4. **Fetch the input schema if you need a field not shown here:**
 
@@ -141,16 +142,19 @@ Both Actors charge per row returned, plus a run start fee of $0.00005. There is 
 
 Set `maxIdeas` or `maxKeywordsPerSeed` on every expanding run. More cost traps and error recovery: [references/gotchas.md](references/gotchas.md).
 
-## Run it from an MCP client instead
+## Run it through the Apify MCP connector
 
-Both Actors are Server Actors, so the hosted Apify MCP server exposes each one as a tool that answers in a single request, with the rows in the response and no run to wait for:
+Use this route first when the Apify MCP tools are available, and always when there is no terminal (for example in a chat app). Both Actors are Server Actors: one request returns the rows in the response, with no run to wait for and no dataset to fetch.
 
-`https://mcp.apify.com/?tools=aitorsm/keyword-volume,aitorsm/keyword-fanout`
+With the standard Apify connector (`https://mcp.apify.com`), call the tool `send-server-actor-request`:
 
-- `aitorsm--keyword-volume`: `POST /volume` with `{"keywords":[...],"geo":"us","language":"en"}`, or `POST /ideas` with `{"seeds":[...],"maxIdeas":50}`. Set `includeTrend` to false when the monthly series is not needed.
-- `aitorsm--keyword-fanout`: `POST /keywords` with `{"seeds":[...]}`, up to 10 seeds.
+- Volume and CPC: `actor: "aitorsm/keyword-volume"`, `method: "POST"`, `path: "/volume"`, `body: {"keywords":[...],"geo":"us","language":"en"}`. Add `"includeTrend": false` when the monthly series is not needed.
+- Related keywords: same Actor, `path: "/ideas"`, `body: {"seeds":[...],"maxIdeas":50,"geo":"gb","language":"en"}`.
+- Long-tail searches and questions: `actor: "aitorsm/keyword-fanout"`, `method: "POST"`, `path: "/keywords"`, `body: {"seeds":[...],"maxKeywordsPerSeed":100}`, up to 10 seeds.
 
-The prices are the same. Prefer the CLI run for long lists: an MCP tool response has a size limit, a dataset does not.
+A connector limited to these two Actors (`https://mcp.apify.com/?tools=aitorsm/keyword-volume,aitorsm/keyword-fanout`) exposes them as the tools `aitorsm--keyword-volume` and `aitorsm--keyword-fanout`, which take the same `method`, `path` and `body`.
+
+The prices are the same on both routes. Use the CLI run for long lists: an MCP tool response has a size limit, a dataset does not.
 
 ## Troubleshooting
 
