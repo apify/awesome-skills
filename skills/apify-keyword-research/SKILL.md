@@ -124,7 +124,7 @@ apify datasets get-items "DATASET_ID" --format json \
 
 ## Output fields
 
-`aitorsm/keyword-volume`, one row per keyword: `keyword`, `search_volume` (average monthly searches), `cpc`, `competition` (`LOW`, `MEDIUM`, `HIGH`), `competition_index` (0 to 100), `low_top_of_page_bid`, `high_top_of_page_bid`, `monthly_searches[]` (each with `year`, `month`, `monthly_searches`), `close_variants[]`, `spell`.
+`aitorsm/keyword-volume`, one row per keyword: `keyword`, `search_volume` (average monthly searches), `cpc` (USD), `competition` (`LOW`, `MEDIUM`, `HIGH`), `competition_index` (0 to 100), `low_top_of_page_bid`, `high_top_of_page_bid` (both USD), `monthly_searches[]` (each with `year`, `month`, `monthly_searches`), `close_variants[]`, `spell`.
 
 `aitorsm/keyword-fanout`, one row per keyword: `seed`, `keyword`, `bucket` (`question`, `longtail` and others), `intent` (`informational`, `commercial` and others), `sources[]`, `regions[]`, `best_rank`, `cluster_id`, `is_cluster_representative`. With `enrichVolume` it adds `search_volume`, `cpc`, `competition`, `competition_index` and `opportunity_score`.
 
