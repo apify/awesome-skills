@@ -43,9 +43,11 @@ Out of scope (the boundary):
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
-- **JavaScript-capable egress.** eBay refuses `/sch/` and `LH_Sold=1` specifically, and measures the same
-  blockade from US residential too (see `references/gotchas.md`), so plain HTTP cannot earn sold rows today.
-  A blocked run still finishes in seconds and costs nothing, returning `blocked_by_challenge: true`.
+- **A route that eBay will answer.** It does not: eBay refuses `/sch/` and `LH_Sold=1` specifically, and the
+  refusal has been measured from datacenter egress, US residential egress **and** a real headless browser
+  (Actor `0.5` ships `fetchEngine: "browser"`, which launches branded Chrome — see
+  `references/gotchas.md`). A blocked run still finishes in seconds and costs nothing, returning
+  `blocked_by_challenge: true` (http) or `blocked_browser_chrome` (browser).
 
 ## Workflow
 
@@ -56,7 +58,9 @@ Out of scope (the boundary):
 2. Write the input: `queries` (product names / models / UPCs) or `searchUrls` (pre-filtered eBay URLs),
    plus `marketplace` (default `EBAY_US`; also UK, DE, CA, AU, FR, IT, ES, NL, IE), `condition`
    (`ANY`, `NEW`, `OPEN_BOX`, `USED`, `FOR_PARTS`), `maxSoldItemsPerQuery` (default 60, max 240),
-   `feeRatePct` (default 13.25 + $0.40/order) and `targetRoiPct` (default 25).
+   `feeRatePct` (default 13.25 + $0.40/order), `targetRoiPct` (default 25) and — only if you want the browser
+   instead of plain HTTP — `fetchEngine` (`http` default, `browser`; it adds ~30 s and proxy bandwidth, and it
+   is not the unlock, see `references/gotchas.md`).
 3. Run it and read the **KV summary**, not just the dataset:
 
 ```bash

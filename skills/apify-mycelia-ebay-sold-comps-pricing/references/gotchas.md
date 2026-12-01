@@ -45,11 +45,10 @@ eBay simply refuses those ASNs.
 Two traps while chasing this. `proxyConfiguration.proxyCountries` pining is **not honoured** — a
 `GB`-pinned run exited on a US IP — and asking for the `RESIDENTIAL` tier on an account where it is
 not enabled produces **no error**, it just uses the datacenter pool. So verify the exit ASN (fetch
-`https://ipinfo.io/json` with `debugSaveRawHtml: true`), never the tier name. A **US/UK residential
-exit is the one configuration still untested**; until one is available, accept
-`blocked_by_challenge: true` and never report "no data" as a parser bug.
+`https://ipinfo.io/json` with `debugSaveRawHtml: true`), never the tier name. **US residential is now measured, and it is not the
+unlock**; expect `blocked_by_challenge: true` and never report "no data" as a parser bug.
 
-## What has already been ruled out (measured 2026-12-01, Actor `0.2` → `0.4`)
+## What has already been ruled out (measured 2026-12-01, Actor `0.2` → `0.5.2`)
 
 Do not try to solve the block with request shape **or with egress**. What is measured, in the field:
 
@@ -57,14 +56,18 @@ Do not try to solve the block with request shape **or with egress**. What is mea
   Akamai error page, while `https://www.ebay.com/` returns `200` (400 KB, real `s-card` markup) and
   `/itm/...` returns a served `404` from the same session and IP.
 - **Egresses tested:** free proxy pool (datacenter `AS49532`/`AS264850`/`AS36352`), a Thai ISP exit, and
-  **US residential** (`AS7922 Comcast`, Frontier). Residential returns `200` for `/` and the same `403` for
-  `/sch/`, so **residential is not the unlock** — do not pay for it expecting sold rows.
+  **US residential** (`AS7922 Comcast`, Frontier, `AS11426 Charter`). Residential returns `200` for `/` and the
+  same `403` for `/sch/`, so **residential is not the unlock** — do not pay for it expecting sold rows.
 - **Profiles:** Chrome **and** Firefox fail identically (also HTTP/1.1 vs HTTP/2).
 - **Cookies:** the same-session warm-up fetches `/` with `200` first, so the search request carries fresh
   first-party cookies anyway.
 - **Formats/hosts:** `&_rss=1`, `/sch/ebay.ajax`, `m.ebay.com` (redirects back to `www`) all refused.
 - The 403 page ships an Akamai **bot-sensor script** (`<script src="/K1BQUD...?v=<uuid>">`), i.e. it wants
-  JavaScript. That is the remaining lever (a headless browser), not headers or proxies.
+  JavaScript — but **a real browser is not the unlock either.** `fetchEngine: "browser"` (Actor `0.5`) runs
+  headless Chrome; branded Chrome `158.0.8127.88` launched on verified US residential still returned `403` on
+  `/sch/i.html?...LH_Sold=1...` and on the *active-listings* URL (`0` rows, `$0` charged). A genuine consumer
+  residential exit serves active listings as `200`, so `/sch/` is **egress-reputation**-dependent on top of
+  endpoint-specific — which also means "just parse active listings" is not automatically safe.
 
 Proxy configuration keys are a trap of their own: Apify honours `apifyProxyGroups` and `apifyProxyCountry`
 **only**. `proxyCountries`, `groups` etc. are silently ignored and give the datacenter pool with no error —
@@ -78,8 +81,9 @@ Error values you will see, and what they mean:
 - `blocked_<profile>` (e.g. `blocked_chrome`) — which profile gave up last; useful only for proving the
   profile matrix was exhausted.
 - `signin_wall_redirect` — you got **past** the edge and eBay wants a signed-in session. Pass the optional
-  `sessionCookie` input (a `Cookie:` header string from your browser session). It has **never** been
-  observed from our egress, so do not claim it as eBay behaviour you measured.
+  `sessionCookie` input (a `Cookie:` header string from your browser session). Observed once from a local
+  branded-Chrome fetch of the sold URL (`...eBayISAPI.dll?SignIn...&sgfl=srch`) and parsed as `0` rows; never
+  observed from Apify egress, so do not treat it as a measured Apify-path behaviour.
 
 Do not plan on eBay's official API either: the Finding API — including `findCompletedItems`, the
 only call that returned sold items — was decommissioned on 2025-02-05, Browse returns active listings
