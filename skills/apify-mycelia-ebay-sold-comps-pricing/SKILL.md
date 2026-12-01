@@ -43,9 +43,9 @@ Out of scope (the boundary):
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
-- **An egress eBay accepts.** eBay's edge currently refuses every route we have reached — including a
-  residential ISP exit (measured, see `references/gotchas.md`). A run without accepted egress still
-  finishes in ~15 s and costs nothing, but returns `blocked_by_challenge: true` instead of rows.
+- **JavaScript-capable egress.** eBay refuses `/sch/` and `LH_Sold=1` specifically, and measures the same
+  blockade from US residential too (see `references/gotchas.md`), so plain HTTP cannot earn sold rows today.
+  A blocked run still finishes in seconds and costs nothing, returning `blocked_by_challenge: true`.
 
 ## Workflow
 

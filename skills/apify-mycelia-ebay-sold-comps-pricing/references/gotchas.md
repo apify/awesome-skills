@@ -49,23 +49,37 @@ not enabled produces **no error**, it just uses the datacenter pool. So verify t
 exit is the one configuration still untested**; until one is available, accept
 `blocked_by_challenge: true` and never report "no data" as a parser bug.
 
-## What has already been ruled out (measured 2026-12-01, Actor `0.2`)
+## What has already been ruled out (measured 2026-12-01, Actor `0.2` → `0.4`)
 
-Do not try to solve the block with request shape. The same byte-identical 1,896 B Akamai error page
-comes back from all 8 TLS/browser profiles (including an explicit HTTP/1.1 fallback), after a
-same-session homepage cookie warm-up with `Referer`, on `m.ebay.com`, and as `&_rss=1`.
-`https://ipinfo.io/json` fetched through those same sessions returns `200`, so the fetch layer is fine.
+Do not try to solve the block with request shape **or with egress**. What is measured, in the field:
+
+- The block is **endpoint-specific**: every `/sch/` path and every URL carrying `LH_Sold=1` gets the ~1.9 KB
+  Akamai error page, while `https://www.ebay.com/` returns `200` (400 KB, real `s-card` markup) and
+  `/itm/...` returns a served `404` from the same session and IP.
+- **Egresses tested:** free proxy pool (datacenter `AS49532`/`AS264850`/`AS36352`), a Thai ISP exit, and
+  **US residential** (`AS7922 Comcast`, Frontier). Residential returns `200` for `/` and the same `403` for
+  `/sch/`, so **residential is not the unlock** — do not pay for it expecting sold rows.
+- **Profiles:** Chrome **and** Firefox fail identically (also HTTP/1.1 vs HTTP/2).
+- **Cookies:** the same-session warm-up fetches `/` with `200` first, so the search request carries fresh
+  first-party cookies anyway.
+- **Formats/hosts:** `&_rss=1`, `/sch/ebay.ajax`, `m.ebay.com` (redirects back to `www`) all refused.
+- The 403 page ships an Akamai **bot-sensor script** (`<script src="/K1BQUD...?v=<uuid>">`), i.e. it wants
+  JavaScript. That is the remaining lever (a headless browser), not headers or proxies.
+
+Proxy configuration keys are a trap of their own: Apify honours `apifyProxyGroups` and `apifyProxyCountry`
+**only**. `proxyCountries`, `groups` etc. are silently ignored and give the datacenter pool with no error —
+which is how "we tried residential" was wrong twice before we noticed.
 
 Error values you will see, and what they mean:
 
-- `blocked_by_challenge` — Akamai refused the request. Run `debugSaveRawHtml: true` and read
-  `RAW_HTML_00_0_sold_p1` (and the `..._sold_p1_mobile` / `..._sold_p1_rss` fallbacks) before
-  assuming the parser broke. Blocked runs are charged `$0`.
-- `blocked_<profile>` (e.g. `blocked_firefox_h1`) — which profile gave up last; useful only for
-  proving the profile matrix was exhausted.
-- `signin_wall_redirect` — you got **past** Akamai and eBay wants a signed-in session. Pass the
-  optional `sessionCookie` input (a `Cookie:` header string from your browser session). This value
-  has never been observed from our egress, so do not claim it as eBay behaviour you measured.
+- `blocked_by_challenge` — eBay refused this query; it is **not** billed. Run `debugSaveRawHtml: true` and
+  read `RAW_HTML_00_0_sold_p1` (plus the `..._sold_p1_mobile` / `..._sold_p1_rss` fallbacks) before assuming
+  the parser broke.
+- `blocked_<profile>` (e.g. `blocked_chrome`) — which profile gave up last; useful only for proving the
+  profile matrix was exhausted.
+- `signin_wall_redirect` — you got **past** the edge and eBay wants a signed-in session. Pass the optional
+  `sessionCookie` input (a `Cookie:` header string from your browser session). It has **never** been
+  observed from our egress, so do not claim it as eBay behaviour you measured.
 
 Do not plan on eBay's official API either: the Finding API — including `findCompletedItems`, the
 only call that returned sold items — was decommissioned on 2025-02-05, Browse returns active listings
