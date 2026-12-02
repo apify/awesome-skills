@@ -38,7 +38,7 @@ Out of scope (the boundary):
 2. Check the live input schema:
    `apify actors info "improved_gravity_qb7/greenhouse-lever-ashby-personio-jobs-scraper" --input --user-agent apify-awesome-skills/apify-ats-jobs-scraper 2>/dev/null`
 3. Run with a cap, confirming cost with the user when it may be large:
-   `apify actors call improved_gravity_qb7/greenhouse-lever-ashby-personio-jobs-scraper --input '{"companies":["greenhouse:stripe","https://jobs.lever.co/spotify"],"postedWithinDays":7,"maxJobs":200}' --user-agent apify-awesome-skills/apify-ats-jobs-scraper --json 2>/dev/null`
+   `apify actors call improved_gravity_qb7/greenhouse-lever-ashby-personio-jobs-scraper --input '{"companies":["greenhouse:stripe","https://jobs.lever.co/spotify"],"postedWithinDays":7,"maxJobs":200,"maxJobsPerCompany":100}' --user-agent apify-awesome-skills/apify-ats-jobs-scraper --json 2>/dev/null`
 4. Read the items from the run's default dataset. Read `RUN_SUMMARY` from its key-value store to tell the user which boards were missing, throttled or failed.
 
 For scheduled monitoring, save the call as an Apify task with `"newJobsOnly": true`: each run then returns, and charges, only jobs not returned before.
@@ -49,7 +49,7 @@ id, system, board, company, title, location, country, countries[], remote, depar
 
 ## Cost and traps
 
-From $0.0015 to $0.003 per job returned depending on the Apify plan; jobs removed by filters and failed boards are free. Always set `maxJobs`: a large employer board can hold thousands of jobs. Use `includeDescription:false` for smaller records (SmartRecruiters and Workday need one extra request per job for descriptions and pay).
+From $0.0015 to $0.003 per job returned depending on the Apify plan; jobs removed by filters and failed boards are free. Always set `maxJobs`: a large employer board can hold thousands of jobs. It is one cap for the whole run, filled in list order, so a large first company can use all of it: with more than one company also set `maxJobsPerCompany`. Use `includeDescription:false` for smaller records (SmartRecruiters and Workday need one extra request per job for descriptions and pay).
 
 ## Failure modes
 
