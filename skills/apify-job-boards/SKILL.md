@@ -1,6 +1,6 @@
 ---
 name: apify-job-boards
-description: Pull job postings from many boards in one run and prepare one validated, deduplicated table. Routes "find jobs / scrape job postings / build a job list / monitor new jobs / track a company's careers page / scrape LinkedIn jobs" requests to a multi-board job scraper (LinkedIn, Indeed, Glassdoor, The Muse plus keyless boards), a remote-only aggregator (RemoteOK, We Work Remotely, Remotive, Jobicy, Himalayas, HN Who is hiring) or a LinkedIn-only scraper (several titles and up to 25 places per run, or pasted LinkedIn job-search URLs), with output-locality checks, per-board raw/qualified/deduplicated counts, only-new-jobs monitoring, per-board caps and honest cost estimates. Use when the user asks to scrape jobs across job boards, get Indeed or Glassdoor postings without an API key, scrape LinkedIn jobs only or from a pasted LinkedIn search URL, collect remote developer jobs, watch a company's Greenhouse/Lever/Ashby careers page, or set up a daily new-jobs alert.
+description: Pull job postings from many boards in one run and prepare one validated, deduplicated table. Routes "find jobs / scrape job postings / build a job list / monitor new jobs / track a company's careers page / scrape LinkedIn jobs" requests to a multi-board job scraper (LinkedIn, Indeed, Glassdoor plus keyless boards), a remote-only aggregator (RemoteOK, We Work Remotely, Remotive, Jobicy, Himalayas, HN Who is hiring) or a LinkedIn-only scraper (several titles and up to 25 places per run, or pasted LinkedIn job-search URLs), with output-locality checks, per-board raw/qualified/deduplicated counts, only-new-jobs monitoring, per-board caps and honest cost estimates. Use when the user asks to scrape jobs across job boards, get Indeed or Glassdoor postings without an API key, scrape LinkedIn jobs only or from a pasted LinkedIn search URL, collect remote developer jobs, watch a company's Greenhouse/Lever/Ashby careers page, or set up a daily new-jobs alert.
 author: Zakariae (Flash Scrape) — routes to Actors built by the author; no affiliate or referral parameters
 author_url: https://github.com/ZAKRIAZ
 metadata:
@@ -75,8 +75,8 @@ Optional follow-ups, only if the user raises them: posted-within window, salary 
 
 | User need | Actor ID | Tier | Best for |
 |-----------|----------|------|----------|
-| Jobs by role + location across the big boards | `flash_scraper/multi-jobboard-scraper` | community | Store title "Job Board Scraper: LinkedIn, Indeed, Glassdoor Job Postings API"; LinkedIn, Indeed, Glassdoor, The Muse by default; 8 more keyless boards optional; returns raw candidates that still require locality and vacancy-identity validation |
-| Remote-only jobs from the remote boards | `flash_scraper/remote-job-aggregator` | community | RemoteOK, We Work Remotely, Working Nomads, DevITjobs, The Muse, Remotive, Jobicy, Himalayas, HN "Who is hiring", Arbeitnow (opt-in); no LinkedIn, Indeed or Glassdoor |
+| Jobs by role + location across the big boards | `flash_scraper/multi-jobboard-scraper` | community | Store title "Job Board Scraper: LinkedIn, Indeed, Glassdoor Job Postings API"; LinkedIn, Indeed, Glassdoor by default; 8 more keyless boards optional; returns raw candidates that still require locality and vacancy-identity validation |
+| Remote-only jobs from the remote boards | `flash_scraper/remote-job-aggregator` | community | RemoteOK, We Work Remotely, Working Nomads, DevITjobs, Remotive, Jobicy, Himalayas, HN "Who is hiring", Arbeitnow (opt-in); no LinkedIn, Indeed or Glassdoor |
 | LinkedIn jobs only, several titles and up to 25 places per run | `flash_scraper/linkedin-jobs-scraper` | community | Seniority checked on each job page; `applicants`, `job_score` and the job page's base-pay range; cheapest per row |
 | A LinkedIn job-search URL the user pasted | `flash_scraper/linkedin-jobs-scraper` with `searchUrls` | community | The URL's keywords, place, distance, date, company, Easy Apply and under-10-applicants filters are sent as-is; `f_PP` cities are searched one by one; filters LinkedIn's public search ignores are checked by the Actor or named in the run status |
 | Watch named companies' careers pages | `flash_scraper/multi-jobboard-scraper` with `atsCompanies` and `"sites": []` | community | Greenhouse, Lever, Ashby, Recruitee, BambooHR and Workable boards read directly, up to 20 companies per run; combine with `onlyNewJobs` for a daily alert |
@@ -102,15 +102,15 @@ Check the live input schema before building input (fields change; the schema win
 {
   "searchTerm": "data analyst",
   "location": "Chicago, IL",
-  "sites": ["linkedin", "indeed", "glassdoor", "muse"],
+  "sites": ["linkedin", "indeed", "glassdoor"],
   "maxResults": 20,
   "countryIndeed": "usa",
   "strictKeywordMatch": true
 }
 ```
 
-- `sites` accepts: `linkedin`, `indeed`, `glassdoor`, `muse`, `remotive`, `jobicy`, `himalayas`, `hn_hiring`, `devitjobs_us`, `remoteok`, `weworkremotely`, `working_nomads`, and `naukri` / `bdjobs` for a place in India / Bangladesh only (any other location bills nothing on that board). Leave out `google`, `zip_recruiter`, `bayt` (blocked at the source) and `devitjobs_uk` (discontinued upstream): they stay in the enum, return nothing, bill nothing, and the run status names them.
-- `maxResults` is **per board** (1–500), so 4 boards × 20 = up to 80 rows before deduplication; each term × location pair and each `atsCompanies` company gets its own cap.
+- `sites` accepts: `linkedin`, `indeed`, `glassdoor`, `remotive`, `jobicy`, `himalayas`, `hn_hiring`, `devitjobs_us`, `devitjobs_uk`, `remoteok`, `weworkremotely`, `working_nomads`, and `naukri` / `bdjobs` for a place in India / Bangladesh only (any other location bills nothing on that board). Leave out `google`, `zip_recruiter` and `bayt` (blocked at the source; they stay in the enum, return nothing, bill nothing, and the run status names them) and `muse` (The Muse closed its public API in November 2026; still accepted, never searched or billed).
+- `maxResults` is **per board** (1–500), so 3 boards × 20 = up to 60 rows before deduplication; each term × location pair and each `atsCompanies` company gets its own cap.
 - `strictKeywordMatch: true` drops rows whose title and description never mention the search term (LinkedIn in particular returns loosely related postings). Filtered rows are not billed.
 - `isRemote: true` restricts to remote postings and, when `sites` is the default four, auto-adds the seven remote-only boards.
 - Several roles or cities: use `searchTerms` / `locations` arrays instead of the singular fields (up to 5 terms, 10 places and 50 term × place searches per run; extras are named in `RUN_SUMMARY`, not run).
@@ -167,11 +167,11 @@ Check the live input schema before building input (fields change; the schema win
 - A URL that is not a job search (a `/jobs/view/` posting, a `/jobs/collections/` page, a company page, an Indeed or Glassdoor URL, a `lnkd.in` link) is not run, is named with its reason and bills nothing; if no URL can run, the run stops without falling back to `searchQueries`. Indeed and Glassdoor search URLs go to the multi-board scraper's `searchUrls`.
 - Card filters, `minSalary`, `onlyNewJobs` and `webhookUrl` still apply on top of every URL; with `onlyNewJobs` the memory follows each URL's search filters, not its tracking parameters, so a re-copied URL keeps its memory.
 
-**Cost, stated before the run.** All three Actors bill per delivered row plus a $0.00005 start fee per run; filtered and deduplicated rows are not billed. Read the current price from the Store Pricing tab (the schema fetch in Step 2 also returns the `pricingInfos` records; the last one whose `startedAt` has passed is in force). At the time of writing (live records read 2026-11-02) the free-plan rate is $0.005 per job on the multi-board scraper, $0.003 on the remote aggregator and $0.002 on the LinkedIn-only scraper; paid plans pay the same or less. So a first multi-board run of 4 boards × 20 rows costs at most about $0.40 and usually less after deduplication; a 100-row remote run at most $0.30; the LinkedIn example (2 queries × 10) at most $0.04 and the pasted-URL example (1 URL × 50) at most $0.10; the Stripe and OpenAI watch's first run at most $0.50 (2 companies × 50), and each later run $0.005 per new posting. If the user asks for more than 500 rows, say the number and confirm before running.
+**Cost, stated before the run.** All three Actors bill per delivered row plus a $0.00005 start fee per run; filtered and deduplicated rows are not billed. Read the current price from the Store Pricing tab (the schema fetch in Step 2 also returns the `pricingInfos` records; the last one whose `startedAt` has passed is in force). At the time of writing (live records read 2026-11-02) the free-plan rate is $0.005 per job on the multi-board scraper, $0.003 on the remote aggregator and $0.002 on the LinkedIn-only scraper; paid plans pay the same or less. So a first multi-board run of 3 boards × 20 rows costs at most about $0.30 and usually less after deduplication; a 100-row remote run at most $0.30; the LinkedIn example (2 queries × 10) at most $0.04 and the pasted-URL example (1 URL × 50) at most $0.10; the Stripe and OpenAI watch's first run at most $0.50 (2 companies × 50), and each later run $0.005 per new posting. If the user asks for more than 500 rows, say the number and confirm before running.
 
 ### Step 4: Run and wait
 
-    apify actors call "flash_scraper/multi-jobboard-scraper" -i '{"searchTerm":"data analyst","location":"Chicago, IL","sites":["linkedin","indeed","glassdoor","muse"],"maxResults":20,"strictKeywordMatch":true}' \
+    apify actors call "flash_scraper/multi-jobboard-scraper" -i '{"searchTerm":"data analyst","location":"Chicago, IL","sites":["linkedin","indeed","glassdoor"],"maxResults":20,"strictKeywordMatch":true}' \
       --json \
       --user-agent apify-awesome-skills/apify-job-boards \
       2>/dev/null
@@ -196,7 +196,7 @@ Check the live input schema before building input (fields change; the schema win
       --user-agent apify-awesome-skills/apify-job-boards \
       2>/dev/null
 
-The last command is the company watch's baseline run; run the same input daily with an Apify schedule to receive only new postings. Typical durations: a 4-board, 20-per-board multi-board run finishes in about a minute, and a one-company `atsCompanies` call with `"sites": []` returned rows in well under a minute; the remote aggregator answers a 20-row query on the four single-request boards in a few seconds and took 84 s across all ten boards; the LinkedIn-only scraper reads about one job page per second after the search (10 full rows in 9 s). The JSON output contains `defaultDatasetId`; fetch the rows with:
+The last command is the company watch's baseline run; run the same input daily with an Apify schedule to receive only new postings. Typical durations: a 3-board, 20-per-board multi-board run finishes in about a minute, and a one-company `atsCompanies` call with `"sites": []` returned rows in well under a minute; the remote aggregator answers a 20-row query on the four single-request boards in a few seconds and took 84 s across all ten boards; the LinkedIn-only scraper reads about one job page per second after the search (10 full rows in 9 s). The JSON output contains `defaultDatasetId`; fetch the rows with:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-job-boards 2>/dev/null
