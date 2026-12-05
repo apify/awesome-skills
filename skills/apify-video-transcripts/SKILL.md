@@ -9,7 +9,7 @@ description: >
   video into notes", or needs transcripts of a batch of video URLs for research or RAG. No login
   to the video platforms is needed. Out of scope: transcribing local audio or video files,
   downloading the video itself, private or removed videos, and reading comments.
-author: Pom Labs
+author: Trawlyard
 author_url: https://github.com/pomexplica
 metadata:
   category: data-extraction
@@ -20,7 +20,7 @@ metadata:
 
 Returns the spoken text of public videos as JSON, one item per URL.
 
-Author: Pom Labs. Disclosure: both routed Actors are built by the author and are paid per result.
+Author: Trawlyard. Disclosure: both routed Actors are built by the author and are paid per result.
 
 ## Example prompts
 
