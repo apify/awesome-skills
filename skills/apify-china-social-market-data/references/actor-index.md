@@ -5,7 +5,7 @@ All four Actors are published by `alexsyin` (the skill author), use pay-per-even
 | Platform | User intent | Actor ID | Tier | Notes |
 |----------|-------------|----------|------|-------|
 | Weibo, Baidu, Douyin, Zhihu, Bilibili, Toutiao | Hot-search boards, daily briefing, new-entry alerts | `alexsyin/china-trending-topics` | community | $0.001 per topic + $0.00005 start. `onlyNew` skips are free. |
-| Sina Weibo | Posts by keyword/hashtag, user timeline, post URL, comments | `alexsyin/weibo-scraper` | community | $0.004 per post, $0.003 per comment. Already-seen (`onlyNew`) and failed items are free. |
+| Sina Weibo | Posts by keyword/hashtag, user timeline, post URL, comments | `alexsyin/weibo-scraper` | community | $0.003 per post, $0.002 per comment. Already-seen (`onlyNew`) and failed items are free. |
 | Apple App Store CN, TapTap, Xiaomi GetApps | Chart positions, new entries, rank movement | `alexsyin/china-app-rankings` | community | $0.001 per row + $0.00005 start. Failed or empty charts are free. |
 | Eastmoney Guba (股吧), official A-share announcements | Retail-investor posts, filings with PDF links | `alexsyin/guba-scraper` | community | $0.003 per post, $0.001 per announcement + $0.00005 start. Duplicates and failures are free. |
 
@@ -50,7 +50,7 @@ Store pages: <https://apify.com/alexsyin/china-trending-topics>, <https://apify.
 | Request | Approx. cost |
 |---|---|
 | 6 boards × 20 topics (about 120 rows) | about $0.12 |
-| 1 Weibo keyword, 20 posts, no comments | about $0.08 |
-| 1 Weibo keyword, 20 posts, 10 comments each | up to about $0.68 |
+| 1 Weibo keyword, 20 posts, no comments | about $0.06 |
+| 1 Weibo keyword, 20 posts, 10 comments each | up to about $0.46 |
 | 1 ticker, `both`, 10 per type | up to about $0.04 |
 | Apple + TapTap + Xiaomi, 10 per chart (about 70 rows) | about $0.07 |

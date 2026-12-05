@@ -11,7 +11,7 @@ All four Actors are `PAY_PER_EVENT`: cost scales with rows written. Estimate bef
 | First run for a new request | Use the small inputs from `SKILL.md` (10–20 items). Look at real rows, then scale. |
 | Estimated cost above about $5 | Tell the user the estimate and what drives it. |
 | Estimated cost above about $20 | Ask for explicit confirmation before running. |
-| Weibo with `includeComments` | Each comment is billed as well as its post. 100 posts × 20 comments is up to about $6.40, not $0.40. Keep `maxCommentsPerPost` low, or fetch comments only for the few posts that matter via `postUrls`. |
+| Weibo with `includeComments` | Each comment is billed as well as its post. 100 posts × 20 comments is up to about $4.30, not $0.30. Keep `maxCommentsPerPost` low, or fetch comments only for the few posts that matter via `postUrls`. |
 | Guba with `mode: "both"` and many tickers | Rows = tickers × `maxItems` × 2. Use `mode: "posts"` or `"announcements"` when only one is needed. |
 | Scheduled monitors | Turn on `onlyNew` and give every monitor its own `memoryName`; skipped duplicates are not billed. |
 | Re-running after a failure | Failed boards, charts and items are not billed, so retrying the failed part is cheap. Do not widen the limits at the same time. |
