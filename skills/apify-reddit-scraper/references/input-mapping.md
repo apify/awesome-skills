@@ -13,6 +13,7 @@ User phrasing → `harshmaur/reddit-scraper` input. Field names are exact; unkno
 | Scrape one or more post threads | `"startUrls": [{"url": "https://www.reddit.com/r/<sub>/comments/<id>/..."}]` |
 | Scrape a user's posts and comments | `"startUrls": [{"url": "https://www.reddit.com/user/<name>/"}]` |
 | Scrape a subreddit listing with a specific sort | `"startUrls": [{"url": "https://www.reddit.com/r/<name>/top/?t=week"}]` |
+| Scrape a `/s/` share link | `"startUrls": [{"url": "https://www.reddit.com/r/<sub>/s/<token>"}]` (the Actor resolves it to the post or profile) |
 | Scrape a Reddit search-results page the user already has | `"startUrls": [{"url": "https://www.reddit.com/search/?q=..."}]` |
 
 ## What to return
@@ -36,10 +37,12 @@ User phrasing → `harshmaur/reddit-scraper` input. Field names are exact; unkno
 | Currently active | `"searchSort": "hot"` |
 | Most discussed | `"searchSort": "comments"` |
 | Reddit's relative window | `"searchTime": "hour" | "day" | "week" | "month" | "year" | "all"` |
+| Subreddit posts in one order (`subredditUrls`) | `"subredditSort": "hot" | "new" | "top" | "rising"` |
+| Top posts of a subreddit for a period | `"subredditUrls": ["<name>"], "subredditSort": "top", "subredditTime": "week"` (`subredditTime`: `"hour" | "day" | "week" | "month" | "year"`; empty means all time; used with `top` only) |
 | Explicit date window (posts) | `"postedAfter": "2026-08-01", "postedBefore": "2026-08-31"` |
 | Explicit date window (comments) | `"commentedAfter": "2026-08-01", "commentedBefore": "2026-08-31"` |
 
-`searchSort`, `searchTime` and `withinCommunity` apply to `searchTerms` only, never to `startUrls`. Once `postedAfter` or `postedBefore` is set, `searchSort` and `searchTime` are ignored and the run collects newest-first.
+`searchSort`, `searchTime` and `withinCommunity` apply to `searchTerms` only, never to `startUrls`. `subredditSort` and `subredditTime` apply to `subredditUrls` only. With both empty, each subreddit gives the union of all its sorts, as before. With a sort set, each subreddit gives one listing in that order, and all subreddits share one `maxPostsCount`. A pasted subreddit link that has its own sort keeps it. Once `postedAfter` or `postedBefore` is set, `searchSort` and `searchTime` are ignored and the run collects newest-first.
 
 ## Limits
 
@@ -47,9 +50,8 @@ User phrasing → `harshmaur/reddit-scraper` input. Field names are exact; unkno
 |---|---|---|
 | `maxPostsCount` | 50 | Posts **per search term** (and per subreddit or profile URL) — 4 terms × 8 returned 32 posts. The schema title says "total across all inputs"; measured runs and the README say per term. Max 50,000; Reddit itself stops near 1,000 per listing |
 | `maxCommentsCount` | 400 | Comments per keyword when `searchComments` is on |
-| `maxCommentsPerPost` | 200 | Comments per post when `crawlCommentsPerPost` is on |
+| `maxCommentsPerPost` | 200 | Comments per post when `crawlCommentsPerPost` is on. A very large thread returns about 600–3,000 comments, even when this is higher |
 | `maxCommunitiesCount` | 2 | Communities per keyword when `searchCommunities` is on |
-| `fastMode` | `true` | Keep on; off requires 2048 MB memory |
 
 ## AI enrichment (billed per row on top of results — see gotchas; the "free plans ignore it" note in the schema did not hold in a measured run)
 
