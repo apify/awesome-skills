@@ -37,10 +37,12 @@ User phrasing → `harshmaur/reddit-scraper` input. Field names are exact; unkno
 | Currently active | `"searchSort": "hot"` |
 | Most discussed | `"searchSort": "comments"` |
 | Reddit's relative window | `"searchTime": "hour" | "day" | "week" | "month" | "year" | "all"` |
+| Subreddit posts in one order (`subredditUrls`) | `"subredditSort": "hot" | "new" | "top" | "rising"` |
+| Top posts of a subreddit for a period | `"subredditUrls": ["<name>"], "subredditSort": "top", "subredditTime": "week"` (`subredditTime`: `"hour" | "day" | "week" | "month" | "year"`; empty means all time; used with `top` only) |
 | Explicit date window (posts) | `"postedAfter": "2026-08-01", "postedBefore": "2026-08-31"` |
 | Explicit date window (comments) | `"commentedAfter": "2026-08-01", "commentedBefore": "2026-08-31"` |
 
-`searchSort`, `searchTime` and `withinCommunity` apply to `searchTerms` only, never to `startUrls`. Once `postedAfter` or `postedBefore` is set, `searchSort` and `searchTime` are ignored and the run collects newest-first.
+`searchSort`, `searchTime` and `withinCommunity` apply to `searchTerms` only, never to `startUrls`. `subredditSort` and `subredditTime` apply to `subredditUrls` only. With both empty, each subreddit gives the union of all its sorts, as before. With a sort set, each subreddit gives one listing in that order, and all subreddits share one `maxPostsCount`. A pasted subreddit link that has its own sort keeps it. Once `postedAfter` or `postedBefore` is set, `searchSort` and `searchTime` are ignored and the run collects newest-first.
 
 ## Limits
 
