@@ -60,6 +60,16 @@ User phrasing → `harshmaur/reddit-scraper` input. Field names are exact; unkno
 | Sentiment / intent labels on every row | `"aiAnalysis": true` → adds `sentimentLabel` and related fields |
 | Custom yes/no labels | `"customLabels": {"is_buying_intent": "The author is looking to buy or switch tools"}` |
 
+## AI-ready files (fine-tuning and RAG, no extra charge)
+
+| User intent | Input |
+|---|---|
+| Chat examples to fine-tune an LLM (SFT) | `"outputFormat": ["jsonl-finetune"]` + `"crawlCommentsPerPost": true` → `AI-OUTPUT-finetune.jsonl` |
+| Chunks for embeddings and a vector database | `"outputFormat": ["rag-markdown"]` → `AI-OUTPUT-rag.jsonl` |
+| Both files | `"outputFormat": ["jsonl-finetune", "rag-markdown"]` |
+
+`outputFormat` is an array; the only values are `jsonl-finetune` and `rag-markdown`. Empty or unset means no extra file. Dataset rows stay the same. The files are in the run's key-value store (gotchas: AI-ready files). Also on `harshmaur/reddit-comments-scraper` and `harshmaur/reddit-scraper-pro`.
+
 ## Delivery (MCP connectors)
 
 | User intent | Input |

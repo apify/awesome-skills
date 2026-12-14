@@ -57,6 +57,16 @@ The Actor repairs recoverable input instead of failing: every run writes a `RUN-
 | Run summary lists skipped targets | Private/banned/quarantined community, deleted user, or a 404 | Terminal; report it, don't retry |
 | Slow run (>5 min) | Full subreddit + comments, or many `searchTerms` | Poll asynchronously; or split into smaller runs |
 
+## AI-ready files (fine-tuning and RAG)
+
+`outputFormat` (array of `jsonl-finetune`, `rag-markdown`) saves extra files next to the dataset. It costs nothing extra: the price stays $0.002 per stored item.
+
+- **Where:** the run's key-value store, not the dataset. Fetch with `apify key-value-stores get-value "<defaultKeyValueStoreId>" AI-OUTPUT-finetune.jsonl` (or `AI-OUTPUT-rag.jsonl`). A large run splits a file into parts: `AI-OUTPUT-finetune-2.jsonl`, `AI-OUTPUT-finetune-3.jsonl`, and the same for `rag`. The `aiOutput` entry in `RUN-SUMMARY` gives `format`, `records` and the `links`.
+- **JSONL fine-tune:** one chat example per post in the `messages` format (system, user, assistant). The post is the user message and its best comment thread gives the replies. A post with no comments gives no example, so turn on `crawlCommentsPerPost`.
+- **RAG markdown:** one record per post with a markdown chunk (title, subreddit, author, score, date, link, top comments) and its metadata. A chunk is at most 6,000 characters.
+- **Left out:** removed and deleted posts and comments.
+- **Errors:** an unknown value is ignored with a warning in `inputWarnings`. A file that fails to write never fails the run.
+
 ## Delivery to Slack / Notion / Sheets (MCP connectors)
 
 `mcpConnector` names an MCP connector already authorized in the user's Apify account (Console → Integrations). `mcpTarget` is the destination ID (Slack channel ID, Notion database ID, Sheet ID). `mcpMode` is `perPost` (one message per post, capped by `mcpMaxItems`, default 50) or `summary` (one digest). `mcpMessage` is a template over any post field, e.g. `"**{{title}}** ({{score}}↑) {{postUrl}}"`. Delivery never fails the run; check the run log for connector errors.
