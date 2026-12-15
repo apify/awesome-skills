@@ -40,12 +40,13 @@ Show the selected payload, base event estimate, any additional platform charges 
 
 ## Counts by domain
 
-Use [Company Researcher](https://apify.com/danhper/domain-lead-intelligence) with `hiringOnly`. It checks a fresh exact-domain snapshot, then looks for a public Greenhouse, Lever or Ashby board linked from the employer’s site if needed. Omit `companyUrl` from batches because it overrides `domains`.
+Use [Company Researcher](https://apify.com/danhper/domain-lead-intelligence) with both `hiringOnly` and `hiringIndexOnly`. Check up to 500 distinct domains per batch. This uses the current index without visiting employer websites. Keep unknown domains in the report. Omit `companyUrl` from batches because it overrides `domains`.
 
 ```json
 {
   "domains": ["stripe.com", "linear.app"],
   "hiringOnly": true,
+  "hiringIndexOnly": true,
   "hiringTitleKeywords": ["software engineer"],
   "hiringTitleMatch": "phrase"
 }
@@ -53,9 +54,9 @@ Use [Company Researcher](https://apify.com/danhper/domain-lead-intelligence) wit
 
 This example costs up to **$0.006 in base events** at $0.003 per successfully verified domain, including checked zeros. Error rows incur zero enrichment events. Supply up to 25 phrases of 100 characters each, or omit the keywords to count all postings. Matching is case-insensitive. A whole phrase matches “Senior Software Engineer” and skips “Software Engineering Intern”. The default `substring` matches both.
 
-Join the dataset back to the input by `domain`, preserving missing rows. Report `openJobs` and `matchingJobs` only for a successful run with `status` equal to `ok`, `hiringStatus` equal to `matched` or `linked` and numerical counts. A confirmed zero is a valid observation. For missing, blocked or failed results, mark the row unknown, leave counts blank and record the reason.
+Join the dataset back to the input by `domain`, preserving missing rows. Report `openJobs` and `matchingJobs` only for a successful run with `status` equal to `ok`, `hiringStatus` equal to `matched` and numerical counts. A confirmed zero is a valid observation. For missing, blocked or failed results, mark the row unknown, leave counts blank and record the reason.
 
-Cite `hiringSourceUrls`, `hiringLinkSourceUrl` where present and `hiringCheckedAt`. Use `jobTitle1` and `jobUrl1` through `jobTitle3` and `jobUrl3` for examples. For indexed coverage, `matchingAdded7d` counts still-active matches first observed after baseline during the seven days ending at `hiringAsOf`. Identify a shorter window using `hiringBaselineAt`. Leave history blank for linked boards.
+Cite `hiringSourceUrls`, `hiringLinkSourceUrl` where present and `hiringCheckedAt`. Use `jobTitle1` and `jobUrl1` through `jobTitle3` and `jobUrl3` for examples. For indexed coverage, `matchingAdded7d` counts still-active matches first observed after baseline during the seven days ending at `hiringAsOf`. Identify a shorter window using `hiringBaselineAt`.
 
 ## Capped posting rows
 
@@ -72,7 +73,7 @@ Use [ATS job search](https://apify.com/danhper/ats-remote-jobs-engine) for index
 }
 ```
 
-The example costs up to **$0.008 in base events** at $0.002 per returned job. `titleKeywords` always matches whole words or phrases. The count Actor can find additional boards through employer websites. Compare only shared indexed sources with the same check time and matching rule.
+The example costs up to **$0.008 in base events** at $0.002 per returned job. `titleKeywords` always matches whole words or phrases. Compare only shared indexed sources with the same check time and matching rule.
 
 Read `RUN_SUMMARY`. Check `incomplete`, `failedSources`, `partialSources`, `chargeLimitReached` and `hasMoreMatches` before interpreting results. In `domainCoverage`, a `current` row provides `checkedAt`, `openJobs` and `eligibleJobs`. Eligible counts apply filters and prior ID exclusions before result caps. Report unknown coverage separately. Export `domain`, `id`, `title`, `location`, `url`, `publishedAt` and `firstSeenAt` where present.
 
@@ -89,4 +90,4 @@ For another approved export with identical filters, reuse `NEXT_INPUT` after pro
 
 Return one row per original account with domain, source link, coverage, check time, open count and title matches. Add eligible and delivered counts if requested. Save the approved report with the matching rule, title phrases, verification method, board URLs and dates. Compare counts only when the scope matches and the new check is later. For a changed source or unknown count, leave the delta blank. Process each run ID once. A disappearing posting does not establish a hire.
 
-In a 14 December 2026 test of these inputs, Stripe had 733 openings and 52 title matches. The export delivered two because of the per-company limit. Linear had 31 openings and zero matches. Use current evidence for the user’s report.
+For example, 52 eligible jobs and two delivered rows at a per-company limit of two means the export was capped. Zero matches on a checked board is a result. A missing board is unknown. Use current evidence in the report.
