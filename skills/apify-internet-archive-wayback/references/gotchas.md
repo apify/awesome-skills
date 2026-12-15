@@ -1,0 +1,62 @@
+# Gotchas — apify-internet-archive-wayback
+
+Cost guardrails, error recovery, and pitfalls for `bakos_bence/internet-archive`.
+
+## Cost guardrails
+
+| Model | What to watch for |
+|-------|-------------------|
+| `PAY_PER_EVENT` | Free-plan list prices at authoring: **Actor start ~$0.005** + **~$0.00149 per dataset row**. Confirm with `apify actors info "bakos_bence/internet-archive" --json --user-agent apify-awesome-skills/apify-internet-archive-wayback 2>/dev/null`. |
+
+### Worked estimates (Free list prices)
+
+| Run | Approx PPE |
+|-----|------------|
+| 1 metadata row (Store smoke) | `$0.005 + $0.00149 ≈ $0.0065` |
+| 10 CDX rows | `$0.005 + 10×$0.00149 ≈ $0.02` |
+| 1 item + 15 file rows (`includeFiles`) | `$0.005 + 16×$0.00149 ≈ $0.029` |
+| 100 domain CDX rows | `$0.005 + 100×$0.00149 ≈ $0.15` |
+
+Platform compute is included in Store PPE for this Actor; there is **no** Residential proxy line item (direct Archive/Wayback egress).
+
+### Confirmation thresholds
+
+- Estimated cost **>$5** → warn the user.
+- Estimated cost **>$20** → require explicit confirmation.
+- Always present cost as a rough estimate, not a guarantee.
+
+### Row multipliers
+
+- `includeFiles: true` turns one item into 1 item row + N file rows (or file-only when `mode: files`).
+- Search + `enrichMetadata` / `includeFiles` adds one metadata HTTP call per hit and can add file rows.
+- `matchType: "domain"` on popular hosts can fill `maxItems` instantly — set a small cap and prefer `filterStatus: "200"` plus `dateFrom`/`dateTo`.
+
+## Common errors
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| 0 snapshot rows | URL never archived, or filters too tight | Drop `filterStatus`; widen dates; try `matchType: "prefix"` or `"host"`; or use `snapshotOf:` for a single closest hit |
+| `availability` with no snapshot | Wayback has no capture near that timestamp | Retry without `@date`, or try a different URL/host |
+| `Unknown identifier` / metadata error | Typo in details id | Run a `search` first; copy `identifier` from an `item` row |
+| Run succeeds but only search snippets | `enrichMetadata` left false | Set `enrichMetadata: true` when full bibliographic fields are required |
+| Unexpected CDX for a “search” phrase | Phrase looked like a domain (no spaces) | Force `mode: "search"` |
+| Unexpected library search for a URL | `mode: "search"` forced | Use `auto` or `snapshots` |
+| Cost spike | `includeFiles` or large `maxItems` on domain CDX | Cap `maxItems`; turn files off until needed |
+| Proxy toggles do nothing | Actor ignores `proxyConfiguration` | Leave default; do not enable Residential expecting a change |
+
+## Actor-specific notes
+
+### `bakos_bence/internet-archive`
+
+- Public Archive advanced search, metadata, CDX, and Wayback “available” APIs — **no login**.
+- Unofficial; not affiliated with the Internet Archive.
+- `maxItems` / `maxResults` are the billing brake — set them before exploratory domain CDX.
+- Prefer linking `snapshotUrl` / `downloadUrl` over pulling large binaries into the agent context.
+- Empty query list is only legal when search filters alone are set (`collection`, `mediaType`, …); otherwise the Actor errors with “Provide at least one query”.
+
+## Recovery order
+
+1. Re-read the user’s ask → pick query shape from the skill routing table.
+2. Re-fetch live schema/prices if the run is large.
+3. Retry once with a smaller `maxItems` and clearer `mode`.
+4. If still empty, report that Archive/Wayback simply has no public capture — do not invent rows.
