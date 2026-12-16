@@ -131,7 +131,7 @@ Comment rows have no status field. Failures are separate free rows with `error`:
 | `Sign in to confirm you're not a bot`, `HTTP Error 429: Too Many Requests` | `yt-dlp` |
 | "YouTube is receiving too many requests from this IP and now requires solving a captcha" | npm `youtube-transcript` |
 
-Cause: YouTube refuses most datacenter IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io) on the watch page and player API these libraries use. The transcript Actor reads the transcript panel instead, the same request the "Show transcript" button makes, and runs on Apify, so the user's server only talks to `api.apify.com`.
+Cause: YouTube refuses most datacenter IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io) on the watch page and player API these libraries use. The transcript Actor runs on Apify, so the user's server only talks to `api.apify.com`.
 
 Fixes, in order of how little code changes:
 
