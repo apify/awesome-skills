@@ -92,9 +92,9 @@ apify actors call "apexfetch/google-ads-transparency-scraper" \
   --user-agent apify-awesome-skills/apify-paid-ads-to-b2b-leads \
   2>/dev/null
 
-# LinkedIn Ad Library (no cookies required; countries is a comma-separated string)
+# LinkedIn Ad Library (no cookies required; countries enum: ALL, US, DE, GB, FR, NL...)
 apify actors call "apexfetch/linkedin-ad-library-scraper" \
-  -i '{"query":"HubSpot","countries":"US,DE","maxAds":25,"includeEuReachAndTargeting":true}' \
+  -i '{"query":"HubSpot","countries":"DE","maxAds":25,"includeEuReachAndTargeting":true}' \
   --json \
   --user-agent apify-awesome-skills/apify-paid-ads-to-b2b-leads \
   2>/dev/null
