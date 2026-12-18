@@ -128,9 +128,10 @@ One dataset row per company (per invoice for e-Factura). Every row has `cui` (`s
 
 ## Verdict rules (one line per company)
 
-- **HIGH:** `INACTIVE`, deregistered, `VAT_CANCELLED` for a supplier that invoices with VAT, `INSOLVENCY_AS_DEBTOR`, `NEGATIVE_EQUITY`, or any e-Factura flag about the invoice date.
-- **MEDIUM:** `VAT_CANCELLED` for a supplier that does not charge VAT, `LOSS_STREAK`, `REVENUE_DROP`, `EQUITY_BELOW_HALF_CAPITAL`, `NO_RECENT_STATEMENT`, `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `CRIMINAL_CASE_AS_DEFENDANT`.
+- **HIGH:** `NOT_FOUND` at ANAF (no such company), `INACTIVE`, deregistered, `VAT_CANCELLED` for a supplier that invoices with VAT, `INSOLVENCY_AS_DEBTOR`, `NEGATIVE_EQUITY`, or any e-Factura flag about the invoice date.
+- **MEDIUM:** `NO_STATEMENTS` (company never filed a balance sheet), `VAT_CANCELLED` for a supplier that does not charge VAT, `LOSS_STREAK`, `REVENUE_DROP`, `EQUITY_BELOW_HALF_CAPITAL`, `NO_RECENT_STATEMENT`, `ACTIVE_AS_DEFENDANT`, `FISCAL_DISPUTE`, `CRIMINAL_CASE_AS_DEFENDANT`.
 - **LOW:** all checks `OK` (or `NO_CASES` for court cases) and none of the above.
+- **Natural-person entities (PFA / II / IF):** balance-sheet and court checks return `SKIPPED_NATURAL_PERSON`; give the verdict from ANAF status alone and say so.
 - **INCOMPLETE:** any check returned `SOURCE_ERROR` / `ERROR` or timed out. Never report LOW for a company whose check did not complete; say which source failed and offer a re-run.
 
 Lead with the HIGH companies, then MEDIUM, and quote the flag and its date (e.g. "inactive since 2025-03-01"). This is a screening aid from public registers, not legal or tax advice.
