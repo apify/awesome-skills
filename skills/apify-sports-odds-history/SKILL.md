@@ -1,6 +1,6 @@
 ---
 name: apify-sports-odds-history
-description: Get sports results with bookmaker odds - closing odds per bookmaker, opening odds, implied probabilities, scores - for football (soccer), tennis, basketball, American football, baseball, ice hockey and handball, through Aurelix Apify Actors. Use when the user wants historical odds or closing lines for backtesting a betting model, past seasons of a league with odds, finished matches with scores and odds, or upcoming fixtures with current odds, as CSV or JSON.
+description: Get sports results with bookmaker odds - closing odds per bookmaker, opening odds (not for tennis), implied probabilities, scores - for football (soccer), tennis, basketball, American football, baseball, ice hockey and handball, through Aurelix Apify Actors. Use when the user wants historical odds or closing lines for backtesting a betting model, past seasons of a league with odds, finished matches with scores and odds, or upcoming fixtures with current odds, as CSV or JSON.
 author: Aurelix
 author_url: https://apify.com/aurelix
 metadata:
@@ -17,7 +17,7 @@ Pulls finished matches (or upcoming fixtures) with scores and bookmaker odds, on
 ## Example prompts
 
 - "Get the last 5 Premier League seasons with closing odds per bookmaker."
-- "ATP and WTA results from the past week with opening and closing odds."
+- "ATP and WTA results from the past week with closing odds per bookmaker."
 - "NBA results this season with moneyline odds, as a CSV."
 - Out of scope: live in-play scores and placing bets.
 
@@ -71,21 +71,22 @@ apify datasets get-items DATASET_ID --format json --user-agent apify-awesome-ski
 
 | Field | Type | Notes |
 |---|---|---|
-| `mode` | string | `results`, `upcoming` or `history` |
+| `mode` | string | `results`, `upcoming` or `history` (BetExplorer season pages in `seasons`) |
 | `daysBack` | integer | Results mode: today and the N days before (0-92) |
 | `dateFrom`, `dateTo` | string | Results mode: a range, `YYYY-MM-DD`, up to 366 days per run |
 | `daysAhead` | integer | Upcoming mode: today and the next N days (0-7) |
 | `categories` | string[] | `atp`, `wta`, `challenger`, `itf-men`, `itf-women`, `utr`, `other` |
 | `matchType` | string | `all`, `singles`, `doubles` |
 | `tournaments`, `players` | string[] | Name filters |
-| `bookmakerOdds` | boolean | Opening and closing odds per bookmaker, round, surface, rankings (default true) |
-| `markets` | string[] | `ou`, `ah`, `cs` (paid add-on) |
-| `oddsHistory` | boolean | Every price change (paid add-on) |
+| `bookmakerOdds` | boolean | Closing odds of every listed bookmaker with its time, full names and set scores (default true) |
+| `markets` | string[] | `ou`, `ah` (paid add-on) |
 | `maxResults` | integer | Stop after this many matches (default 20) |
 
 ```json
 { "mode": "results", "daysBack": 7, "categories": ["atp", "wta"], "matchType": "singles", "maxResults": 500 }
 ```
+
+Tennis reads BetExplorer: closing odds (latest odds for upcoming matches). Opening odds, odds movement, correct score, seeds and rankings are not available and stay empty.
 
 ## Input: American football
 
@@ -97,7 +98,7 @@ Listed prices on the Apify free plan (confirm with `fetch-actor-details` before 
 
 - $0.003 per match or game returned ($3 per 1,000)
 - $0.001 per match for `oddsHistory`, where offered
-- tennis `markets` and `oddsHistory`: read their current price before turning them on
+- tennis `markets`: read its current price before turning it on
 - a small start charge per run
 
 A full soccer league season is about 380 matches, so 5 seasons of one league is about $5.70. Tell the user the estimate when it is over a few dollars, and set `maxResults` to cap it.
@@ -106,7 +107,7 @@ A full soccer league season is about 380 matches, so 5 seasons of one league is 
 
 Soccer and the other league sports: `match_id`, `league`, `season`, `date`, `start_time`, `home_team`, `away_team`, `home_score`, `away_score`, `period_scores`, `winner`, `odds_home`, `odds_draw` (soccer, hockey, handball), `odds_away`, `implied_prob_home`, `implied_prob_away`, `overround`, `opening_avg_*`, `closing_avg_*`, `closing_best_*`, `bookmakers_count`, `bookmaker_odds`, `markets`, `odds_history`, `match_url`.
 
-Tennis: `match_id`, `date`, `tournament`, `category`, `round`, `surface`, `player1`, `player2`, `player1_ranking`, `player2_ranking`, `winner_name`, `score`, `set_scores`, `odds_p1`, `odds_p2`, `implied_prob_p1`, `implied_prob_p2`, `opening_avg_p1`, `closing_avg_p1`, `closing_best_p1` (and `_p2`), `bookmaker_odds`, `markets`, `odds_history`.
+Tennis: `match_id`, `date`, `tournament`, `category`, `round`, `surface`, `player1`, `player2`, `winner_name`, `score`, `set_scores`, `odds_p1`, `odds_p2`, `implied_prob_p1`, `implied_prob_p2`, `closing_avg_p1`, `closing_best_p1` (and `_p2`), `bookmaker_odds`, `markets`, `odds_history`.
 
 American football: `game_id`, `league`, `season`, `kickoff`, `home_team`, `away_team`, `home_score`, `away_score`, `winner`, `moneyline_avg_home`, `moneyline_avg_away`, `implied_prob_home`, `spread_home`, `total_points`, `espn_moneyline_home`.
 
