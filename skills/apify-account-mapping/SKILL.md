@@ -34,6 +34,8 @@ Refuse and redirect: partner account mapping (customer overlap with a partner); 
 - Find accounts: [Google Search Results Scraper](https://apify.com/apify/google-search-scraper?fpr=9n7kx3&fp_sid=awesomeskills). It is in the chain because a `site:linkedin.com/company` query returns company page URLs, the one input both LinkedIn steps treat as exact.
 - Resolve and qualify accounts: [LinkedIn Company API](https://apify.com/johnvc/linkedin-company-api?fpr=9n7kx3&fp_sid=awesomeskills).
 - Map people: [LinkedIn Company Employees API](https://apify.com/johnvc/linkedin-company-employees-api?fpr=9n7kx3&fp_sid=awesomeskills), which returns a company employee list filtered by title and city.
+
+The `apify-linkedin-company-employees` skill also lists employees by title. This one adds the account resolution, role buckets, per-account coverage and CRM checks around that list.
 - Confirm the rows that need it: [LinkedIn Profile API](https://apify.com/johnvc/linkedin-profile-api?fpr=9n7kx3&fp_sid=awesomeskills).
 
 Inspect each Actor's current README, input schema, pricing, and returned payload before a live call; the docs are the source for operation, this skill is the source for judgment. You need an Apify account and `apify login` or an `APIFY_TOKEN`. Every step reads pages a signed-out visitor sees, with no LinkedIn account, login or cookie.
@@ -64,7 +66,7 @@ One call shape, the same three flags on every call:
 apify actors call "johnvc/linkedin-company-employees-api" -i '{"companies":["https://www.linkedin.com/company/example"],"titleKeywords":["head of finance"],"maxResultsPerCompany":3}' --json --user-agent apify-awesome-skills/apify-account-mapping 2>/dev/null
 ```
 
-Read rows with `apify datasets get-items <DATASET_ID> --format json --user-agent apify-awesome-skills/apify-account-mapping 2>/dev/null` and the per-account counts from the `RUN_SUMMARY` record in the run's key-value store. A fresh run takes about a minute per account at three people each, so above five accounts start the run and poll it instead of holding one call open:
+Read rows with `apify datasets get-items <DATASET_ID> --format json --user-agent apify-awesome-skills/apify-account-mapping 2>/dev/null` and the per-account counts from the `RUN_SUMMARY` record in the run's key-value store. A fresh run can take three to four minutes per account at three people each (one account took 204 seconds), so set a run timeout of at least 600 seconds with `--timeout 600`, and above two accounts start the run and poll it instead of holding one call open:
 
 ```bash
 apify actors start "johnvc/linkedin-company-employees-api" -i '<same input>' --json --user-agent apify-awesome-skills/apify-account-mapping 2>/dev/null
@@ -100,6 +102,7 @@ Boundary: "Get me the work emails and phone numbers of every VP at these 20 comp
 
 ## Troubleshooting
 
+- A run shows `SUCCEEDED` with 0 employees: it likely hit its timeout (a 240-second limit stopped one run this way). Read the run's status message, then resurrect the run (`apify runs resurrect <RUN_ID>`) or rerun with `--timeout 600`.
 - The dataset holds fewer employee rows than `RUN_SUMMARY` reports as found: the first read right after a run can be short. Re-read a few minutes later before reporting a shortfall.
 - A filtered map comes back full of verified people in the wrong role: rule 3. Replace bare function words with seniority and function phrases, and rerun the first pass at 3 per account.
 - An account from a name maps people from the wrong company: rule 1. Resolve it through the Company API, confirm website and headquarters, and pass the URL.
