@@ -10,6 +10,27 @@
   },
   "plugins": [
     {
+      "name": "apify-account-mapping",
+      "source": "./skills/apify-account-mapping",
+      "skills": "./",
+      "description": "\"Account mapping that lists the current people at your target accounts by role and city, from LinkedIn's public pages. Use when someone says map the buying committee at these accounts, find the decision makers at my target accounts, account mapping for sales, build a target account list, talent mapping, who works on a competitor's team, get a company employee list by job title, or crm hygiene for the contacts we hold at an account. Finds or confirms the accounts (a Google search of LinkedIn company pages, then LinkedIn firmographics), lists current employees by title and city with each employer checked on the person's public profile, joins people to accounts on the company page, sorts them into role buckets, and states coverage per account. Returns no emails or phone numbers. Do not use it for contact details, org charts or reporting lines, former employees, tracking a named person, or any hiring, tenancy, credit or insurance decision about a person.\"",
+      "keywords": [
+        "account mapping",
+        "talent mapping",
+        "crm hygiene",
+        "company employee list",
+        "account mapping sales",
+        "buying committee",
+        "target account list",
+        "decision makers",
+        "linkedin employee list",
+        "linkedin company employees",
+        "firmographics",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-actor-idea-validator",
       "source": "./skills/apify-actor-idea-validator",
       "skills": "./",
@@ -806,6 +827,26 @@
         "any-url"
       ],
       "category": "data-extraction"
+    },
+    {
+      "name": "apify-website-lead-enrichment",
+      "source": "./skills/apify-website-lead-enrichment",
+      "skills": "./",
+      "description": "Enrich a lead list you already have (a Google Maps export or Apify dataset, a directory or trade-show list, a CRM export, or a plain list of domains) by reading each company website once. Returns emails, phones, 13 social networks, a one-line company description, industry, B2B/B2C and tech stack, with exactly one output row per input row so results join back by placeId or any kept field. Places with no website, Instagram/Facebook/Yelp pages used as a website, dead domains and chain branches are handled explicitly and not charged. Use when the user says \"find emails for this list\", \"enrich my Google Maps leads\", \"add socials to these companies\", \"what do these companies do\", \"which of these sites use WordPress/Shopify\", \"enrich this CSV of domains\", or has a Google Maps dataset ID and wants contacts without re-scraping Maps.",
+      "keywords": [
+        "lead-enrichment",
+        "email-finder",
+        "contact-extraction",
+        "google-maps",
+        "company-enrichment",
+        "social-profiles",
+        "tech-stack",
+        "b2b",
+        "local-business",
+        "csv-workflow",
+        "dataset-enrichment"
+      ],
+      "category": "lead-generation"
     },
     {
       "name": "apify-x402-agentic-wallet",
