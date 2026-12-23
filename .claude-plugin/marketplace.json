@@ -32,6 +32,32 @@
       "category": "market-research"
     },
     {
+      "name": "apify-ad-creative-transcripts",
+      "source": "./skills/apify-ad-creative-transcripts",
+      "skills": "./",
+      "description": "Turn a competitor's ad creative into text — the full spoken transcript, the first-3-seconds hook with the second it starts, the CTA, and the words baked into image ads — across the Meta (Facebook & Instagram) Ad Library, the TikTok Creative Center, the LinkedIn Ad Library and the Google Ads Transparency Center. Works from a keyword or advertiser search, from pasted ad links, or by chaining the dataset of an ad-library scraper you already ran. Use when the user asks what a competitor actually says in their ads, wants ad transcripts, ad scripts, opening lines, hooks, VSL or UGC script teardowns, wants to know which angle or offer a brand is testing, asks to transcribe ad videos in bulk, read the text on image ads, build a swipe file of ad copy from video creative, compare hooks across platforms, or wants a scheduled watch that transcribes only the ads a competitor launched since the last run. Pair it with apify-ads-intelligence, which finds which ads exist; this skill reads what they say.",
+      "keywords": [
+        "ad-transcripts",
+        "ad-creative",
+        "hooks",
+        "video-ads",
+        "ad-library",
+        "meta-ad-library",
+        "facebook-ads",
+        "tiktok-creative-center",
+        "linkedin-ad-library",
+        "google-ads-transparency",
+        "creative-intelligence",
+        "swipe-file",
+        "ad-copy",
+        "speech-to-text",
+        "ocr",
+        "competitor-ads",
+        "watchlist"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-ads-intelligence",
       "source": "./skills/apify-ads-intelligence",
       "skills": "./",
@@ -366,7 +392,7 @@
       "name": "apify-job-boards",
       "source": "./skills/apify-job-boards",
       "skills": "./",
-      "description": "Pull job postings from many boards in one run and prepare one validated, deduplicated table. Routes \"find jobs / scrape job postings / build a job list / monitor new jobs / track a company's careers page\" requests to a multi-board job scraper (LinkedIn, Indeed, Glassdoor, The Muse plus keyless boards) or a remote-only aggregator (RemoteOK, We Work Remotely, Remotive, Jobicy, Himalayas, HN Who is hiring), with output-locality checks, per-board raw/qualified/deduplicated counts, only-new-jobs monitoring, per-board caps and honest cost estimates. Use when the user asks to scrape jobs across job boards, get Indeed or Glassdoor postings without an API key, collect remote developer jobs, watch a company's Greenhouse/Lever/Ashby careers page, or set up a daily new-jobs alert.",
+      "description": "Pull job postings from many boards in one run and prepare one validated, deduplicated table. Routes \"find jobs / scrape job postings / build a job list / monitor new jobs / track a company's careers page / scrape LinkedIn jobs\" requests to a multi-board job scraper (LinkedIn, Indeed, Glassdoor plus keyless boards), a remote-only aggregator (RemoteOK, We Work Remotely, Remotive, Jobicy, Himalayas, HN Who is hiring) or a LinkedIn-only scraper (several titles and up to 25 places per run, or pasted LinkedIn job-search URLs), with output-locality checks, per-board raw/qualified/deduplicated counts, only-new-jobs monitoring, per-board caps and honest cost estimates. Use when the user asks to scrape jobs across job boards, get Indeed or Glassdoor postings without an API key, scrape LinkedIn jobs only or from a pasted LinkedIn search URL, collect remote developer jobs, watch a company's Greenhouse/Lever/Ashby careers page, or set up a daily new-jobs alert.",
       "keywords": [
         "jobs",
         "job-postings",
@@ -659,6 +685,27 @@
         "apify",
         "apollo-alternative",
         "hunter-alternative"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-video-transcripts",
+      "source": "./skills/apify-video-transcripts",
+      "skills": "./",
+      "description": "Turn video and audio into text — full transcripts, timestamped segments, SRT and VTT subtitles, and the first-3-seconds hook — from one YouTube video, Short or live VOD, a whole YouTube channel in a single run, a creator's Instagram reels, a podcast episode, a Loom or a Twitch VOD, or any direct media file link. Captions are used where they exist and speech-to-text runs where they do not, in ~90 languages, with no third-party API key and no charge when a video has nothing to say. Use when the user asks to transcribe a video or a podcast, wants a YouTube transcript, captions or subtitles, an SRT or VTT file, a channel's whole back catalogue as text, the script of an Instagram reel, the hook a creator opens with, video-to-text or audio-to-text at scale, a searchable archive of everything someone has said on camera, or a scheduled run that only transcribes what is new since last time.",
+      "keywords": [
+        "youtube-transcript",
+        "channel-transcripts",
+        "instagram-reels",
+        "reel-transcript",
+        "speech-to-text",
+        "audio-transcription",
+        "podcast-transcript",
+        "srt",
+        "vtt",
+        "subtitles",
+        "video-to-text",
+        "any-url"
       ],
       "category": "data-extraction"
     },
