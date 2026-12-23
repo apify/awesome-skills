@@ -685,6 +685,24 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-product-lookup",
+      "source": "./skills/apify-product-lookup",
+      "skills": "./",
+      "description": "Answer questions about a real product's current price, stock, rating, specs, or images by calling Apify's E-commerce Scraping Tool over MCP, across Amazon, Walmart, Target, eBay, and many more retailers. Trigger on \"what does X cost right now\", \"is X in stock\", \"compare the price of X across stores\", \"find me a Y under $Z\", \"how much is this\", \"check this product URL\", or any product question where a stale answer would be wrong. Use whenever answering from training data or a web search would risk quoting an out-of-date price.",
+      "keywords": [
+        "product price",
+        "live price check",
+        "stock availability",
+        "price comparison",
+        "product rating",
+        "retail product data",
+        "amazon price",
+        "ebay price",
+        "e-commerce lookup"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-reddit-scraper",
       "source": "./skills/apify-reddit-scraper",
       "skills": "./",
