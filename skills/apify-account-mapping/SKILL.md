@@ -34,9 +34,9 @@ Refuse and redirect: partner account mapping (customer overlap with a partner); 
 - Find accounts: [Google Search Results Scraper](https://apify.com/apify/google-search-scraper?fpr=9n7kx3&fp_sid=awesomeskills). It is in the chain because a `site:linkedin.com/company` query returns company page URLs, the one input both LinkedIn steps treat as exact.
 - Resolve and qualify accounts: [LinkedIn Company API](https://apify.com/johnvc/linkedin-company-api?fpr=9n7kx3&fp_sid=awesomeskills).
 - Map people: [LinkedIn Company Employees API](https://apify.com/johnvc/linkedin-company-employees-api?fpr=9n7kx3&fp_sid=awesomeskills), which returns a company employee list filtered by title and city.
+- Confirm the rows that need it: [LinkedIn Profile API](https://apify.com/johnvc/linkedin-profile-api?fpr=9n7kx3&fp_sid=awesomeskills).
 
 The `apify-linkedin-company-employees` skill also lists employees by title. This one adds the account resolution, role buckets, per-account coverage and CRM checks around that list.
-- Confirm the rows that need it: [LinkedIn Profile API](https://apify.com/johnvc/linkedin-profile-api?fpr=9n7kx3&fp_sid=awesomeskills).
 
 Inspect each Actor's current README, input schema, pricing, and returned payload before a live call; the docs are the source for operation, this skill is the source for judgment. You need an Apify account and `apify login` or an `APIFY_TOKEN`. Every step reads pages a signed-out visitor sees, with no LinkedIn account, login or cookie.
 
