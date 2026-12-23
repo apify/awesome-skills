@@ -53,7 +53,7 @@ Task Progress:
 
 ### Step 2: Pick the Actor
 
-| User need | Actor ID | Tier | Price (FREE plan, Sept 2026) |
+| User need | Actor ID | Tier | Price (FREE plan; check the Actor's Pricing tab for current rates) |
 |-----------|----------|------|------------------------------|
 | Emails, phones, social profiles only | `tidytools/website-contact-extractor` | community | $0.002 per website where something was found; nothing found = free |
 | Contacts + one-line description, industry, B2B/B2C, country guess and tech stack | `tidytools/company-website-enrichment` | community | $0.006 per website with a result; unreachable sites free |
@@ -106,6 +106,8 @@ Each input row produces exactly one output row with `datasetItemIndex` and the k
 | `warning` / `redirectedTo` present | Site redirects to another domain (often an expired domain on a directory); contacts may not belong to the business |
 
 Useful output fields: `primaryEmail`, `emails`, `primaryPhone`, `socialProfiles`, `address`, `contactFormUrl`; plus `description`, `industry`, `businessModel`, `countryGuess`, `techStack` from `company-website-enrichment`.
+
+Results can include personal email addresses as well as role addresses. Use them only where you have a lawful basis, and follow the privacy and anti-spam rules that apply to you and the recipient (for example GDPR and CAN-SPAM).
 
 ## Calling Actors via MCP instead
 
