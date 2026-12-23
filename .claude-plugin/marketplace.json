@@ -345,6 +345,46 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-google-trends-research",
+      "source": "./skills/apify-google-trends-research",
+      "skills": "./",
+      "description": "Research search demand with Google Trends data. Compare any number of keywords on one shared 0-100 scale (the Trends website stops at 8), see which topics are rising or falling and by how much, find the peak season (busiest month), the regions where a term is most searched, and the fastest rising related searches. Use when the user asks \"is X growing or declining\", \"compare search interest for A, B and C\", \"which of these 20 keywords is searched most\", \"when is the peak season for Y\", \"where is Z most popular\", \"what is rising around X\", wants a pytrends alternative, or needs Google Trends data as CSV or JSON for content, SEO or product research.",
+      "keywords": [
+        "google-trends",
+        "search-trends",
+        "keyword-research",
+        "trend-analysis",
+        "seasonality",
+        "rising-searches",
+        "market-research",
+        "seo",
+        "content-research",
+        "pytrends-alternative",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-hotel-price-research",
+      "source": "./skills/apify-hotel-price-research",
+      "skills": "./",
+      "description": "Research hotel prices with live Google Hotels data. Compare hotels in a city by all-in nightly price (taxes and fees included), rating and star class; find the cheapest dates or weekend over the coming weeks; compare several cities for the same dates; or track the price of one stay over time and flag drops. Use when the user asks \"how much are hotels in X\", \"cheapest weekend to visit Y\", \"compare hotel prices in A and B\", \"track the price of my hotel stay\", \"hotel prices for an event weekend\", \"rate shopping against competing hotels\", or wants hotel prices as CSV or JSON. Prices only; it never books.",
+      "keywords": [
+        "hotels",
+        "hotel-prices",
+        "google-hotels",
+        "travel",
+        "rate-shopping",
+        "price-tracking",
+        "cheapest-dates",
+        "city-comparison",
+        "hotel-rates",
+        "revenue-management",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-index-actor-development",
       "source": "./skills/apify-index-actor-development",
       "skills": "./",
