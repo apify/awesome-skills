@@ -647,6 +647,55 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-sec-regulatory-intelligence",
+      "source": "./skills/apify-sec-regulatory-intelligence",
+      "skills": "./",
+      "description": "\"Public-company filings and regulator watch via Apify Actors, routed by task. Five jobs: (1) a company's filings and disclosures - U.S. SEC forms (10-K, 10-Q, 8-K, late-filing notices), Japan TDnet, Taiwan MOPS, HKEXnews, SGX, India SEBI; (2) insider and large-holder filings - Form 4, Form 144, 13D/G, 13F, Japan EDINET, HKEX, China A-share; (3) new offerings - Form D, Reg A+, SEBI offer documents, Asia IPO calendars; (4) regulator enforcement - SEC litigation releases, FINRA BrokerCheck, FINMA, MAS, SFC, ASIC; (5) company registry lookup - Singapore ACRA/UEN, Japan corporate number, India MCA/CIN. Use when someone asks for SEC filings for a company, who bought or sold as an insider, 13F changes for a fund, activist 13D filings, new Form D raises, the Asia IPO calendar, a check on a broker or firm, enforcement actions by a regulator, or a company's UEN or CIN. Returns filing records with links, not advice. Not for stock screening, live prices or price targets.\"",
+      "keywords": [
+        "sec",
+        "edgar",
+        "form-4",
+        "insider-filings",
+        "8-k",
+        "13f",
+        "13d",
+        "form-d",
+        "ipo-calendar",
+        "tdnet",
+        "hkex",
+        "sebi",
+        "enforcement",
+        "finra",
+        "company-registry",
+        "compliance"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-shopify-store-leads",
+      "source": "./skills/apify-shopify-store-leads",
+      "skills": "./",
+      "description": "Find popular Shopify stores by a niche word with public emails, qualify Shopify store URLs, and watch a store's prices and stock with scheduled runs that return only changes. Routes \"find Shopify stores in <niche> with emails\", \"Shopify store leads\", \"which of these Shopify stores ship worldwide, what theme, how many products\", \"compare SKU prices across competitor stores\" and \"alert me when this Shopify store's prices or stock change\" to one Actor. Its finder matches the word against web addresses in Google's Chrome UX Report top-1M list, keeps those on Shopify's network, confirms each store on its /meta.json and returns one row per store with emails, country, currency, catalogue size, theme and socials. Catalog mode reads a store's public /products.json as product or variant rows priced in one market; onlyChangedProducts makes a scheduled run a price and stock monitor. No login, no API key, no browser. Not for product search across stores, descriptions, reviews, stock counts or phone numbers.",
+      "keywords": [
+        "shopify-stores",
+        "shopify-leads",
+        "shopify-store-finder",
+        "store-emails",
+        "ecommerce-leads",
+        "merchant-outreach",
+        "store-qualification",
+        "shopify-theme",
+        "catalogue-size",
+        "shopify-competitors",
+        "shopify-price-monitor",
+        "shopify-stock-monitor",
+        "price-change-alerts",
+        "sku-tracking",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-telegram-channel-scraper",
       "source": "./skills/apify-telegram-channel-scraper",
       "skills": "./",
