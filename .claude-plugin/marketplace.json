@@ -417,6 +417,31 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-government-registries",
+      "source": "./skills/apify-government-registries",
+      "skills": "./",
+      "description": "\"KYB, KYC/AML and credit-risk checks against official government registries via Apify Actors: company identity and officers, beneficial owners (UBO), insolvency and debtor records, sanctions and adverse media. Covers Poland (KRS, CRBR, KRZ, MSiG, KNF, REGON, EKW land registry), Germany (Handelsregister, insolvency notices), Italy, Spain (BORME, concursal), Austria, France, Belgium, Czechia, Slovakia, Cyprus, Ireland, Portugal, Nordic annual accounts, Nigeria, Colombia, California and the UAE. Includes a one-call Poland KYB check that screens the company and every beneficial owner for insolvency. Use when the user says 'KYB check', 'know your business', 'who owns this company', 'beneficial owners', 'UBO lookup', 'is this company insolvent', 'bankruptcy check', 'counterparty due diligence', 'Handelsregister', 'KRS', 'CRBR', 'adverse media', 'sanctions screening', or names a European business register.\"",
+      "keywords": [
+        "kyb",
+        "kyc",
+        "aml",
+        "beneficial owners",
+        "ubo",
+        "company registry",
+        "business register",
+        "insolvency",
+        "bankruptcy",
+        "due diligence",
+        "handelsregister",
+        "krs",
+        "crbr",
+        "sanctions screening",
+        "adverse media",
+        "europe"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-hotel-price-research",
       "source": "./skills/apify-hotel-price-research",
       "skills": "./",
