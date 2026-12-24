@@ -25,6 +25,22 @@ Add your Apify skill to this list in under a minute.
   disclosure line next to the `author` credit (e.g. "Links use the author's Apify affiliate
   code; routed Actors are built by the author."). CI warns on undisclosed referral params.
 
+## What gets listed
+
+- **Use-case skills are preferred.** Start from what a user asks for ("find Shopify stores in
+  a niche and get their emails") and combine the Actors that job needs. A skill built around
+  one user task is easier to trigger, test and maintain than one built around one Actor.
+- **Single-Actor skills need more than the Actor's input schema.** They are welcome when they
+  add all three of these:
+  - **A real workflow** — how to choose the mode and inputs, which output fields to read (by
+    their real names), and what to deliver to the user.
+  - **Cost guidance** — an estimate before the run, a cap, and the settings that make a run
+    unexpectedly expensive.
+  - **Failure guidance** — what an empty, blocked or failed run looks like, with a fix for each.
+- **Overlapping skills are combined.** If a listed skill or an open PR already covers your use
+  case, extend that skill, or say in your PR what yours does differently. When skills are
+  combined, every original author keeps the credit.
+
 ## Quality (recommended, not required)
 
 The `skills/_template/` shows the recommended structure with these optional pieces:
