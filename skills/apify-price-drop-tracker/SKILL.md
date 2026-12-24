@@ -127,4 +127,5 @@ Read the dataset of the latest run. Empty dataset with a succeeded run: no chang
 - Run `FAILED` with a status like "0 products · 4 requests · 4 blocked": the marketplace refused every request. Retry later with the default proxy settings; nothing but the run start was charged and the reference is unchanged.
 - Run `FAILED` with "0 products" and nothing blocked: the keywords, the price range or the URL found nothing. Fix the input.
 - Every row `new` on a scheduled run: the input or the `monitorStoreName` differs from the reference run's.
+- A single `new` row on a later run of a fixed `productUrls` list: usually a product an earlier run could not read (blocked) and has now read for the first time. That row is its reference price, not a new product; check the earlier run's status for blocked requests.
 - The failure modes, with what each looks like and its fix: [references/gotchas.md](references/gotchas.md).
