@@ -170,6 +170,32 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-audience-influencer-finder",
+      "source": "./skills/apify-audience-influencer-finder",
+      "skills": "./",
+      "description": "Find the creators a target audience already watches - start from the people the user sells to, not a channel type - on YouTube, TikTok, Bilibili and Douyin, and return them ranked and tiered, one row per person, each with a way to reach them (email, website, social profile, or WeChat, QQ and Weibo for Chinese creators), with the boundaries and the price shown in a free estimate before anything is searched. Use when the user says \"find influencers my customers follow\", \"which creators does my audience watch\", \"creators whose audience is new parents / truckers / home cooks, with contacts\", \"influencer discovery for a brand\", \"build an influencer outreach list with emails\", \"find KOLs on Bilibili and Douyin\", \"Chinese KOL contacts / WeChat\", \"TikTok creators with business emails for a campaign\" or \"the same list for the UK instead of the US\". Routes to one Actor, lexonia/lexonia-video-intel. Does not enrich a list of handles the user already has, search Instagram, or return a creator with no contact.",
+      "keywords": [
+        "influencer-discovery",
+        "audience-research",
+        "creator-outreach",
+        "influencer-marketing",
+        "influencer-contacts",
+        "kol",
+        "chinese-kol",
+        "bilibili",
+        "douyin",
+        "wechat",
+        "youtube-creators",
+        "tiktok-creators",
+        "creator-emails",
+        "micro-influencers",
+        "sponsorship",
+        "brand-partnerships",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-blocked-scrape-triage",
       "source": "./skills/apify-blocked-scrape-triage",
       "skills": "./",
@@ -668,6 +694,28 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-price-drop-tracker",
+      "source": "./skills/apify-price-drop-tracker",
+      "skills": "./",
+      "description": "\"Track product prices on Walmart, Amazon, eBay, Etsy and AliExpress and report only what changed since the previous run: new products and price changes with previousPrice, priceDelta and priceDeltaPercent, or only the price drops. Use when the user asks \\\"tell me when the price drops\\\", \\\"watch these Walmart products\\\", \\\"track the price of X on Amazon every day\\\", \\\"set up a price-drop alert\\\", \\\"which listings got cheaper since yesterday\\\", \\\"monitor competitor prices on eBay or Etsy\\\", or wants a daily price-change feed as JSON or CSV. Runs Apify Actors that keep the previous prices in the user's own key-value store; unchanged products are not charged. Public search results and Walmart product pages only: no login, no purchase.\"",
+      "keywords": [
+        "price drop",
+        "price tracker",
+        "price monitoring",
+        "price alert",
+        "price change",
+        "competitor prices",
+        "walmart",
+        "amazon",
+        "ebay",
+        "etsy",
+        "aliexpress",
+        "ecommerce",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-product-data-setup",
       "source": "./skills/apify-product-data-setup",
       "skills": "./",
@@ -905,6 +953,32 @@
         "dataset-enrichment"
       ],
       "category": "lead-generation"
+    },
+    {
+      "name": "apify-website-tech-email-audit",
+      "source": "./skills/apify-website-tech-email-audit",
+      "skills": "./",
+      "description": "Audit a list of company websites for their tech stack and email setup in one pass, then segment or qualify the list. Returns per domain the CMS or ecommerce platform, analytics, ad pixels, marketing automation, live chat, payments and CDN, plus the email provider (Google Workspace, Microsoft 365, Proofpoint...) and an SPF, DKIM and DMARC grade with the exact fix. Use when the user asks \"what tech does this site use\", \"detect the tech stack of these domains\", \"which of these companies run Shopify / WordPress / HubSpot\", \"find stores without Klaviyo\", \"who is running Meta ads\", \"which email provider does this company use\", \"check SPF DKIM DMARC for a list of domains\", \"are these domains ready for the Gmail and Yahoo bulk-sender rules\", \"segment my lead list by CMS\", or \"qualify prospects for a deliverability / web agency offer\". Routed Actors are built by the author (see Disclosure).",
+      "keywords": [
+        "tech-stack",
+        "technology-detection",
+        "builtwith-alternative",
+        "wappalyzer-alternative",
+        "cms-detection",
+        "shopify-detection",
+        "ad-pixel-detection",
+        "email-provider",
+        "spf",
+        "dkim",
+        "dmarc",
+        "email-deliverability",
+        "bulk-sender-rules",
+        "lead-qualification",
+        "lead-segmentation",
+        "agency-prospecting",
+        "domain-audit"
+      ],
+      "category": "data-extraction"
     },
     {
       "name": "apify-x402-agentic-wallet",
