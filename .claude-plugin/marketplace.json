@@ -298,6 +298,32 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-cross-border-sourcing",
+      "source": "./skills/apify-cross-border-sourcing",
+      "skills": "./",
+      "description": "Find the cheaper upstream source of an AliExpress product. Takes AliExpress product URLs, pulls each product's retail price, variants and main photo, runs a reverse image search on 1688.com (Chinese factory prices in CNY) and Alibaba.com (export wholesale in USD with MOQ), and returns a price ladder per product - retail vs. wholesale, MOQ, supplier, match quality - with the cost stated before the run. Use when the user says \"find the supplier for this AliExpress product\", \"1688 source for this item\", \"find this on 1688\", \"cheaper wholesale source\", \"reverse image search supplier\", \"who makes this product\", \"factory price of this AliExpress listing\", \"AliExpress to 1688\", \"Alibaba supplier by photo\", \"dropshipping margin check\" or \"private label sourcing from an AliExpress link\". Also takes a bare product photo URL. Does not buy, contact suppliers, translate whole listings or calculate landed cost with duties and freight.",
+      "keywords": [
+        "aliexpress",
+        "1688",
+        "alibaba",
+        "supplier-finder",
+        "reverse-image-search",
+        "image-search",
+        "product-sourcing",
+        "dropshipping",
+        "amazon-fba",
+        "private-label",
+        "wholesale",
+        "factory-price",
+        "moq",
+        "price-comparison",
+        "sourcing-agent",
+        "cross-border-ecommerce",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-easy-competitive-intelligence",
       "source": "./skills/apify-easy-competitive-intelligence",
       "skills": "./",
