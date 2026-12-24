@@ -593,6 +593,33 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-linkedin-company-intel",
+      "source": "./skills/apify-linkedin-company-intel",
+      "skills": "./",
+      "description": "\"Company intelligence from LinkedIn without a LinkedIn account or cookies: find companies by keyword, location, industry, company size and followers; turn a list of LinkedIn links, page names or plain website domains into firmographics (website, industry, size range, employees on LinkedIn, followers, headquarters and address, founded year, specialties, every office, products, similar and affiliated companies); collect a company's recent LinkedIn posts or monitor competitors for new posts; and list who is hiring for a role. Company and job data only, never people. Use when the user says \\\"find companies in [industry] in [city]\\\", \\\"build a lead list of [segment] companies with 50-200 employees\\\", \\\"enrich these domains with LinkedIn data\\\", \\\"get the LinkedIn page for each website\\\", \\\"how many employees does [company] have on LinkedIn\\\", \\\"find companies similar to [customer]\\\", \\\"track what competitors post on LinkedIn\\\", or \\\"which companies are hiring [role] in [location]\\\".\"",
+      "keywords": [
+        "linkedin",
+        "linkedin-company",
+        "company-search",
+        "company-data",
+        "firmographics",
+        "lead-generation",
+        "b2b",
+        "prospecting",
+        "account-based-marketing",
+        "lookalike-companies",
+        "domain-to-linkedin",
+        "crm-enrichment",
+        "competitor-monitoring",
+        "linkedin-posts",
+        "hiring-signals",
+        "linkedin-jobs",
+        "no-login",
+        "apify"
+      ],
+      "category": "lead-generation"
+    },
+    {
       "name": "apify-local-business-leads-osm",
       "source": "./skills/apify-local-business-leads-osm",
       "skills": "./",
