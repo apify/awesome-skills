@@ -184,6 +184,6 @@ Further limits:
 - **AliExpress row has a `status` other than `ok`** → the product is unavailable or removed; report it and skip its image search (nothing is billed for it on the image side if you skip).
 - **`no_matches` on 1688 or Alibaba** → the photo is a collage, lifestyle shot or mostly text. Retry with another image from `images[]`.
 - **`image_error`** → the photo URL expired or is not public. Re-run Step 2 to get fresh URLs; images must be JPEG, PNG, WebP, GIF or AVIF up to 10 MB.
-- **Every 1688 match scores below ~0.6** → likely a branded or patented product. Report "no reliable source" rather than the cheapest look-alike.
+- **Every 1688 match scores above ~0.6** → likely a branded or patented product. Report "no reliable source" rather than the cheapest look-alike.
 - **Ladder shows an implausible 80–95% gap** → compare units: pack size (1 kg vs 5 kg), set vs. single piece, or a different variant. Re-pick the AliExpress SKU in Step 2 that matches the wholesale unit.
 - **Run rejected for input** → fetch the live schema with the `actors info` command in Step 1 and rebuild the input from it.
