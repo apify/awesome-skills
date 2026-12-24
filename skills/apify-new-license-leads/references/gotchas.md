@@ -3,13 +3,14 @@
 ## Cost guardrails
 
 - **Always set the cap.** `maxItems` (contractors) and `maxResults` (carriers)
-  both default to 500. At $0.08 per contractor lead that is about $40, so an
-  uncapped "all new contractors in CA, FL and TX" request is a real bill.
+  both default to 500. At $0.02 per contractor lead that is about $10, so set
+  the cap even for a broad "all new contractors in every state" request.
 - **Estimate before running:** `start fee + cap × per-lead price`. Confirm with
   the user above a few dollars, and say the number back to them.
 - **Narrow before you cap.** A classification filter (`C-10`, `Electrical
   Contractor`), a state list or a fleet-size band returns the leads the user can
-  actually use; a bare cap only returns the first N of everything.
+  actually use; a bare cap only returns the first N found, which are not
+  the newest N.
 - **Quiet runs are cheap.** A scheduled only-new run that finds nothing pays the
   start fee only ($0.01 contractors, $0.005 carriers). The first Texas delta run
   is not billed for its baseline.
@@ -22,7 +23,7 @@
   contractors; states, for-hire, email and fleet size for carriers). Changing
   any of those starts a new watch that reports its whole window again; changing
   only the date window (`issuedWithinDays`, `sinceDays`) keeps the same watch.
-- Contractors: CA and FL first delta runs report the recent window normally;
+- Contractors: CA, FL, WA and OR first delta runs report the recent window normally;
   TX's first run is a silent baseline.
 - Carriers: the first monitor run records the `sinceDays` window as a baseline
   and returns nothing (not charged); later runs return only unseen USDOT numbers.
@@ -47,8 +48,9 @@
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Input rejected | Field name or enum guessed | Re-fetch the input schema (SKILL.md, Option A) and rebuild |
-| 0 contractor rows on a dated (CA/FL) run | No licenses issued in that class and window | Widen `issuedWithinDays` or drop the classification filter |
+| 0 contractor rows on a dated (CA/FL/WA/OR) run | No licenses issued in that class and window | Widen `issuedWithinDays` or drop the classification filter |
 | 0 TX rows on first run | Delta baseline | Expected; rerun on the schedule |
 | 0 carriers on the first monitor run | Monitor baseline | Expected; run once without `monitorMode` for today's list |
+| Carrier run FAILED, "HTTP 429 from data.transportation.gov" | FMCSA's open-data server is refusing requests | Start fee only ($0.005). Retry once after about an hour, then the next day |
 | Partial contractor run | Time limit hit on a large registry file | Raise the run timeout or run one state per run |
 | Carrier rows without email | Not every registration files one | Set `requireEmail: true` |
