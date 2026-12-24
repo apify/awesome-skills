@@ -180,7 +180,7 @@ Rough guide at the time of writing (free plan, USD):
 - `poland-kyb-check`: about $0.14 per company plus about $0.05 per beneficial owner screened. The orchestration fee is not charged for `not_found` or `partial` results.
 - `crbr-beneficial-owners-scraper`, `germany-handelsregister-scraper`: a $0.025 start fee per run plus about $0.008 per record. Batch many companies into one run; the start fee dominates single lookups.
 - `krz-debtor-scraper`: $0.025 per search plus $0.006 per proceeding returned.
-- `adverse-media-screener`: charged per name screened; check the live price.
+- `adverse-media-screener`: $0.10 per name screened plus a $0.01 start fee per run, so 100 names cost about $10.
 
 Confirmation thresholds: mention the estimate under about $5, warn over about $5, get explicit confirmation over about $20. Phrase it as "around $X".
 

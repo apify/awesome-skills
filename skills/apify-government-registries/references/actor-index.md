@@ -27,7 +27,7 @@ apify actors info "<ACTOR_ID>" --input \
 | Business identity | `regdata/polish-regon-scraper` | REGON identity, PKD codes, status |
 | Licensed financial firms | `regdata/knf-registry-scraper` | KNF payment, e-money and lending registers |
 | Politically exposed persons | `regdata/poland-parliamentary-pep-scraper` | Sejm members across terms |
-| Land registry | `regdata/ekw-ksiegi-wieczyste-scraper` | Property owners, mortgages, easements |
+| Land registry | `regdata/ekw-ksiegi-wieczyste-scraper` | Property owners, mortgages, easements. Includes private individuals: not part of a standard company check. Run it only when the user asks for a specific property and confirms a lawful basis (for example a secured loan, a purchase or enforcement) |
 | Waste-management registration | `regdata/bdo-waste-registry-scraper` | BDO register entries |
 | Competition authority decisions | `regdata/uokik-decisions-scraper` | UOKiK decisions and fines |
 | Tax-office auctions | `regdata/poland-elicytacje-auction-scraper` | eLicytacje auction listings |
