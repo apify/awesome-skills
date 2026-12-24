@@ -1113,6 +1113,28 @@
         "claude"
       ],
       "category": "data-extraction"
+    },
+    {
+      "name": "apify-pr-coverage-check",
+      "source": "./skills/apify-pr-coverage-check",
+      "skills": "./",
+      "description": "Measure a company's PR / press coverage across 24 major business and tech outlets (Forbes, TechCrunch, Bloomberg, Reuters, WSJ, Le Monde, BBC, Die Welt, Sifted and more). Runs one site:<outlet> \"<company>\" Google search per outlet in parallel through the apify/web-search Server Actor, reads Google's result count, classifies hits (feature, mention, ranking, vendor listicle, non-editorial), and reports a coverage table, a tier-based coverage score and the top-tier outlets with no coverage. Supports date ranges and competitor comparisons.",
+      "keywords": [
+        "pr",
+        "press",
+        "media-coverage",
+        "public-relations",
+        "earned-media",
+        "brand-monitoring",
+        "forbes",
+        "techcrunch",
+        "google-search",
+        "web-search",
+        "competitor",
+        "comms"
+      ],
+      "category": "data-extraction",
+      "version": "1.0.0"
     }
   ]
 }
