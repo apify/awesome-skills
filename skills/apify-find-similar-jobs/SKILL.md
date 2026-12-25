@@ -83,6 +83,7 @@ expected = variants x Google Jobs page price
 ```
 
 - Read every price from the Store pricing tab at runtime. In testing, a full pass cost about $0.40 on the free plan, and the Google Jobs pages were most of it.
+- The main price is the Google Jobs results page: $0.09 per page on the free plan and $0.045 on Bronze. It is billed per page, not per job, and it is most of a typical bill, so the number of title variants sets the cost.
 - Confirm with the user before any plan over $1.00. None of the routed Actors sets a minimum charge cap, so every run gets maxTotalChargeUsd.
 - Sweeps set `maxJobs` and maxJobsPerCompany. Workday, Oracle and iCIMS pulls set a title filter plus `maxJobsPerSite`; over the API its default of 0 returns every job on the site.
 - The free plan runs at most 5 Actors at once, so launch 4 or fewer in parallel.
@@ -94,7 +95,7 @@ A table of about ten rows (rank, title, company, location, why similar, status, 
 ## Example prompts
 
 - "I'm a nurse manager. Here's the posting I want more of: [pasted job text]. Find similar openings near Denver that are still open."
-- "This is my dream job: https://www.linkedin.com/jobs/view/4481397960/. Find about ten similar roles that are still open in the US."
+- "This is my dream job: [LinkedIn job URL]. Find about ten similar roles that are still open in the US."
 - "Here's a Workday posting I like: [Workday job URL]. Find jobs similar to it at other hospital systems in Colorado."
 
 Boundary: "Rank these jobs against my resume and tell me which keywords I'm missing." Hand this to `apify-jobs-data`.
