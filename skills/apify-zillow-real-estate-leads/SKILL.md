@@ -90,7 +90,7 @@ Each property returned with details is one billed event: **$0.05 to $0.08 per pr
 - **Always set `maxPropertiesPerZip`.** Its default is `0`, which means no cap: one dense ZIP can return hundreds of listings. This setting is what most often makes a run unexpectedly expensive.
 - **Tell the user the estimate and get a yes** before anything above a small test. Start with a cap of 3 to check that the rows look right.
 - **Free Apify plan:** up to 15 properties and 20 ZIPs per run, 15 runs a month, and agent emails are masked. Extra rows marked `enrichmentStatus: "not_enriched"` are previews without details and are not billed. Leave them out of the lead count.
-- **Tiers 2 and 3 are billed separately** by their own Actors. Run them only on rows still missing an email.
+- **Tiers 2 and 3 are billed separately** by their own Actors. Run them only on rows still missing an email. Both (`apify/google-search-scraper` and `vdrmota/contact-info-scraper`) refuse a run charge cap below $0.50, even though a few pages cost far less. Set the cap to at least $0.50; it is a ceiling, not the price.
 
 ## Using the contacts lawfully
 
