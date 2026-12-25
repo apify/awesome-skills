@@ -86,7 +86,7 @@ Every Actor here takes four kinds of input. Pick one — they compose, but one i
 
 | The user has… | Field to use | Notes |
 |---|---|---|
-| A brand name, advertiser or keyword | `searchQueries` (Meta), `accountOwners` / `keywords` (LinkedIn), `advertisers` / `domains` (Google), `discoverRegion` (TikTok) | The Actor searches the ad library itself. Finding ads is not charged; only delivered transcripts are. |
+| A brand name, advertiser or keyword | `searchQueries` (Meta), `accountOwners` / `keywords` (LinkedIn), `advertisers` / `domains` (Google), `discoverRegion` (TikTok) | The Actor searches the ad library itself. Finding ads is not charged; only delivered ads are. |
 | Ad links copied from an ad library | `adLibraryUrls` (Meta), `videoUrls` (all) | Fastest path when the user already picked the ads. |
 | A dataset from an ad-library scraper they already ran | `datasetId` | The chaining path — see the `apify-ads-intelligence` note above. |
 | Rows pasted from somewhere else | `datasetItems` | Array of raw JSON rows. |
@@ -96,18 +96,20 @@ run. Say so before pressing Start on a user's account; do not use a bare run as 
 
 ### Step 2: Route to the platform Actor
 
-| Platform / user need | Actor | Search input | Price per delivered result |
+| Platform / user need | Actor | Search input | Charged per |
 |---|---|---|---|
-| Meta — Facebook & Instagram Ad Library, video **and** image ads | `steadyfetch/facebook-ads-transcript-scraper` | `searchQueries`, `country`, `mediaType`, `activeStatus` | $0.020 free plan → $0.010 top plans |
-| TikTok — Creative Center top ads | `steadyfetch/tiktok-ads-transcript-scraper` | `discoverRegion`, `discoverIndustry`, `discoverPeriod`, `discoverSort` | $0.020 → $0.008 |
-| LinkedIn — Ad Library, video + image ads | `steadyfetch/linkedin-ads-transcript-scraper` | `accountOwners`, `keywords`, `countries`, `dateOption` | $0.020 → $0.008 |
-| Google — Transparency Center **video** ads | `steadyfetch/google-ads-video-transcript-scraper` | `advertisers`, `domains`, `region` | $0.020 → $0.008 |
-| Google — Transparency Center **text & image** creatives (headline, body, CTA, image OCR) | `steadyfetch/google-ads-creative-text-scraper` | `advertisers`, `domains`, `formats`, `region` | $0.015 free plan; paid plans lower — read it live, a change lands 2026-09-15 |
-| Any other media URL (a podcast, a landing-page video, a file) | `steadyfetch/media-transcriber` | `urls` | $0.003 per audio minute |
+| Meta — Facebook & Instagram Ad Library, video **and** image ads | `steadyfetch/facebook-ads-transcript-scraper` | `searchQueries`, `country`, `mediaType`, `activeStatus` | delivered ad |
+| TikTok — Creative Center top ads | `steadyfetch/tiktok-ads-transcript-scraper` | `discoverRegion`, `discoverIndustry`, `discoverPeriod`, `discoverSort` | delivered ad |
+| LinkedIn — Ad Library, video + image ads | `steadyfetch/linkedin-ads-transcript-scraper` | `accountOwners`, `keywords`, `countries`, `dateOption` | delivered creative |
+| Google — Transparency Center **video** ads | `steadyfetch/google-ads-video-transcript-scraper` | `advertisers`, `domains`, `region` | delivered video ad |
+| Google — Transparency Center **text & image** creatives (headline, body, CTA, image OCR) | `steadyfetch/google-ads-creative-text-scraper` | `advertisers`, `domains`, `formats`, `region` | extracted creative |
+| Any other media URL (a podcast, a landing-page video, a file) | `steadyfetch/media-transcriber` | `urls` | transcribed audio minute |
 
 All six are `PAY_PER_EVENT`, all charge **only on delivery**, and platform usage is included in the
-event price (no start fee, no separate compute bill). Prices read from the live pricing tabs on
-2026-09-07 — re-check with `apify actors info` before quoting them to a user.
+event price (no start fee, no separate compute bill). This file quotes no prices, because they change:
+the live price is on each Actor's Pricing tab on the Apify Store and in the Actor's details, which you
+can read before a run ([references/gotchas.md](references/gotchas.md) has the command). A run can also
+be given a maximum total charge: see Step 4.
 
 Google splits across two Actors on purpose: the Transparency Center carries a lot of text and image
 creative, and a "what are they saying" question is only half answered by the video ads. Run both for
@@ -162,7 +164,9 @@ is reached the run does not silently truncate — every remaining ad still ships
 
 Thresholds to apply on the user's behalf: estimate before running, warn above **$5**, ask for
 explicit confirmation above **$20**, and always present the number as an estimate. Estimate =
-`delivered ads × per-result price` + `$0.005 × started minutes beyond the first 3 per video ad`.
+`delivered ads × live price per ad` +
+`started minutes beyond the first 3 per video ad × live price per extra minute`, plus any other
+charged event in the Actor's details (a Meta ad that comes with its Ad Library row also carries an Ad fee).
 
 ### Step 5: Run, then fetch the dataset
 
@@ -335,7 +339,7 @@ None of these are charged.
   delivers. `dateOption` takes `last-30-days`, `current-month`, `current-year`, `last-year` or
   `custom-date-range`; `countries` accepts codes or names.
 - **Long videos cost extra, they do not fail.** Three minutes of each video are included; beyond that
-  it is $0.005 per started minute. A 7-minute VSL adds four. Images never carry the surcharge.
+  each started minute is charged as well. A 7-minute VSL adds four. Images never carry the surcharge.
 - **On-screen text is opt-in** (`includeOnScreenText`, default `false`) on the video Actors. Turn it
   on for kinetic-typography and silent creative; leave it off and those ads come back uncharged.
 - **Google needs both Actors for full coverage** — video scripts in one, text and image creative in

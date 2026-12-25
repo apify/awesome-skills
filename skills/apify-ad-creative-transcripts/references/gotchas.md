@@ -12,41 +12,43 @@ All six Actors are `PAY_PER_EVENT` and charge **only on delivery**. A miss — a
 silent creative, a text-free image, a failed download — produces a row with `charged: false` and
 costs nothing. Platform usage is included in the event price: no start fee, no separate compute bill.
 
-| Actor | Charged event | Free plan | Top plans | Extra |
-|---|---|---|---|---|
-| `steadyfetch/facebook-ads-transcript-scraper` | one delivered ad | $0.020 | $0.010 | $0.005 per started video minute past 3 |
-| `steadyfetch/tiktok-ads-transcript-scraper` | one delivered ad | $0.020 | $0.008 | $0.005 per started minute past 3 |
-| `steadyfetch/linkedin-ads-transcript-scraper` | one delivered creative | $0.020 | $0.008 | $0.005 per started minute past 3 |
-| `steadyfetch/google-ads-video-transcript-scraper` | one delivered video ad | $0.020 | $0.008 | $0.005 per started minute past 3 |
-| `steadyfetch/google-ads-creative-text-scraper` | one extracted creative | $0.015 | read live — a price change lands 2026-09-15 | — |
-| `steadyfetch/media-transcriber` | one transcribed audio minute (rounded up) | $0.003 | $0.003 | — |
+| Actor | Charged event | Extra |
+|---|---|---|
+| `steadyfetch/facebook-ads-transcript-scraper` | one delivered ad | each started video minute past 3; an Ad fee on an ad that comes with its Ad Library row |
+| `steadyfetch/tiktok-ads-transcript-scraper` | one delivered ad | each started minute past 3 |
+| `steadyfetch/linkedin-ads-transcript-scraper` | one delivered creative | each started minute past 3 |
+| `steadyfetch/google-ads-video-transcript-scraper` | one delivered video ad | each started minute past 3 |
+| `steadyfetch/google-ads-creative-text-scraper` | one extracted creative | — |
+| `steadyfetch/media-transcriber` | one transcribed audio minute (rounded up) | — |
 
-Prices read from the live Store pricing tabs on 2026-09-07. They change; re-read them before quoting
-a number to a user:
+This file quotes no prices, because they change. The live price is on each Actor's Pricing tab on the
+Apify Store and in the Actor's details; read it before quoting a number to a user:
 
 ```bash
 apify actors info "steadyfetch/facebook-ads-transcript-scraper" \
   --user-agent apify-awesome-skills/apify-ad-creative-transcripts --json 2>/dev/null
 ```
 
-The pricing lives under `pricingInfos` — the entry with the most recent `startedAt` is the live one;
-earlier entries are superseded history, and reading the wrong one quotes a stale price.
+The pricing lives under `pricingInfos` — the entry with the most recent `startedAt` that is
+not in the future is the live one. Earlier entries are superseded history, and a later-dated entry is a
+published change that has not taken effect yet; reading the wrong one quotes the wrong price.
 
 ### Estimating before you run
 
 ```
-estimate ≈ (ads you will deliver × per-result price)
-         + ($0.005 × started minutes beyond the first 3, per video ad)
+estimate ≈ (ads you will deliver × live price per ad)
+         + (started minutes beyond the first 3, per video ad × live price per extra minute)
+         + (any other charged event in the Actor's details, such as the Meta Ad fee)
 ```
 
-Worked examples, free plan:
+Worked examples, as counts to multiply by the live prices:
 
-| Job | Estimate |
+| Job | Count |
 |---|---|
-| 25 short Meta video ads | ≈ $0.50 |
-| 100 Meta ads, half of them 5-minute VSLs | ≈ $2.00 + 50 × 2 × $0.005 = ≈ $2.50 |
-| 20 competitors watched daily, ~15 new ads a day | ≈ $0.30 a day — ads already on the watchlist are never billed again |
-| One 45-minute podcast through `media-transcriber` | ≈ $0.14 |
+| 25 short Meta video ads | 25 ads, no extra minutes |
+| 100 Meta ads, half of them 5-minute VSLs | 100 ads + 50 × 2 = 100 extra minutes |
+| 20 competitors watched daily, ~15 new ads a day | 15 ads a day — ads already on the watchlist are never billed again |
+| One 45-minute podcast through `media-transcriber` | 45 audio minutes |
 
 Thresholds: warn above **$5**, get explicit confirmation above **$20**, and always present the number
 as an estimate rather than a guarantee.
