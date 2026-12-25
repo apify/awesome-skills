@@ -82,26 +82,27 @@ Task Progress:
 
 ### Step 1: Route to the Actor that matches the source
 
-| The user has… | Actor | Main input | Price per delivered result |
+| The user has… | Actor | Main input | Charged per |
 |---|---|---|---|
-| One or more YouTube videos, Shorts or finished live VODs | `steadyfetch/youtube-transcript-scraper` | `videoUrls` (URLs or bare video IDs) | $0.005 free plan → $0.00225 top plans, per transcript |
-| A whole YouTube channel — handle, URL or channel ID | `steadyfetch/youtube-channel-transcripts` | `channels` | $0.005 free plan → $0.0024 top plans, per transcript |
-| A creator's Instagram reels, or reel links | `steadyfetch/instagram-reel-transcript-scraper` | `handles`, or `reelUrls` | $0.015 free plan → $0.0075 top plans, per reel |
-| A podcast episode, a Loom, a Twitch VOD, an Archive.org item, or a direct media file link | `steadyfetch/media-transcriber` | `urls` | $0.003 per transcribed audio minute, every plan |
+| One or more YouTube videos, Shorts or finished live VODs | `steadyfetch/youtube-transcript-scraper` | `videoUrls` (URLs or bare video IDs) | delivered transcript |
+| A whole YouTube channel — handle, URL or channel ID | `steadyfetch/youtube-channel-transcripts` | `channels` | delivered transcript |
+| A creator's Instagram reels, or reel links | `steadyfetch/instagram-reel-transcript-scraper` | `handles`, or `reelUrls` | delivered reel |
+| A podcast episode, a Loom, a Twitch VOD, an Archive.org item, or a direct media file link | `steadyfetch/media-transcriber` | `urls` | transcribed audio minute |
 
 All four are `PAY_PER_EVENT` and charge **only on delivery** — a video with no speech, a dead link or
 a blocked fetch returns a row that costs nothing. Platform usage is included in the event price: no
 start fee, no separate compute bill, no third-party speech API key to bring.
 
-Prices read live from each Actor's pricing record on **2026-09-11**. Re-read before quoting them to a
-user (`apify actors info "<actor-id>" --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '.pricingInfos[-1]'`); the reel Actor
-has carried $0.0075 on its paid plans since **2026-09-15**.
+This file quotes no prices, because they change. The live price is on each Actor's Pricing tab on the
+Apify Store and in the Actor's details, which you can read before a run (`apify actors info "<actor-id>" --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '[.pricingInfos[] | select(.startedAt <= (now | todate))] | last'`).
+A record whose `startedAt` is still in the future is a published change that has not taken effect yet —
+never quote it as today's price. A run can also be given a maximum total charge: see Step 3.
 
 Two surcharges, both per started minute and both easy to predict:
 
-- The YouTube Actors add **$0.008 per speech-to-text minute**, and only when a video has no usable
+- The YouTube Actors add **a charge per speech-to-text minute**, and only when a video has no usable
   captions. A captioned video never triggers it — check `source` on the row (`captions` or `speech`).
-- The reel Actor includes the first 3 minutes of each video and adds **$0.005 per started minute**
+- The reel Actor includes the first 3 minutes of each video and adds **a charge per started minute**
   beyond that. Reels are almost always under 3 minutes; a long-form Instagram video is not.
 
 ### Step 2: Fetch the input schema before building input
@@ -147,7 +148,7 @@ curl -sS -X POST \
 
 Thresholds to apply on the user's behalf: estimate before running, warn above **$5**, ask for explicit
 confirmation above **$20**, and always present the number as an estimate. A 500-video channel is
-~$0.60–$2.50 depending on plan if the videos are captioned, and materially more if they are not —
+500 times the live transcript price if the videos are captioned, and materially more if they are not —
 which is why `maxSpeechMinutes` exists.
 
 ### Step 4: Run, then fetch the dataset
