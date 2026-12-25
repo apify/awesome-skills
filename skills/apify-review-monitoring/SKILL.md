@@ -27,7 +27,10 @@ Prompts this skill handles:
 Out of scope (the boundary):
 
 - Google Maps, Yelp or Tripadvisor reviews of local businesses. Use a Google Maps or Tripadvisor reviews Actor from Apify Store instead.
-- Reviewer identities or contact details. Neither Actor returns reviewer names, emails or phone numbers.
+- Identifying or contacting reviewers. Neither Actor returns emails or phone numbers.
+  The Trustpilot Actor returns no reviewer names.
+  The Capterra Actor returns the public display name in `reviewerName` (such as "Greg R.") and the job title in `reviewerJobTitle`.
+  Leave names out of summaries and quotes unless the user needs them.
 
 ## Prerequisites
 
@@ -50,7 +53,18 @@ Out of scope (the boundary):
 3. Run the Actor, then read rows by type.
    On Trustpilot, each business has one free company row with `trustScore`, `starDistribution`, `matchingReviews` and `reviewsReturned`, then one row per review.
    A business with no Trustpilot page comes back as a free row, not an error.
+   On Capterra, `ok` rows are reviews, and these free rows need a fix or a mention:
+
+   | `status` | Meaning | Fix |
+   |---|---|---|
+   | `ambiguous` | The name fits several products about equally well, so none was read | Pick from `candidates` (`productName`, `productUrl`, `productRating`, `productReviewCount`), asking the user if unsure, and rerun with that `productUrl` in `startUrls` |
+   | `not_found` | No product has that name, or no product page is at that URL | Try the product's full name, or its Capterra URL in `startUrls` |
+   | `duplicate` | Another input in the run is the same product, so its reviews are listed once | Nothing to rerun. Use the other input's rows, named in `message` |
+   | `no_reviews` | The product has no reviews, none match the star filter, or none are new in a feed | Read `message`. Clear `starRatings` or move `publishedAfter` back, or report "nothing new" for a feed |
+
 4. Summarise from the text fields: `title` and `text` on Trustpilot, `pros` and `cons` on Capterra.
+   For Capterra, also use `rating`, `reviewDate`, `reviewerJobTitle`, `reviewerCompanySize` and `isIncentivized`.
+   In a comparison, give each product's share of incentivized reviews, because reviewers offered a gift card may rate higher.
    Quote reviews with their `reviewUrl` or date, and count themes rather than guessing them.
    `replyText` on Trustpilot and `vendorResponse` on Capterra show whether the company answers.
 5. For a weekly feed, run the same input with `onlyNewSinceLastRun: true` on an Apify schedule (Console, Schedules, or the [schedules API](https://docs.apify.com/api/v2/schedules)).
