@@ -25,6 +25,12 @@ Prompts this skill handles:
 - "Find internships and new grad roles posted in the last 30 days at these 20 companies." (a pasted list of names or websites)
 - "Watch Stripe, Snap and Nike's careers pages and tell me only about new roles each morning."
 
+When to use this skill instead of `apify-job-boards`, which also watches named companies:
+
+- Use this one when any company on the list is on Workday or SmartRecruiters, or when the user gives a mixed list and does not know which system each company uses.
+- Use `apify-job-boards` when every company is on Greenhouse, Lever, Ashby, Recruitee, BambooHR or Workable, or when the search is by role and place across job boards.
+  Send the BambooHR companies on a mixed list there too, because neither Actor here reads BambooHR.
+
 Out of scope (the boundary):
 
 - "Search all jobs on LinkedIn or Indeed for 'data analyst in Berlin'." That is a job-board search across employers, not a careers-page read. Use the `apify-job-boards` skill.
@@ -41,7 +47,7 @@ Out of scope (the boundary):
 |-----------|----------|------|----------|
 | Companies on Workday, or any `myworkdayjobs.com` / `myworkdaysite.com` link | `heyitsgautham/workday-jobs-scraper` | community | Large employers. Finds the Workday site from a company name or website |
 | Companies on Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee | `heyitsgautham/career-site-jobs-scraper` | community | Startups and mid-size companies. Finds the board from a name or website |
-| Not sure which system a company uses | Start with `heyitsgautham/career-site-jobs-scraper` | community | It answers with a free `unsupported_ats` row naming `workday` and the Workday link when the company uses Workday. Send that link to the Workday Actor |
+| Not sure which system a company uses | Start with `heyitsgautham/career-site-jobs-scraper` | community | It answers with a free `unsupported_ats` row naming `workday` when the company uses Workday. Send that row's `input` to the Workday Actor |
 
 Both Actors return the same fields per job, so their rows go in one table.
 The Workday Actor adds `requisitionId`.
@@ -54,10 +60,17 @@ The Workday Actor adds `requisitionId`.
    Otherwise call the career-site Actor first.
 3. Read the rows by `status`.
    `ok` rows are jobs.
-   On career-site output, an `unsupported_ats` row with `ats: "workday"` has a `boardUrl`.
-   Pass every such `boardUrl` to the Workday Actor in one second call.
+   On career-site output, two kinds of row go on to the Workday Actor, all in one second call with the same filters:
+   - `unsupported_ats` with `ats: "workday"`: the company uses Workday.
+   - `no_jobs` with `resolvedBy: "board_name"`: the board matched by name only and may belong to another company.
+     `Salesforce` matches an empty Workable board this way, and its real jobs are on Workday.
+
+   Pass each row's `input`, the name or website the user gave, and not its `boardUrl`.
+   The `boardUrl` is often a bare tenant link such as `https://boeing.wd1.myworkdayjobs.com`, which can come back as `not_found` when Workday throttles the lookup.
+   A name or website can also be found through the company's careers page.
    `ats_not_detected` and `not_found` rows mean the company was not found on that system, and they cost nothing.
 4. Merge the `ok` rows from both calls into one table, deduplicated on `url`.
+   Count each company once, by its Workday result if it went through the second call.
    Report how many companies returned jobs, how many had none (`no_jobs`) and which were not found.
 5. For a feed, run the same input with `onlyNewSinceLastRun: true` on a daily Apify schedule (Console, Schedules, or the [schedules API](https://docs.apify.com/api/v2/schedules)).
    The first run returns everything and remembers it.
@@ -109,6 +122,15 @@ apify actors call "heyitsgautham/career-site-jobs-scraper" -i '{"companies":["st
   2>/dev/null
 ```
 
+The handoff, for companies the career-site Actor reported as `workday` or as `no_jobs` matched by name only:
+
+```bash
+apify actors call "heyitsgautham/workday-jobs-scraper" -i '{"companies":["Boeing","crowdstrike.com","Salesforce"],"maxJobsPerCompany":50}' \
+  --json \
+  --user-agent apify-awesome-skills/apify-workday-careers-feed \
+  2>/dev/null
+```
+
 The daily feed shape, to save as a task and schedule:
 
 ```bash
@@ -149,7 +171,9 @@ Cost traps:
 ## Troubleshooting
 
 - `ats_not_detected` on the Workday Actor: the company may not use Workday. Try the career-site Actor, or ask the user for the careers URL.
-- `unsupported_ats` on the career-site Actor with `ats: "workday"`: send its `boardUrl` to the Workday Actor.
+- `unsupported_ats` on the career-site Actor with `ats: "workday"`: send its `input` to the Workday Actor, not its `boardUrl`.
+- `no_jobs` on the career-site Actor with `resolvedBy: "board_name"`: the board may be another company's. Send its `input` to the Workday Actor too.
+- `not_found` on the Workday Actor for a link with no site after the host, such as `https://nike.wd1.myworkdayjobs.com`: run it again with the company name or website.
 - Fewer jobs than the careers page shows: a few very large Workday sites serve at most 2,000 jobs per query with no filter that splits them further. The run note and the summary row (`boardSummary: true`) say when a site was read only in part.
 - `salary` is empty: Workday has no pay field, so pay comes from the description. Many non-US jobs state none.
 - Seniority is empty when the title and description give no clear level, which was 22% of 41,383 Workday jobs in the author's test run. `keepJobsWithoutSeniority: true` keeps those jobs in a filtered run.
