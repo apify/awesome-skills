@@ -1,18 +1,20 @@
 ---
 name: apify-video-transcript-translation
-description: Turn a Chinese video into English - a Bilibili BV link or a Douyin link becomes the Chinese transcript, the full English translation with timestamps, a summary or SRT/VTT subtitles - and do the same for YouTube (videos, Shorts, playlists, channels, topic search), TikTok, Instagram and Facebook Reels and Vimeo in any language, with speech-to-text when a video has no captions and the price shown before anything runs. Use when the user says "get the transcript of this video", "transcribe this YouTube / TikTok / Reel", "what does this Bilibili video say in English", "translate this video into Spanish", "summarise this YouTube video", "download the subtitles as SRT", "transcripts of every video in this playlist / channel", "transcript with timestamps", "this video has no captions, transcribe the speech", "视频转文字" or "把B站视频翻译成英文". Routes to one Actor, lexonia/lexonia-video-scrape. Does not download video files, read private or members-only videos, or search Bilibili or Douyin by keyword.
+description: Turn a Chinese video into English, and translate or summarise any video - a Bilibili BV link or a Douyin link becomes the Chinese transcript, the full English translation with timestamps, a summary or SRT/VTT subtitles; a YouTube, TikTok, Instagram or Facebook Reel or Vimeo video in any language becomes a full translation or a summary in the user's language, with speech-to-text when there are no captions and the price shown before anything runs. Use when the user says "what does this Bilibili video say in English", "translate this Douyin video", "transcribe this Bilibili video", "translate this video into Spanish", "summarise this YouTube video", "key points of this talk in English", "视频转文字" or "把B站视频翻译成英文". Routes to one Actor, lexonia/lexonia-video-scrape. For a plain transcript or captions file of a YouTube video, channel or Instagram reel in its own language, use apify-video-transcripts instead. Does not download video files, read private or members-only videos, or search Bilibili or Douyin by keyword.
 author: Lexonia Group - routes to an Actor built by the author; no affiliate or referral parameters
 author_url: https://lexoniagroup.com
 metadata:
   category: data-extraction
-  keywords: "video-transcript, youtube-transcript, transcription, speech-to-text, video-translation, subtitles, srt, vtt, video-summary, bilibili, douyin, tiktok-transcript, instagram-reels, facebook-reels, youtube-playlist, chinese-video, video-to-text, apify"
+  keywords: "video-translation, bilibili, douyin, chinese-video, chinese-to-english, video-summary, translated-subtitles, speech-to-text, bilibili-transcript, douyin-transcript, srt, vtt, video-to-english, apify"
 ---
 
-# Chinese video to English, and any video to text
+# Chinese video to English, and any video translated or summarised
 
-Its strongest job: a Bilibili or Douyin video the user cannot follow, turned into English they can read, quote and search - the Chinese transcript, the full English translation, the start and end second of every line. The same works for any video on the other platforms below, into any language.
+Its strongest job: a Bilibili or Douyin video the user cannot follow, turned into English they can read, quote and search - the Chinese transcript, the full English translation, the start and end second of every line. The second job: a video in any language on YouTube, TikTok, Instagram or Facebook Reels or Vimeo, translated in full or summarised in the user's language.
 
-Turn "what does this video say?" into readable text: one row per video with the transcript as spoken, the detected language, and - when asked - a summary in the user's language, the full word-for-word translation, or timed SRT/VTT subtitles. The Actor prices the job before it processes anything, so the agent can show the user the cost and wait for a yes.
+One row per video: the transcript as spoken, the detected language, and what was asked for - the full translation, a summary, or timed SRT/VTT subtitles. The Actor prices the job before it processes anything, so the agent can show the user the cost and wait for a yes.
+
+For a plain transcript or captions file of a YouTube video, a channel or an Instagram reel in its own language, use `apify-video-transcripts`; this skill starts where a translation, a summary or a Chinese platform is involved.
 
 Disclosure: the author of this skill built and owns the Actor it routes to (`lexonia/lexonia-video-scrape`, "Lexonia Video Lens" on the Apify Store). It is a pay-per-event Actor; no referral or tracking parameters are used anywhere in this skill.
 
@@ -23,11 +25,12 @@ Prompts this skill handles:
 - "What does this Bilibili video say, in English? https://www.bilibili.com/video/BV1A4t96aEdr - with timestamps."
 - "Translate this Douyin video into English and give me a short summary." (with a douyin.com video link)
 - "Summarise this YouTube video in five bullet points: https://www.youtube.com/watch?v=jNQXAC9IVRw"
-- "Get the transcripts of the latest 10 videos on this channel and give me one file I can feed to another model: https://www.youtube.com/@GoogleDevelopers"
-- "Download English subtitles as an SRT file for this video."
+- "Translate this Spanish interview on YouTube into English, the whole thing." (with the video link)
+- "Give me English summaries of the latest five videos from this Bilibili creator." (with a `space.bilibili.com` link)
 
 Out of scope (the boundary):
 
+- "Get me the transcript of this YouTube video", "transcripts of this whole channel", "the captions of this reel as SRT" - same language, no translation, no summary. Use `apify-video-transcripts`. A plain transcript of a Bilibili or Douyin video stays here.
 - "Download this YouTube video as an MP4." This Actor returns text, never the video or audio file. Search the Store for a downloader: `apify actors search "video downloader" --json --limit 10 --user-agent apify-awesome-skills/apify-video-transcript-translation 2>/dev/null`.
 - "Find Bilibili videos about electric cars." Keyword search here is YouTube only. On Bilibili or Douyin the user pastes a video, a Bilibili space (`space.bilibili.com/...`) or a Douyin profile link, and the Actor takes it from there.
 - Private, members-only or region-blocked videos. The row says the video could not be read and is not charged.
@@ -71,6 +74,8 @@ The run needs two things. If the user gave both, go straight to step 2; ask at m
 | "translate into X", "what does it say in X" | `translation` | `translateLanguages: ["X"]` |
 | "subtitles", "captions file", "SRT", "VTT" | `subtitles` | `subtitleFormats: ["srt"]` and/or `"vtt"` |
 
+`deliver: "transcript"` on its own is for Bilibili and Douyin; a plain transcript on the other platforms belongs to `apify-video-transcripts`.
+
 Do not ask which language is spoken (it is detected), how many videos a single link is (one), or a cost cap. If the user gave a link but no deliverable, run the estimate anyway: the Actor answers with one line asking what to deliver, and nothing is spent.
 
 Check the live input schema before building input; the schema wins over this file:
@@ -91,7 +96,7 @@ The command returns `run.id` and `storage.defaultDatasetId`. Read the estimate r
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-video-transcript-translation 2>/dev/null
 
-The row has `type: "estimate"`, `videos`, `estimatedCostUsd: {low, high}`, `estimatedTimeMinutes: {low, high}` and `list[]` with `url`, `title`, `views`, `publishedAt` and `durationSec` per video. Show the user the list and the price range in one short message and wait for a yes. For a channel, playlist or topic search, the list is how the user drops old or off-topic videos before paying.
+The row has `type: "estimate"`, `videos`, `estimatedCostUsd: {low, high}`, `estimatedTimeMinutes: {low, high}` and `list[]` with `url`, `title`, `views`, `publishedAt` and `durationSec` per video. Show the user the list and the price range in one short message and wait for a yes. When a summary or a translation is part of the job, the same message says once that $0.12 per video of that price is the premium model and that the standard model is available without it; the user's answer sets `modelTier`. If there is no user to ask, use `"modelTier": "standard"`. For a channel, playlist or topic search, the list is how the user drops old or off-topic videos before paying.
 
 The run's status line says the same in one sentence (it starts with "Estimate:" and ends with "Nothing spent."):
 
@@ -103,10 +108,10 @@ The run's status line says the same in one sentence (it starts with "Estimate:" 
 Same input, `estimateOnly` removed (or `false`):
 
     apify actors call "lexonia/lexonia-video-scrape" \
-      -i '{"videoUrls":["https://www.bilibili.com/video/BV1A4t96aEdr"],"deliver":"translation","translateLanguages":["English"],"includeSegments":true}' \
+      -i '{"videoUrls":["https://www.bilibili.com/video/BV1A4t96aEdr"],"deliver":"translation","translateLanguages":["English"],"includeSegments":true,"modelTier":"standard"}' \
       --json --user-agent apify-awesome-skills/apify-video-transcript-translation 2>/dev/null
 
-Then read the rows with `apify datasets get-items` as in step 2. For a large batch, set `maxCostUsd`: the run stops before starting a video that would pass it and keeps what is finished.
+`modelTier` is `"standard"` or `"premium"`, as the user chose in step 2; when it is left out the Actor uses premium. Then read the rows with `apify datasets get-items` as in step 2. For a large batch, set `maxCostUsd`: the run stops before starting a video that would pass it and keeps what is finished.
 
 ### Step 4: Deliver
 
@@ -130,12 +135,26 @@ The run's status line ends with a short menu of what else the Actor can do (a su
 
 ## Cost and the traps
 
-The Actor charges per event and the estimate in step 2 reads the live prices, so quote the estimate rather than a number from memory. What drives the price:
+The Actor charges per event. The order of size, from the live price list in December 2026:
 
-- **Captions vs speech.** A YouTube video with captions is read from the captions and costs a fraction of a cent. A video without captions - most Bilibili, Douyin and TikTok videos, and many Reels - is transcribed by speech-to-text **per minute of audio**, so a 45-minute lecture costs far more than a 30-second clip. The estimate counts the minutes.
-- **Translation is billed per 1,000 words** of transcript, per language. A full translation of a long talk is the biggest line; a summary is much cheaper. Offer the summary when the user only needs the gist.
-- **AI quality.** Summaries and translations use the premium model by default (an extra charge per video); `"modelTier": "standard"` is cheaper. Say this once, with the price, when a summary or translation is on the table.
-- **Batches.** A channel, playlist or search multiplies everything by the number of videos. Keep `maxVideosPerChannel` modest and set `maxCostUsd`.
+| What | Price |
+|---|---|
+| Speech-to-text, for a video without captions (most Bilibili, Douyin and TikTok videos, many Reels) | $0.03 per minute of audio |
+| Full translation | $0.10 per 1,000 words of the original transcript, per language (at least $0.10) |
+| Summary | $0.03 per language |
+| Premium model for summaries and translations (the Actor's default) | $0.12 per video |
+| A video read from its existing captions | $0.001 |
+| SRT/VTT subtitle files | $0.005 per video |
+
+So a 10-minute Bilibili video is about $0.30 of speech-to-text before any translation or summary, and a 45-minute lecture about $1.35. The estimate in step 2 reads the live prices and counts the minutes: quote the estimate, not this table.
+
+The traps:
+
+- **Minutes drive the bill on Chinese platforms.** There are no captions to read, so every minute is transcribed. Check `durationSec` in the estimate's list before a long video or a batch.
+- **The premium model is on by default** and can cost more than the rest of a short job ($0.12 on top of a $0.03 summary). Say it once with the estimate and set `modelTier` from the answer.
+- **A full translation is the biggest line on a long talk;** a summary is much cheaper. Offer the summary when the user only needs the gist.
+- **A run with a maximum total charge under $0.03 is refused before it starts** (`max-total-charge-usd-below-minimum`), even an estimate or a one-video job that would cost less. Leave the cap unset, or set it to $0.03 or more.
+- **Batches.** A channel, a space or a profile multiplies everything by the number of videos. Keep `maxVideosPerChannel` modest and set `maxCostUsd`.
 - **Free.** The estimate, listing a channel's videos, and a clip with no speech (music only) are not charged.
 - **Apify free plan.** Up to 10 videos per link or list; the estimate is still free.
 
@@ -153,6 +172,7 @@ For example [mcpc](https://github.com/apify/mcpc).
 
 - **The run succeeded but the status line is a question** ("what to deliver?", "into which language?"). The input had a link but no deliverable, or a translation without a language. Nothing was spent; ask the user that one thing and run again.
 - **`note` says the video is private, removed, members-only or region-blocked.** Nothing was charged. Ask for another link. For a Bilibili members-only video the user may supply their own `bilibiliSessdata` cookie; never ask for it.
+- **The run is refused with `max-total-charge-usd-below-minimum`.** The maximum total charge was set under $0.03. Remove it or raise it; nothing ran and nothing was charged.
 - **"No words" on a clip.** It is music or silence; not charged.
 - **The transcript language looks wrong.** Check `detectedLanguage` and `languageUncertain`. If the user knows the spoken language, set `language` (e.g. `"zh"`, `"en"`) and run again; it is the language spoken in the video, not the language wanted for the output.
 - **A playlist link pasted as a video link.** The Actor routes it to the playlist path by itself.
