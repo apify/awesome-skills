@@ -1,6 +1,6 @@
 ---
 name: apify-workday-careers-feed
-description: "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when the description states one, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper and the rest to heyitsgautham/career-site-jobs-scraper, whose rows share one field set. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, no start fee, and companies with no jobs cost nothing."
+description: "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper and the rest to heyitsgautham/career-site-jobs-scraper, whose rows share one field set. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, no start fee, and companies with no jobs cost nothing."
 author: Gautham Krishna (heyitsgautham)
 author_url: https://github.com/heyitsgautham
 metadata:
@@ -68,10 +68,14 @@ The Workday Actor adds `requisitionId`.
    Pass each row's `input`, the name or website the user gave, and not its `boardUrl`.
    The `boardUrl` is often a bare tenant link such as `https://boeing.wd1.myworkdayjobs.com`, which can come back as `not_found` when Workday throttles the lookup.
    A name or website can also be found through the company's careers page.
-   `ats_not_detected` and `not_found` rows mean the company was not found on that system, and they cost nothing.
+   The other rows cost nothing:
+   - `ambiguous`: several boards match the name. Pick the company's own from `candidates`, asking the user if unsure, and rerun with that board's URL.
+   - `ats_not_detected` or `not_found`: the company was not found on that system.
+   - `unsupported_ats` with any other `ats`, such as iCIMS: neither Actor reads it. Give the user the `boardUrl`.
+   - `error`: the site kept failing after retries. Run that company again later.
 4. Merge the `ok` rows from both calls into one table, deduplicated on `url`.
    Count each company once, by its Workday result if it went through the second call.
-   Report how many companies returned jobs, how many had none (`no_jobs`) and which were not found.
+   Report how many companies returned jobs, how many had none (`no_jobs`) and which were not found, unsupported or failed, so no company on the list goes missing.
 5. For a feed, run the same input with `onlyNewSinceLastRun: true` on a daily Apify schedule (Console, Schedules, or the [schedules API](https://docs.apify.com/api/v2/schedules)).
    The first run returns everything and remembers it.
    Later runs return only jobs not returned before for the same site and filters, and a site with nothing new is a free `no_jobs` row.
@@ -150,8 +154,8 @@ apify datasets get-items <DATASET_ID> --format json \
 
 ## What you get per job
 
-`status`, `company`, `ats`, `title`, `department`, `location`, `locations`, `country`, `isRemote`, `workplaceType`, `employmentType`, `postedAt`, `url`, `applyUrl`, `salary` (`{min, max, currency, period, text}` or empty), `seniority`, `descriptionText`, `descriptionHtml`.
-The Workday Actor adds `jobId` and `requisitionId`.
+`status`, `company`, `ats`, `title`, `department`, `location`, `locations`, `country`, `isRemote`, `workplaceType`, `employmentType`, `postedAt`, `jobId`, `url`, `applyUrl`, `salary` (`{min, max, currency, period, text}` or empty), `seniority`, `descriptionText`, `descriptionHtml`.
+The Workday Actor adds `requisitionId`.
 Resolved inputs also carry `boardUrl`, `resolvedBy` and `resolvedFrom`, so the user can see which site was used.
 
 ## Cost
@@ -175,5 +179,5 @@ Cost traps:
 - `no_jobs` on the career-site Actor with `resolvedBy: "board_name"`: the board may be another company's. Send its `input` to the Workday Actor too.
 - `not_found` on the Workday Actor for a link with no site after the host, such as `https://nike.wd1.myworkdayjobs.com`: run it again with the company name or website.
 - Fewer jobs than the careers page shows: a few very large Workday sites serve at most 2,000 jobs per query with no filter that splits them further. The run note and the summary row (`boardSummary: true`) say when a site was read only in part.
-- `salary` is empty: Workday has no pay field, so pay comes from the description. Many non-US jobs state none.
+- `salary` is empty: Workday has no pay field, so pay comes from the description, and many non-US jobs state none. The career-site Actor reads only the pay the board itself sends, and Workable boards send none.
 - Seniority is empty when the title and description give no clear level, which was 22% of 41,383 Workday jobs in the author's test run. `keepJobsWithoutSeniority: true` keeps those jobs in a filtered run.
