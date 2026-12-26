@@ -324,6 +324,33 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-doesaiknow-seo-suite",
+      "source": "./skills/apify-doesaiknow-seo-suite",
+      "skills": "./",
+      "description": "Runs four chained SEO and AI-search workflows on six doesaiknow Apify Actors and returns one combined answer. (1) Content plan - Google and Bing volume for a keyword list, then topic clusters. (2) Competitor teardown - a competitor's ranked keywords or its gap against the user's site, the backlink gap, and volume for the gap keywords. (3) One-shot AEO/GEO audit - share of voice of a brand against up to 5 competitors in ChatGPT, Gemini, Google AI Overview, AI Mode and Bing AI Mode, the sources the engines cite, and next actions. (4) Amazon US listing keywords from competitor ASINs (reverse ASIN) and seed terms. Use when the user asks for keyword research with search volume, to cluster keywords into topics, how a competitor wins on Google, a backlink gap, whether ChatGPT or AI Overviews recommend their brand, or Amazon keywords for a listing. Not for recurring AI-visibility tracking or prompt discovery, a full scored content-gap plan with briefs, link outreach emails, or rank tracking over time.",
+      "keywords": [
+        "seo",
+        "keyword research",
+        "search volume",
+        "bing search volume",
+        "keyword clustering",
+        "topical map",
+        "competitor keywords",
+        "keyword gap",
+        "backlinks",
+        "referring domains",
+        "backlink gap",
+        "aeo",
+        "geo",
+        "ai brand visibility",
+        "share of voice",
+        "ai overviews",
+        "amazon keywords",
+        "reverse asin"
+      ],
+      "category": "seo"
+    },
+    {
       "name": "apify-easy-competitive-intelligence",
       "source": "./skills/apify-easy-competitive-intelligence",
       "skills": "./",
@@ -900,6 +927,27 @@
         "compliance"
       ],
       "category": "data-extraction"
+    },
+    {
+      "name": "apify-seo-content-gap-plan",
+      "source": "./skills/apify-seo-content-gap-plan",
+      "skills": "./",
+      "description": "Turns a competitor keyword gap into a prioritized SEO content plan. Finds the Google keywords that 1-3 competitor domains rank for where the user's site ranks lower or not at all, drops brand and off-topic terms, clusters the rest into topics, scores every cluster (gap volume x ease x intent x business fit) and writes a backlog CSV plus content briefs for the top clusters. Runs the doesaiknow Competitor Keywords Actor (gap mode) and the AI Keyword Clustering Actor on Apify. Use when the user asks what to write next, which topics competitors get traffic from that they do not, for a content gap or keyword gap analysis against named competitor domains, a content roadmap or topical map built from competitor rankings, or a ranked list of blog posts and landing pages to create. Needs competitor domains; not for backlink gaps, AI Overview tracking, rank checks, or volume lookups and clustering of a keyword list the user already has.",
+      "keywords": [
+        "content gap",
+        "keyword gap",
+        "competitor keywords",
+        "content plan",
+        "content roadmap",
+        "keyword clustering",
+        "topical map",
+        "seo backlog",
+        "content briefs",
+        "what to write",
+        "competitor analysis",
+        "pillar pages"
+      ],
+      "category": "seo"
     },
     {
       "name": "apify-shopify-store-leads",
