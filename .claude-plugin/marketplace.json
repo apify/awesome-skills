@@ -738,6 +738,37 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-new-license-leads",
+      "source": "./skills/apify-new-license-leads",
+      "skills": "./",
+      "description": "Find businesses the day a US government registry licenses or registers them, while they still need insurance, bonds, suppliers, software and accounts. Routes \"contractors licensed this week in California / Florida / Texas / Washington / Oregon\", \"new roofing / electrical / plumbing / HVAC contractor licenses\", \"new trucking companies\", \"newly registered motor carriers with 1-3 trucks\", \"new USDOT numbers in Texas\" and \"alert me every morning about new licensees\" to two Actors that read the official state contractor registries (CSLB, DBPR, TDLR, L&I, CCB) and the FMCSA motor carrier census. Returns one normalized row per new licensee with business name, phone (and email for carriers), address, license class or fleet size and the registry link, as a one-off pull or a scheduled only-new monitor. Use for insurance and bonding prospecting, trade accounts, SaaS for trades or trucking, freight factoring, or any outreach that wins by reaching a new business first.",
+      "keywords": [
+        "new-business-leads",
+        "contractor-license",
+        "contractor-leads",
+        "cslb",
+        "dbpr",
+        "tdlr",
+        "washington-lni",
+        "oregon-ccb",
+        "fmcsa",
+        "usdot",
+        "motor-carrier",
+        "trucking-leads",
+        "new-carriers",
+        "owner-operators",
+        "insurance-leads",
+        "bonding",
+        "trade-accounts",
+        "freight-factoring",
+        "lead-generation",
+        "b2b",
+        "government-registry",
+        "monitoring"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-orchestrator-actor-development",
       "source": "./skills/apify-orchestrator-actor-development",
       "skills": "./",
@@ -974,6 +1005,29 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-sitemap-health-check",
+      "source": "./skills/apify-sitemap-health-check",
+      "skills": "./",
+      "description": "Check every URL listed in a website's XML sitemap for broken links, 404s, server errors, redirects, redirect chains, https-to-http downgrades and X-Robots-Tag noindex headers, then summarize what to fix. Use when the user asks to audit a sitemap, find broken URLs or 404s in a sitemap, check sitemap URLs before or after a site migration or CMS update, find redirect chains listed in a sitemap, check whether sitemap URLs return 200, find noindex pages that should not be in the sitemap, or set up a recurring sitemap health check. Works from a site address (sitemap found via robots.txt or /sitemap.xml) or a direct sitemap / sitemap-index / .xml.gz URL. The routed Actor, lineagersiui/sitemap-url-health-checker, is built by this skill's author (see Disclosure).",
+      "keywords": [
+        "sitemap",
+        "sitemap-checker",
+        "broken-links",
+        "404",
+        "http-status",
+        "redirects",
+        "redirect-chain",
+        "noindex",
+        "x-robots-tag",
+        "technical-seo",
+        "site-migration",
+        "seo-audit",
+        "robots-txt",
+        "sitemap-index"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-telegram-channel-scraper",
       "source": "./skills/apify-telegram-channel-scraper",
       "skills": "./",
@@ -1159,6 +1213,26 @@
         "json",
         "mcp",
         "claude"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-zillow-real-estate-leads",
+      "source": "./skills/apify-zillow-real-estate-leads",
+      "skills": "./",
+      "description": "Build real-estate agent and listing lead lists from Zillow - property details plus the listing agent's email, cell phone, brokerage and license number - and fall through to web enrichment only for the rows Zillow leaves empty. Use when the user says things like \"get real estate agent emails\", \"scrape Zillow listings\", \"find realtor contacts in a ZIP code\", \"build a list of listing agents\", \"Zillow lead generation\", \"pull homes for sale with agent contact\", \"recently sold comps\", or \"who is the listing agent\". The agent's phone is in the listing row every time and the email about 4 times in 5, so this skill leads with what the property scrape already returned and only pays for contact-enrichment on the remainder - instead of routing every lead through a Google Maps email scraper, which costs more and matches the wrong business.",
+      "keywords": [
+        "zillow",
+        "real estate leads",
+        "realtor contacts",
+        "listing agent email",
+        "agent phone",
+        "homes for sale",
+        "rentals",
+        "recently sold comps",
+        "property data",
+        "zip code",
+        "lead generation"
       ],
       "category": "data-extraction"
     }
