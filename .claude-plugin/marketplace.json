@@ -398,6 +398,30 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-find-similar-jobs",
+      "source": "./skills/apify-find-similar-jobs",
+      "skills": "./",
+      "description": "Find similar jobs from one posting you love. Paste a job URL or the job description and get about ten jobs similar to it that are still open, each checked against the employer's own careers board. Use when someone says find similar jobs, find jobs similar to this one, more jobs like this posting, is this job still open, or search company career sites for roles like mine. Builds a role signature from the exemplar, searches Google Jobs and LinkedIn including LinkedIn's own similar-jobs list, then checks and searches employers' Ashby, Greenhouse, JazzHR, Workday, Oracle and iCIMS boards, and labels every row open on the employer's board, likely closed, or aggregator only. Do not use it for ranking jobs against a resume, salary or market analysis, watching named companies' careers pages, bulk job exports, or applying to jobs.",
+      "keywords": [
+        "similar jobs",
+        "find similar jobs",
+        "jobs similar to",
+        "hidden job market",
+        "claude job search",
+        "ghost jobs",
+        "google jobs",
+        "google jobs api",
+        "job search api",
+        "jobs api",
+        "ats job search",
+        "linkedin jobs",
+        "greenhouse jobs",
+        "workday jobs",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-google-maps-leads",
       "source": "./skills/apify-google-maps-leads",
       "skills": "./",
