@@ -1118,6 +1118,29 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-video-transcript-translation",
+      "source": "./skills/apify-video-transcript-translation",
+      "skills": "./",
+      "description": "Turn a Chinese video into English, and translate or summarise any video - a Bilibili BV link or a Douyin link becomes the Chinese transcript, the full English translation with timestamps, a summary or SRT/VTT subtitles; a YouTube, TikTok, Instagram or Facebook Reel or Vimeo video in any language becomes a full translation or a summary in the user's language, with speech-to-text when there are no captions and the price shown before anything runs. Use when the user says \"what does this Bilibili video say in English\", \"translate this Douyin video\", \"transcribe this Bilibili video\", \"translate this video into Spanish\", \"summarise this YouTube video\", \"key points of this talk in English\", \"视频转文字\" or \"把B站视频翻译成英文\". Routes to one Actor, lexonia/lexonia-video-scrape. For a plain transcript or captions file of a YouTube video, channel or Instagram reel in its own language, use apify-video-transcripts instead. Does not download video files, read private or members-only videos, or search Bilibili or Douyin by keyword.",
+      "keywords": [
+        "video-translation",
+        "bilibili",
+        "douyin",
+        "chinese-video",
+        "chinese-to-english",
+        "video-summary",
+        "translated-subtitles",
+        "speech-to-text",
+        "bilibili-transcript",
+        "douyin-transcript",
+        "srt",
+        "vtt",
+        "video-to-english",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-video-transcripts",
       "source": "./skills/apify-video-transcripts",
       "skills": "./",
