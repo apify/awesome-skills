@@ -153,7 +153,7 @@ The traps:
 - **Minutes drive the bill on Chinese platforms.** There are no captions to read, so every minute is transcribed. Check `durationSec` in the estimate's list before a long video or a batch.
 - **The premium model is on by default** and can cost more than the rest of a short job ($0.12 on top of a $0.03 summary). Say it once with the estimate and set `modelTier` from the answer.
 - **A full translation is the biggest line on a long talk;** a summary is much cheaper. Offer the summary when the user only needs the gist.
-- **A run with a maximum total charge under $0.03 is refused before it starts** (`max-total-charge-usd-below-minimum`), even an estimate or a one-video job that would cost less. Leave the cap unset, or set it to $0.03 or more.
+- **A run with a maximum total charge of $0.03 or less is refused before it starts** (`max-total-charge-usd-below-minimum`), even an estimate or a one-video job that would cost less. The minimum is $0.03 plus the start fee. Leave the cap unset, or set it to $0.04 or more.
 - **Batches.** A channel, a space or a profile multiplies everything by the number of videos. Keep `maxVideosPerChannel` modest and set `maxCostUsd`.
 - **Free.** The estimate, listing a channel's videos, and a clip with no speech (music only) are not charged.
 - **Apify free plan.** Up to 10 videos per link or list; the estimate is still free.
@@ -172,7 +172,7 @@ For example [mcpc](https://github.com/apify/mcpc).
 
 - **The run succeeded but the status line is a question** ("what to deliver?", "into which language?"). The input had a link but no deliverable, or a translation without a language. Nothing was spent; ask the user that one thing and run again.
 - **`note` says the video is private, removed, members-only or region-blocked.** Nothing was charged. Ask for another link. For a Bilibili members-only video the user may supply their own `bilibiliSessdata` cookie; never ask for it.
-- **The run is refused with `max-total-charge-usd-below-minimum`.** The maximum total charge was set under $0.03. Remove it or raise it; nothing ran and nothing was charged.
+- **The run is refused with `max-total-charge-usd-below-minimum`.** The maximum total charge was set to $0.03 or less. Remove it or raise it to $0.04 or more; nothing ran and nothing was charged.
 - **"No words" on a clip.** It is music or silence; not charged.
 - **The transcript language looks wrong.** Check `detectedLanguage` and `languageUncertain`. If the user knows the spoken language, set `language` (e.g. `"zh"`, `"en"`) and run again; it is the language spoken in the video, not the language wanted for the output.
 - **A playlist link pasted as a video link.** The Actor routes it to the playlist path by itself.
