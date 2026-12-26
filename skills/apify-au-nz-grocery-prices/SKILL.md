@@ -71,6 +71,17 @@ Ask as one block, and do not start a run before you have the first two:
 
 `Tier` = `apify` (Apify-maintained, prefer) or `community` (third-party). There is no Apify-maintained Actor for these four stores.
 
+**A row is not always the shop's own live price.** When a Woolworths online shop does not answer, both Woolworths Actors answer from other sources where they can, and say so in two fields. Read `source` and `note` on every row:
+
+| `source` | Where the price comes from | Treat it as |
+|----------|---------------------------|-------------|
+| empty or absent | the store's own online shop, read now | the shop price |
+| `woolworths-catalogue` (AU), `woolworths-nz-catalogue` (NZ) | this week's printed catalogue or mailer: advertised products only, in-store prices (NZ: North Island), no barcode | a catalogue price for this week (`note` gives the dates where the catalogue states them) |
+| `woolworths-last-known` (AU) | the last price the website showed before it went down; the day is in `priceAsOf`. Served until 22 January 2027 | an old price, not today's |
+| `google-shopping`, `freshchoice-nz` (NZ) | a FreshChoice or SuperValue store's listing (Woolworths New Zealand's franchise chains) | another shop's shelf price, not Woolworths' |
+
+These rows have `status: "OK"` and are charged like any other product. Both Woolworths online shops have been down since 8 December 2026 (the stores' own notices), so expect substitute rows, or no rows at all, until they reopen.
+
 Fetch the input schema before the first call of each Actor; do not build the input from memory:
 
     apify actors info "highbrow_fame/coles-au-products" --input --json \
@@ -122,15 +133,16 @@ For New Zealand call `highbrow_fame/woolworths-nz-products` with the same input.
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-au-nz-grocery-prices 2>/dev/null
 
-The stores are independent, so the calls can run in parallel. A basket-sized run finishes in well under a minute per store (the two-item example above: 15 to 19 seconds per store, 10 rows each, tested 10 November 2026).
+The stores are independent, so the calls can run in parallel. A basket-sized run finishes in well under a minute per store when the store's shop answers (the two-item example above: 15 to 19 seconds per store, 10 rows each, tested 10 November 2026). A Woolworths run on a shop that is down takes longer, up to about a minute, because the shop is asked several times before the run gives up or answers from a substitute source.
 
 ### Step 5: Match, compare on unit price, deliver
 
-1. **Drop non-results.** Keep rows with `status: "OK"`. A row with another `status` and an `error` text is a search that returned nothing; it is not charged. Report it, do not hide it.
-2. **Match the product, not the search.** For each list item pick the rows that are the product asked for: same kind, same size. Match Coles and Woolworths AU rows by `barcode` (Woolworths returns it by default, Coles with `includeDetails`). ALDI sells mostly its own brands and has no barcode in the output: match ALDI by product kind and size, and say it is the ALDI equivalent, not the same item. On Coles skip rows with `sponsored: true` unless they are the product asked for.
+1. **Drop non-results, then sort the rest by source.** A row with a `status` other than `"OK"` and an `error` text is a search that returned nothing or could not be read; it is not charged. Report it, do not hide it. `status: "OK"` alone does not make a row usable: read `source` and `note` (table in Step 2). Keep rows from the store's own shop. A substitute row is kept only if it passes the match in point 2, and then it is labelled in the table with what it is ("catalogue price, valid to 27 Dec", "last known price of 8 Dec", "FreshChoice shelf price"); otherwise drop it. A catalogue search matches loosely, so expect unrelated products among substitute rows and drop them without comment. Never present a substitute row as the store's current online price.
+2. **Match the product, not the search.** For each list item pick the rows that are the product asked for: same kind, same size. Match Coles and Woolworths AU rows by `barcode` (Woolworths returns it by default, Coles with `includeDetails`). ALDI sells mostly its own brands and has no barcode in the output: match ALDI by product kind and size, and say it is the ALDI equivalent, not the same item. Substitute rows (Step 2) carry no barcode either: match them by kind and size the same way. On Coles skip rows with `sponsored: true` unless they are the product asked for.
 3. **Compare on unit price.** Every store returns `unitPrice` with `unitMeasure`, but the spelling differs (`1l`, `1L`, `1 L`, `100G`, `100 g`, `1ea`): lower-case it and remove spaces before comparing. The base can differ too (eggs are per 100 g in Australia and per each in New Zealand; some rows are per kg): convert to one base, or compare within one store only when you cannot. If `unitPrice` is missing, compute it from `price` and the pack size.
 4. **Show the offer.** `wasPrice`, `savings` and `promotion` say what the special is (`savingsText` and `promotions` on ALDI); Coles adds `multiBuy` ("Buy 2 for $9.40" is cheaper only if the user buys two). On Woolworths NZ `isClubPrice: true` means the price needs the store's loyalty card.
-5. **Deliver** one table per list item (store, product, size, price, unit price, special) and a basket total per store that counts only items found in every store, with the unmatched items listed under it. State the `scrapedAt` time and that these are online prices (or the named Coles store's prices).
+5. **Deliver** one table per list item (store, product, size, price, unit price, special, source when it is not the shop) and a basket total per store that counts only items found in every store, with the unmatched items listed under it. Count a substitute row in a total only when the user accepts that kind of price, and mark the total as mixed. State the `scrapedAt` time and that these are online prices (or the named Coles store's prices).
+6. **When a store is missing.** If a store gave no usable row for the whole list (see Troubleshooting), deliver the comparison for the stores that answered, name the missing store and the reason from its `error` text in one line above the tables, and leave it out of every total. Do not fill the gap with a guess or an older run.
 
 Field names differ by store:
 
@@ -148,10 +160,14 @@ Field names differ by store:
 
 On Coles, Woolworths AU and Woolworths NZ set `onlyNew: true`. The first run delivers everything and marks each product `isNew: true`. Every later run of the same search delivers only products no earlier run delivered, plus products whose price changed (see `changes` and `previousSeenAt`); seen products are skipped and not charged. `maxProductsPerInput` counts the products checked, not the products delivered, so keep it above the size of the list being watched. Set `monitorKey` (a name for the watch list) to keep one list when the search words are edited, or to keep several lists apart. The list of seen products is kept for 60 days. Schedule the saved input daily in Apify Console. An empty dataset on a later run means "nothing changed", not a failure.
 
+Compare a price only with an earlier price of the same `source`. A mailer or catalogue price next to a shop price from another day is not a price change: the two are different price lists ("Weet-Bix 1.2 kg" at the shop's online price one week and at the mailer's in-store special the next). While a shop is down, substitute rows arrive as new products with their own keys; report them as "catalogue price this week", not as a drop or a rise, and restart the comparison from the first shop row after the shop is back. A watch list that returns only `FAILED` rows means the store could not be read that day: keep the last known value and say the check did not run.
+
 ## Troubleshooting
 
 - **Run cost far more than estimated** → `maxProductsPerInput` was left at the default 100, or a specials link was used without a limit (the Coles specials page alone holds thousands of products). Always set the limit.
 - **Coles run returns the same product hundreds of times** → `allStores` was on: every search is read once per store. Use `storeNames` for the stores the user named; never set `allStores` without the user asking for a national sweep and agreeing to the row count.
+- **Woolworths Australia returns no products: a `FAILED` row with "HTTP 503", or the call times out** → the store's online shop is down (since 8 December 2026 it answers with its own outage notice). The run itself still ends as succeeded and the `FAILED` row is free. Pass `--timeout 180` to the call so a slow run cannot hang the task, try once more after about 5 minutes, and if it fails again stop: do not loop. Deliver Coles and ALDI, say that Woolworths could not be read and when you tried, and offer to rerun later. If rows come back with `source: woolworths-catalogue` or `woolworths-last-known`, they are substitute prices: handle them as in Step 5.
+- **Woolworths New Zealand returns products that are not what was searched, or a `FAILED` row** → the shop did not answer and the rows come from the mailer or from FreshChoice listings (`source` and `note` say which). They hold only what is advertised or listed this week: "butter 500g" can come back with butter croissants next to the butter, and "weet-bix 1.2kg" with a `FAILED` row while "weet-bix" lists other pack sizes. Drop every row that fails the match in Step 5; if none is left, report "no current Woolworths NZ price for this item" instead of the nearest product. A search without the size finds more; match the size yourself.
 - **Search word returns the wrong things** → make it more specific and add the size (`weet-bix 1.2kg`). A product number on its own works on Coles.
 - **No rows with `onlySpecials: true`** → nothing in that search is on special right now. Say so; do not rerun without the filter unless the user wants regular prices.
 - **Barcode missing on Coles rows** → `includeDetails` is off. Switch it on only when needed; it reads one extra page per product and is slower.
