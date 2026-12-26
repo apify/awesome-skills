@@ -722,6 +722,33 @@
       "category": "lead-generation"
     },
     {
+      "name": "apify-local-business-audit",
+      "source": "./skills/apify-local-business-audit",
+      "skills": "./",
+      "description": "Audit the local businesses of an area to find the ones worth prospecting — list them from Google Maps with free listing verdicts (reputation, missing website, unclaimed listing, no online booking) and optional AI qualification (digital maturity, independent vs chain, size, price tier, fit with your ideal customer), pull their Google reviews, analyze the reviews per business (sentiment, praised and criticized themes, serious complaints, complaints left without a reply, 90-day trend), add emails and social profiles from each business's website, and deliver one scored CSV row per business. Use when the user says \"audit the restaurants / dentists / gyms in <city>\", \"which local businesses have bad reviews they never answer\", \"find shops without a website in <area>\", \"prospect list of independent businesses with no online booking\", \"analyze the Google reviews of these places\", \"reputation audit for local businesses\", or wants a Google Maps → reviews → review analysis → contacts pipeline with cost control.",
+      "keywords": [
+        "google-maps",
+        "local-business",
+        "lead-generation",
+        "prospecting",
+        "review-analysis",
+        "sentiment-analysis",
+        "reputation",
+        "google-reviews",
+        "unanswered-complaints",
+        "listing-gaps",
+        "no-website",
+        "online-booking",
+        "ai-qualification",
+        "ideal-customer",
+        "contact-enrichment",
+        "emails",
+        "local-seo",
+        "agency-leads"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-local-business-leads-osm",
       "source": "./skills/apify-local-business-leads-osm",
       "skills": "./",
@@ -930,6 +957,27 @@
         "mcp-connector",
         "slack",
         "notion"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-review-monitoring",
+      "source": "./skills/apify-review-monitoring",
+      "skills": "./",
+      "description": "Pull and monitor customer reviews of companies and software products from Trustpilot and Capterra, then summarise complaints, praise and reply behaviour. Trustpilot takes review URLs from any country site or plain domains, reads past the 200-review limit without a login, and adds a free company row with TrustScore and star distribution. Capterra takes product URLs or plain product names and returns ratings, pros, cons, reviewer role, company size and vendor replies. Both support only-new monitoring, so a weekly schedule returns just the new reviews. Routes to heyitsgautham/trustpilot-reviews-scraper and heyitsgautham/software-reviews-scraper. Use when the user asks for Trustpilot reviews, a company's TrustScore, 1-star complaints, reviews mentioning refunds or delivery, competitor review comparisons, Capterra reviews of SaaS tools, or a weekly digest of new reviews. Pay per review, no start fee, and summary rows are free.",
+      "keywords": [
+        "trustpilot",
+        "trustscore",
+        "reviews",
+        "review-monitoring",
+        "capterra",
+        "software-reviews",
+        "customer-feedback",
+        "complaints",
+        "competitor-analysis",
+        "reputation",
+        "voice-of-customer",
+        "apify"
       ],
       "category": "data-extraction"
     },
@@ -1204,6 +1252,31 @@
         "lead-segmentation",
         "agency-prospecting",
         "domain-audit"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-workday-careers-feed",
+      "source": "./skills/apify-workday-careers-feed",
+      "skills": "./",
+      "description": "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper and the rest to heyitsgautham/career-site-jobs-scraper, whose rows share one field set. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, no start fee, and companies with no jobs cost nothing.",
+      "keywords": [
+        "workday",
+        "workday-jobs",
+        "myworkdayjobs",
+        "careers-page",
+        "company-jobs",
+        "greenhouse",
+        "lever",
+        "ashby",
+        "workable",
+        "internships",
+        "new-grad",
+        "salary",
+        "job-alerts",
+        "ats",
+        "recruiting",
+        "apify"
       ],
       "category": "data-extraction"
     },
