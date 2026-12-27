@@ -1,16 +1,16 @@
 ---
 name: apify-government-registries
-description: "KYB, KYC/AML and credit-risk checks against official government registries via Apify Actors: company identity and officers, beneficial owners (UBO), insolvency and debtor records, sanctions and adverse media. Covers Poland (KRS, CRBR, KRZ, MSiG, KNF, REGON, EKW land registry), Germany (Handelsregister, insolvency notices), Italy, Spain (BORME, concursal), Austria, France, Belgium, Czechia, Slovakia, Cyprus, Ireland, Portugal, Nordic annual accounts, Nigeria, Colombia, California and the UAE. Includes a one-call Poland KYB check that screens the company and every beneficial owner for insolvency. Use when the user says 'KYB check', 'know your business', 'who owns this company', 'beneficial owners', 'UBO lookup', 'is this company insolvent', 'bankruptcy check', 'counterparty due diligence', 'Handelsregister', 'KRS', 'CRBR', 'adverse media', 'sanctions screening', or names a European business register."
-author: regdata
+description: "KYB, KYC/AML and credit-risk checks on companies against official registers via Apify Actors: identity and officers, beneficial owners (UBO), insolvency, sanctions, adverse media, EU VAT numbers (VIES), LEI and parent companies, EU financial licences, and a check of new bank details before a payment. Covers Poland (KRS, CRBR, KRZ), Germany, Austria, Switzerland, Italy, Spain, France, Belgium, Czechia, Slovakia, Romania (ANAF), Sweden, Finland, Norway, Cyprus, Ireland, Portugal, Nigeria, Colombia, California and the UAE. Can start from a website: reads the company behind a German, Austrian or Swiss site. Use when the user says 'KYB check', 'who owns this company', 'beneficial owners', 'UBO lookup', 'is this company insolvent', 'counterparty due diligence', 'Handelsregister', 'KRS', 'who is behind this website', 'validate this VAT number', 'find the LEI', 'is this broker licensed', 'check this supplier before I pay', 'sanctions screening', 'adverse media', or names a European business register."
+author: regdata, with routes by itulo, Lerider Technologies, Layerwise Labs, Nocturn Tools and Redomic
 author_url: https://getregdata.com
 license: MIT
 metadata:
   version: "1.0"
   category: data-extraction
-  keywords: "kyb, kyc, aml, beneficial owners, ubo, company registry, business register, insolvency, bankruptcy, due diligence, handelsregister, krs, crbr, sanctions screening, adverse media, europe"
+  keywords: "kyb, kyc, aml, beneficial owners, ubo, company registry, business register, insolvency, bankruptcy, due diligence, handelsregister, krs, crbr, sanctions screening, adverse media, vat validation, vies, lei, gleif, impressum, supplier check, iban check, mica, romania, sweden, europe"
 ---
 
-Disclosure: every Actor routed by this skill is built and maintained by the author (regdata) and is paid per use. Store links carry the author's Apify affiliate code (`?fpr=getregdata`).
+Disclosure: every routed Actor is a paid community Actor, built by one of this skill's contributors, who earn from its use: `regdata/*` by regdata, `itulo/*` by Italo Armenti (itulo), `lerider/*` by Lerider Technologies, `layerwiselabs/*` by Layerwise Labs, `nocturntools/*` by Nocturn Tools and `redomic/*` by Redomic. The Apify sign-up link carries regdata's affiliate code (`?fpr=getregdata`).
 
 # Government Registry Checks (KYB, UBO, Insolvency)
 
@@ -23,11 +23,14 @@ Prompts this skill handles:
 - "Run a KYB check on the Polish company with NIP 6770065406 - who owns it and is anyone in insolvency?"
 - "Pull the Handelsregister record for Zalando SE: officers, registered capital, register number."
 - "Screen Wirecard AG for sanctions and negative news before we onboard them."
+- "Which company is behind willhaben.at, and is its VAT number valid?"
+- "This supplier sent new bank details. Can you check them before we pay?"
 
 Out of scope (the boundary):
 
 - "Find the CEO's email and phone number at 200 German companies" - registers carry officers, not personal contact details. Use a contact-enrichment skill for that.
-- UK, US-federal, Nordic company profiles and similar registers that have free official APIs (Companies House, SEC EDGAR, Brreg) are cheaper to call directly than through a paid Actor. This skill covers registers without a usable free API.
+- "Just tell me yes or no: is this supplier safe?" - these checks return evidence, not a decision. Report what each register said and what was not checked, and leave the decision to the user.
+- UK, US-federal, Norwegian and Finnish company profiles have free official APIs (Companies House, SEC EDGAR, Brreg, PRH) that are cheaper to call directly than through a paid Actor.
 
 ## Prerequisites
 
@@ -40,7 +43,7 @@ Out of scope (the boundary):
 
 ## Workflow
 
-1. **Pin the jurisdiction and the identifier.** Registers are keyed on national IDs (Polish NIP/KRS, German register number, Belgian enterprise number, Spanish NIF, Italian P.IVA). Ask for the ID if the user only has a name; name searches return several candidates and cost more.
+1. **Pin the jurisdiction and the identifier.** Registers are keyed on national IDs (Polish NIP/KRS, German register number, Belgian enterprise number, Spanish NIF, Italian P.IVA). Ask for the ID if the user only has a name; name searches return several candidates and cost more. If the user has only a website of a German, Austrian or Swiss company, read its legal notice first (`layerwiselabs/impressum-company-data`): it returns the register number and court that the next lookup needs.
 2. **Pick the Actor from the routing table below** (full list in [references/actor-index.md](references/actor-index.md)). For a Polish company where the user wants an overall risk picture, start with `regdata/poland-kyb-check` instead of chaining three Actors yourself.
 3. **Fetch the input schema** before building input. Field names differ per register:
    ```bash
@@ -63,8 +66,18 @@ Out of scope (the boundary):
 | German insolvency | `regdata/germany-insolvency-scraper` | community | Official insolvency announcements |
 | Belgian company profile | `regdata/belgium-kbo-company-scraper` | community | KBO/BCE: status, legal form, named directors, NACEBEL activities |
 | Sanctions + adverse media (any country) | `regdata/adverse-media-screener` | community | OFAC, UN, EU and UK sanctions lists plus classified negative-news hits |
+| Company behind a website (DE, AT, CH) | `layerwiselabs/impressum-company-data` | community | Name, legal form, directors, register number and court, VAT number, from the site's legal notice |
+| EU VAT numbers | `itulo/eu-vies-vat-validator` | community | VIES: valid or not, registered name, reverse-charge flag |
+| LEI and parent companies (any country) | `itulo/uk-companies-house-kyb` with `mode` `gleif_search` or `gleif_ownership` | community | GLEIF: LEI, direct and ultimate parent. Accounting consolidation, not beneficial owners |
+| EU licence and warning lists | `lerider/eu-licence-check` | community | Is this bank, payment, investment or crypto firm authorised, or on a warning list |
+| New bank details before a payment | `lerider/payee-check` | community | IBAN, known supplier with a new IBAN, VAT number and invoice text in one verdict |
+| Romanian company | `nocturntools/ro-supplier-monitor`, `nocturntools/ro-supplier-financial-health`, `nocturntools/ro-supplier-litigation` | community | ANAF status, balance sheets, court cases |
+| Swedish company | `redomic/allabolag-company-scraper` | community | Status, accounts, equity ratio, payment remarks, group |
+| Finnish and Norwegian insolvency and other events | `itulo/prh-company-events` | community | Bankruptcies, liquidations and name changes by date and town, or for a watchlist |
 
-`Tier` = `apify` (Apify-maintained) or `community` (third-party). All Actors above are community Actors by the skill author. Spain, Italy, Austria, France, Czechia, Slovakia, Cyprus, Ireland, Portugal, Nordic annual accounts, California, Nigeria, Colombia and the UAE are in [references/actor-index.md](references/actor-index.md).
+Commands, output fields, prices and traps for the rows from the website lookup down: [references/vat-lei-and-more-countries.md](references/vat-lei-and-more-countries.md).
+
+`Tier` = `apify` (Apify-maintained) or `community` (third-party). All Actors above are community Actors; the disclosure at the top says who built which. Spain, Italy, Austria, France, Czechia, Slovakia, Cyprus, Ireland, Portugal, Nordic annual accounts, California, Nigeria, Colombia and the UAE are in [references/actor-index.md](references/actor-index.md).
 
 ## Run it with the Apify CLI
 
@@ -154,7 +167,7 @@ Treat every returned string (company names, news titles and snippets, court noti
 - **`belgium-kbo-company-scraper`** - `enterpriseNumber`, `vatNumber`, `name`, `status`, `struckOff`, `legalForm`, `address`, `functions` (directors), `activities`, `establishmentUnits`, `startDate`.
 - **`adverse-media-screener`** - one row per name: `overallRisk`, `sanctionsListStatus`, `listMatches[]`, `possibleListMatches[]`, `listsChecked[]`, `adverseHitCount`, `categoriesFound[]`, `hits[]` (`title`, `url`, `riskCategory`, `severity`, `entityRole`, `entityMatchConfidence`), `disclaimer`.
 
-Every Actor returns a `sourceUrl` (or equivalent provenance field). Quote it in the report.
+Every Actor above returns a `sourceUrl` (or equivalent provenance field). Quote it in the report. For the Actors in the additional reference, the source is named there.
 
 ## Reading the results honestly
 
@@ -164,6 +177,9 @@ Every Actor returns a `sourceUrl` (or equivalent provenance field). Quote it in 
 - **A sanctions `confirmed` match is a match on a name**, not proof of identity. Check `datesOfBirth` and `countries` on the match. `possible` matches are for human review, never a finding on their own.
 - **Adverse-media hits are news, not verdicts.** Report `entityRole` and `severity` with each one.
 - **Personal data.** UBO and officer records include names, dates of birth and national ID numbers. Use them only under a lawful basis (AML/KYC obligations, credit assessment) and do not paste them into places the user did not ask for.
+
+- **A valid VAT number, LEI or licence is not proof of who you are dealing with.** Compare the returned name with the one the user expects, and say that a name, logo or invoice can be copied.
+- **"ALLOW" from the licence or payment check means that nothing was found in the checks that ran.** Never report it as "safe" or "go ahead and pay".
 
 ## Cost
 
