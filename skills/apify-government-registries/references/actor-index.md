@@ -1,6 +1,6 @@
 # Actor index: government registries
 
-All Actors are by the skill author (`regdata`), pay per event, and run on an Apify token alone. Fetch the input schema before calling any of them:
+The Actors in this file are by `regdata`, pay per event, and run on an Apify token alone. Routes by the other contributors (VAT, LEI, licences, payments, websites, Romania, Sweden, Finnish and Norwegian events) are in [vat-lei-and-more-countries.md](vat-lei-and-more-countries.md). Fetch the input schema before calling any of them:
 
 ```bash
 apify actors info "<ACTOR_ID>" --input \
