@@ -1,18 +1,25 @@
 ---
 name: apify-cross-border-sourcing
-description: Find the cheaper upstream source of an AliExpress product. Takes AliExpress product URLs, pulls each product's retail price, variants and main photo, runs a reverse image search on 1688.com (Chinese factory prices in CNY) and Alibaba.com (export wholesale in USD with MOQ), and returns a price ladder per product - retail vs. wholesale, MOQ, supplier, match quality - with the cost stated before the run. Use when the user says "find the supplier for this AliExpress product", "1688 source for this item", "find this on 1688", "cheaper wholesale source", "reverse image search supplier", "who makes this product", "factory price of this AliExpress listing", "AliExpress to 1688", "Alibaba supplier by photo", "dropshipping margin check" or "private label sourcing from an AliExpress link". Also takes a bare product photo URL. Does not buy, contact suppliers, translate whole listings or calculate landed cost with duties and freight.
-author: piotrv1001 — routes to Actors built by the author; no affiliate or referral parameters
+description: Find where a product comes from in China and what it costs at the source. Starts from AliExpress links, a product photo or just a keyword. Reads the AliExpress price and photo, runs a reverse image or keyword search on 1688.com (factory prices in CNY) and Alibaba.com (export prices in USD with MOQ), and returns a price ladder per product - retail vs. wholesale, MOQ, supplier, match quality - with the cost stated first. Can also compare the source price with live Amazon and TikTok Shop prices. Use when the user says "find the supplier for this AliExpress product", "find this on 1688", "search 1688 for", "find Alibaba suppliers of", "source a product from China", "best sellers on AliExpress", "reverse image search supplier", "factory price of this listing", "dropshipping margin check" or "private label sourcing". Does not buy, contact suppliers, translate whole listings or calculate landed cost with duties and freight.
+author: piotrv1001, with routes by lergassy, ScrapeLark and UnseenUser
 author_url: https://github.com/piotrv1001
 metadata:
   category: data-extraction
-  keywords: "aliexpress, 1688, alibaba, supplier-finder, reverse-image-search, image-search, product-sourcing, dropshipping, amazon-fba, private-label, wholesale, factory-price, moq, price-comparison, sourcing-agent, cross-border-ecommerce, apify"
+  keywords: "aliexpress, 1688, alibaba, supplier-finder, reverse-image-search, image-search, product-sourcing, dropshipping, amazon-fba, private-label, supplier-search, best-sellers, amazon, tiktok-shop, margin, wholesale, factory-price, moq, price-comparison, sourcing-agent, cross-border-ecommerce, apify"
 ---
 
-# Cross-border sourcing: AliExpress product to 1688 / Alibaba price ladder
+# Cross-border sourcing: from a product or a keyword to a 1688 / Alibaba price ladder
 
 Turn "here is an AliExpress product, where does it come from and what does it cost at the source?" into one table per product: the retail price on AliExpress next to the closest 1688 factory offers and Alibaba.com export offers, with MOQ, supplier and a match-quality flag, so the user sees the margin before contacting anyone.
 
-Disclosure: the author of this skill built and maintains all four routed Actors (`piotrv1001/aliexpress-product-details-scraper`, `piotrv1001/1688-image-search-scraper`, `piotrv1001/alibaba-image-search-scraper`, `piotrv1001/1688-listings-scraper`). They are pay-per-event Actors on the Apify Store and the author earns from their use. No referral or tracking parameters are used anywhere in this skill.
+Disclosure: every routed Actor is a paid community Actor on the Apify Store, built by one of this skill's contributors, who earn from its use:
+
+- **piotrv1001**: `piotrv1001/aliexpress-product-details-scraper`, `piotrv1001/1688-image-search-scraper`, `piotrv1001/alibaba-image-search-scraper`, `piotrv1001/1688-listings-scraper`
+- **lergassy** (`blueskyscraper`): `blueskyscraper/1688-products-scraper`, `blueskyscraper/alibaba-products-scraper`
+- **ScrapeLark**: `scrapelark/aliexpress-search-scraper`
+- **UnseenUser**: `unseenuser/amazon-products`, `unseenuser/TikTok-Shop-Scraper`
+
+No referral or tracking parameters are used anywhere in this skill.
 
 ## Example prompts
 
@@ -21,6 +28,8 @@ Prompts this skill handles:
 - "Find the 1688 supplier for https://www.aliexpress.com/item/1005006639944031.html and tell me the factory price."
 - "I dropship these 5 AliExpress products. Is there a cheaper wholesale source on Alibaba with a low MOQ?"
 - "Reverse image search this product photo on 1688 and Alibaba and give me a price comparison table."
+- "Find Alibaba suppliers of LED strip lights with an MOQ under 100, and compare them with 1688 prices."
+- "What does a TPE yoga mat cost at the factory, and what does it sell for on Amazon and TikTok Shop?"
 
 Out of scope (the boundary):
 
@@ -36,6 +45,18 @@ Out of scope (the boundary):
   - `APIFY_TOKEN` environment variable
   - Token from [Apify Console → Settings → Integrations](https://console.apify.com/settings/integrations)
 - Apify CLI (`npm install -g apify-cli`). Never put a token in a URL or in a file inside this skill.
+
+## Where to start
+
+| The user has | Start with | Then |
+|---|---|---|
+| AliExpress links or product IDs | Step 1 | all steps |
+| A product photo URL | Step 1, skip Step 2 | Step 3 on |
+| Only a keyword, and wants **suppliers or factory prices** | Route A in [references/keyword-and-retail.md](references/keyword-and-retail.md) | Step 5, as a price band instead of a match |
+| Only a keyword, and wants **AliExpress products** (best sellers, a niche) | Route B in the same file | let the user pick, then Step 2 with the chosen links |
+| Any of these, and wants to know **what it sells for** on Amazon or TikTok Shop | the route above, plus Route C | the margin table in Route C |
+
+A photo or link finds the *same* product. A keyword finds the same *kind* of product: compare price bands and never call a keyword result "the source" of a given listing.
 
 ## Workflow
 
@@ -66,9 +87,9 @@ Every price is a fixed per-event charge, so the cost is known before the run. St
 | 3 | `piotrv1001/alibaba-image-search-scraper` | $0.02 per photo with matches (up to 100 matches); +$0.01 per extra set of 100 |
 | 4 | `piotrv1001/1688-listings-scraper` | $0.004 per offer ID |
 
-Each Actor also charges $0.00005 per run start. Photos that fail to load or find nothing are free.
+These four Actors also charge $0.00005 per run start. Photos that fail to load or find nothing are free. Prices for the keyword and retail routes are in [references/keyword-and-retail.md](references/keyword-and-retail.md).
 
-**Per product, with the defaults here** (≤ 60 matches on 1688, ≤ 100 on Alibaba, 3 offers enriched in Step 4): $0.008 + $0.02 + $0.02 + 3 × $0.004 = **about $0.06**. 10 products ≈ $0.60, 100 products ≈ $6. Keeping `maxResultsPerImage` at or below 60 (1688) and 100 (Alibaba) is what keeps each photo to a single charge; the CLI has no spend-cap flag, so the input limits are the cap.
+**Per product, with the defaults here** (≤ 60 matches on 1688, ≤ 100 on Alibaba, 3 offers enriched in Step 4): $0.008 + $0.02 + $0.02 + 3 × $0.004 = **about $0.06**. 10 products ≈ $0.60, 100 products ≈ $6. Keeping `maxResultsPerImage` at or below 60 (1688) and 100 (Alibaba) is what keeps each photo to a single charge; the CLI has no spend-cap flag, so the input limits are the cap. Through the Apify API or MCP server, also set `maxTotalChargeUsd`.
 
 Fetch the live input schemas instead of trusting this file when a call is rejected:
 
