@@ -34,7 +34,7 @@ Out of scope:
 
 ## Prerequisites
 
-- Apify account ([sign up](https://apify.com)) on any paid plan. On the free plan the pre-filled examples work, but most live lookups return a row with `error: paid_plan_required`.
+- Apify account ([sign up](https://apify.com)) on any paid plan. On the free plan, step A checks up to 100 domains once a month and step D one site a month (up to 100 links). Steps B and C return a row with `error: paid_plan_required`.
 - `apify login`, or `APIFY_TOKEN` in the environment. Never ask the user to paste a token into the chat.
 
 ## Workflow
@@ -69,7 +69,7 @@ What makes a run expensive:
 
 - `maxPages` defaults to 100 and `maxBacklinks` to 100, for every domain. Set both.
 - `findCompetitors` in step C adds $0.085 per domain. Leave it off unless the user asks who the competitors are.
-- The fixed fees in steps A, B and D are charged even when the site turns out to have no data.
+- The fixed fees are charged in all four steps even when the site turns out to have no data.
 - A cap below the last column is refused by Apify before the run starts. Limit the row counts instead.
 
 ## Commands
