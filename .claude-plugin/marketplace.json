@@ -407,6 +407,29 @@
       "category": "seo"
     },
     {
+      "name": "apify-domain-name-finder",
+      "source": "./skills/apify-domain-name-finder",
+      "skills": "./",
+      "description": "Brainstorm brandable domain names for a business, check which ones are free to register with automation-lab/domain-availability-checker (Server Actor HTTP interface first, batch run as fallback), then check the available ones for leftover SEO authority, backlinks and spam history with steadyfetch/domain-authority-checker (dropped domains can carry link equity or a toxic past). Ends with a shortlist of available domains ranked by brand fit, with an availability matrix across TLDs. Use when the user asks to \"find a domain name\", \"brainstorm domain ideas\", \"name my business / startup / product and check the domain\", \"is <name>.com available\", \"which TLDs are free for <name>\", or describes a business and wants name and domain ideas. Do NOT use for brand-protection / typosquatting monitoring at scale or expired-domain investing. Requires the Apify MCP server (preferred) or the Apify CLI.",
+      "keywords": [
+        "domain-name",
+        "domain-availability",
+        "business-name",
+        "brand-name",
+        "naming",
+        "startup",
+        "brainstorm",
+        "rdap",
+        "whois",
+        "tld",
+        "domain-authority",
+        "backlinks",
+        "spam-score",
+        "expired-domains"
+      ],
+      "category": "marketing"
+    },
+    {
       "name": "apify-easy-competitive-intelligence",
       "source": "./skills/apify-easy-competitive-intelligence",
       "skills": "./",
