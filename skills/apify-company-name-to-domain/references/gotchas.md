@@ -1,41 +1,31 @@
 # Cost guardrails and error recovery: company name to domain
 
-## Confirm live prices before a batch
-
-Prices can change. Read them from the live Actors rather than trusting a copied number:
+## Live prices
 
 ```bash
-apify actors info "datagleaner/company-domain-finder" --json \
-  --user-agent apify-awesome-skills/apify-company-name-to-domain \
-  2>/dev/null
-
 apify actors info "datagleaner/website-contact-details-scraper" --json \
   --user-agent apify-awesome-skills/apify-company-name-to-domain \
   2>/dev/null
 ```
 
-If the metadata JSON cannot be parsed, use `apify api` to GET `/v2/acts/datagleaner~company-domain-finder`, with the same skill user-agent in the `User-Agent` header. Read the `pricingInfos` records; keep authentication in the CLI or an `Authorization: Bearer` header, never in the URL.
-
-## Cost model
-
-- Both Actors are pay per event with no start fee. A run that finds nothing costs almost nothing.
-- Domain finder: one charge per company whose website is found at or above `minConfidence`. Raising `minConfidence` lowers both the bill and the number of rows.
-- Contacts scraper: one charge per website with at least one email on the site's own domain. No-email, unreachable and robots-blocked sites are free.
-- Duplicate names in the input are looked up, and billed, again. De-duplicate before the run.
-- Estimate before a big run: names x expected hit rate x domain price, plus found sites x expected email rate x contacts price. Hit rates are high for well-known companies and lower for small local businesses; run 20 names from the user's own list first and use that rate.
-
-Rule of thumb for confirmation: mention cost under about $5, warn over about $5, get explicit sign-off over about $20. Always phrase as "around $X".
+Read `pricingInfos`. The last record can be a future price: use the one with the latest `startedAt` that has passed. The contacts price depends on the user's Apify plan (`eventTieredPricingUsd`).
 
 ## Guardrails
 
-1. Test 3 to 5 names first and look at the row shape and the confidence spread.
-2. Send the whole list as one run. Thousands of one-name runs each pay start-up time and are slower in total.
-3. Set a run timeout that fits the list (budget up to about 2 seconds per name for the domain finder) and a **Max total charge** for anything large.
-4. Keep `findContacts` off when the user only asked for domains.
+1. Test 3 to 5 names first and look at the confidence spread.
+2. Send the whole list as one run. One run per name is slower and pays the start fee each time.
+3. Set `maxTotalChargeUsd` on every real list. The run stops at the cap and keeps its rows.
+4. The cap on a domain run does not cover the contacts run that `findContacts` starts. For a hard cap on both, use two runs, each with its own cap.
+5. Keep `findContacts` off when the user only asked for domains.
+6. `minConfidence` decides what is returned and charged. 0.5 is the default and finds more; 0.6 leaves out common names nobody could confirm, together with some correct ones; 0.8 is for lists where a wrong site costs more than a miss.
 
-## Error recovery
+## Time
 
-- `found: false` is a result, not an error: the row shows `alternatives` and why nothing passed. Add a location or industry hint and rerun only those names.
-- A run that times out still keeps every row it finished. Read the dataset, then send only the missing names in a second run.
-- A contacts row with `status: unreachable` means the site refused or failed for plain HTTP clients. It is not retried through other IPs and is not billed.
-- Before retrying a run whose start response was lost, list the Actor's recent runs and recover the existing one, so an uncertain response does not trigger a second paid run.
+Plan on about 1 hour for 2,000 names. The default timeout is 3 hours, enough for a list of up to about 5,000. Split a longer list, or set a longer timeout. Contacts take roughly 25 minutes per 1,000 websites.
+
+## Recovery
+
+- **Timeout or cap reached:** the finished rows are in the dataset. The names not looked up were not charged and are saved as `REMAINING_INPUT` in the run's key-value store. Use that record as the next input.
+- **Start response lost:** list the Actor's recent runs and pick up the existing one before starting another.
+- **`status: "unreachable"` or `"blockedByRobots"` on a contacts row:** the site failed or refused. It is not retried another way and not charged.
+- **A well-known company was not found:** the list may hold its legal name. Look it up by its brand name.

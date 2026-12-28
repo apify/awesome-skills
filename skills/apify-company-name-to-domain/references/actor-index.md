@@ -2,18 +2,20 @@
 
 | Job | Actor | Key inputs | Row returned |
 |-----|-------|-----------|--------------|
-| Names to websites and domains | `datagleaner/company-domain-finder` | `companies` (array), or `csvUrl` + `csvNameColumn`, or `datasetId` + `datasetNameField`; optional `country`, `city`, `industry`, `minConfidence` (default 0.5) | one row per name: `found`, `domain`, `website`, `confidence`, `evidence`, `logoUrl`, `linkedinUrl`, `alternatives` |
-| Names to websites plus emails and phones, one run | `datagleaner/company-domain-finder` | the above plus `findContacts: true`, `maxContactSites` (default 50, at most 500) | the domain row plus `bestEmail`, `emailList`, `phoneList`, `contactsNote` |
-| Websites to emails, phones, socials | `datagleaner/website-contact-details-scraper` | `websites` (array of domains or URLs), or `datasetId` (reads `website`, `url`, `domain`), or `csvUrl` + `csvColumn`; optional `maxPagesPerSite` (default 8), `euRoleOnly`, `extractPeople` | one row per site: `status`, `bestEmail`, `emails[]` with `foundOn`, `phones[]`, socials, `contactForms` |
+| Names to websites | `datagleaner/company-domain-finder` | `companies` (array), or `datasetId` + `datasetNameField`, or `csvUrl` + `csvNameColumn` for a public file; optional `country`, `city`, `industry`, `minConfidence` (default 0.5) | one per name: `found`, `domain`, `website`, `confidence`, `evidence`, `logoUrl`, `linkedinUrl`, `alternatives` |
+| Names to websites and contacts, one run | `datagleaner/company-domain-finder` | the above plus `findContacts: true`, `maxContactSites` (default 50, at most 500) | the same row plus `bestEmail`, `emailList`, `phoneList`, `contactSocials`, `contactsNote` |
+| Contacts for a finished domain run | `datagleaner/website-contact-details-scraper` | `datasetId`, `maxDatasetItems` (default 1,000); optional `maxPagesPerSite` (default 8, does not change the price), `euRoleOnly` | one per website: `status`, `failureReason`, `bestEmail`, `emails[]` with `foundOn`, `phones[]`, socials, `contactForms` |
 
-## Choosing between one run and two
+## Keep the user's own columns
 
-- Up to about 500 found websites and the user wants contacts: one run with `findContacts: true`.
-- More than that, or the user wants to review the domains before paying for contacts: run the domain finder, show the low-confidence rows, then run the contacts Actor with `{"datasetId": "<domain run dataset ID>"}`.
+For a `datasetId` or `csvUrl` list, `keepColumns` copies up to 20 columns (a CRM ID, an owner) into `keptColumns`, and `oneRowPerInput: true` returns one row for every input row. Repeated companies are charged once. Sort on `inputRow` to restore the order.
 
-## Store and MCP
+## One run or two
 
-- Company Domain Finder: https://apify.com/datagleaner/company-domain-finder
-- Website Contact Details Scraper: https://apify.com/datagleaner/website-contact-details-scraper
-- Hosted MCP server: `https://mcp.apify.com/?tools=actors,docs,datagleaner/company-domain-finder,datagleaner/website-contact-details-scraper`
-- MCP docs: https://docs.apify.com/platform/integrations/mcp
+- Up to 500 websites and the user wants contacts straight away: one run with `findContacts: true`.
+- More, or the user wants to check the matches before paying for contacts: run the domain finder, show the "check these" list, then run the contacts Actor on the dataset. To leave out rejected matches, send `websites` with the approved domains instead of `datasetId`.
+
+## Store pages
+
+- https://apify.com/datagleaner/company-domain-finder
+- https://apify.com/datagleaner/website-contact-details-scraper
