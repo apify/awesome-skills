@@ -44,6 +44,9 @@ working run look broken.
   page with an uncharged `unsupported_site` row pointing at
   `steadyfetch/youtube-transcript-scraper`. The same is true for Instagram, TikTok, Facebook and
   LinkedIn links.
+- **Playlists and language order go to `actorforgehq/youtube-transcript-scraper`.** The
+  `steadyfetch/*` YouTube Actors take one `language` and no playlist links. This one reads captions only, names its text field
+  `transcriptText`, and bills a repeat run again, so do not apply the `repeat` rule above to it.
 - **A Spotify or Apple Podcasts *show* page is not an episode page.** Give the episode.
 - **Paid ad creative is a different skill.** Ads from the Meta, TikTok or LinkedIn ad libraries or the
   Google Ads Transparency Center go to `apify-ad-creative-transcripts`.
@@ -60,4 +63,4 @@ working run look broken.
 | Instagram rows `unavailable_expired` | A signed media URL went stale in a chained dataset | Re-run from the handle or the reel link instead |
 | Instagram handle returns nothing, slowly | Instagram walled the post feed; the Actor retries patiently and falls back to the profile page | Let it finish, or raise `maxRunSeconds`; rows from the fallback carry the caption but no `plays`/`likes` |
 | Run hits its time limit | Too many items for the window | Raise `--timeout` / `maxRunSeconds`, or split the input |
-| `Actor not found` | Wrong id | All four are `steadyfetch/<name>` |
+| `Actor not found` | Wrong id | Check it against the routing tables in `SKILL.md` |
