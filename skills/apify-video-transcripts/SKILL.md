@@ -159,7 +159,7 @@ apify actors call "steadyfetch/youtube-transcript-scraper" \
   --json 2>/dev/null
 ```
 
-Take `.id`, `.status` (want `SUCCEEDED`) and `.defaultDatasetId` from the output, then:
+Take `.run.id`, `.run.status` (want `SUCCEEDED`) and `.storage.defaultDatasetId` from the output (`.id`, `.status` and `.defaultDatasetId` on CLI versions before 1.6.3), then:
 
 ```bash
 apify datasets get-items DATASET_ID --format json \

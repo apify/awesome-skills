@@ -152,8 +152,9 @@ and an email, at most 200 leads (ceiling about $1):
       --user-agent apify-awesome-skills/apify-new-license-leads \
       2>/dev/null
 
-From the run output read `.status`, `.statusMessage` and `.defaultDatasetId`,
-then fetch the rows:
+From the output read `.run.id`, `.run.status` and `.storage.defaultDatasetId`
+(`.id`, `.status` and `.defaultDatasetId` on CLI versions before 1.6.3). The
+status message is in `.statusMessage` of `apify runs info`. Then fetch the rows:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-new-license-leads 2>/dev/null

@@ -92,7 +92,7 @@ apify actors call "compass/crawler-google-places" \
   --json 2>/dev/null
 ```
 
-Capture `id` (runId) and `defaultDatasetId`. Pull the dataset:
+Capture `run.id` (runId) and `storage.defaultDatasetId` (`id` and `defaultDatasetId` on CLI versions before 1.6.3). Pull the dataset:
 
 ```bash
 apify datasets get-items <DATASET_ID> --format json \

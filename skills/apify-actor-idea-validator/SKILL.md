@@ -101,7 +101,7 @@ apify actors call steadyfetch/keyword-search-volume-scraper \
   --json 2>/dev/null
 ```
 
-Read the run's `defaultDatasetId`, then:
+Read `storage.defaultDatasetId` from the output (`defaultDatasetId` on CLI versions before 1.6.3), then:
 
 ```bash
 apify datasets get-items DATASET_ID --format json \
