@@ -137,7 +137,7 @@ Set expectations on email fill **before** the run, from the README's measured 20
       --user-agent apify-awesome-skills/apify-creator-emails \
       2>/dev/null
 
-Typical durations: a 5-row YouTube run with `enrichEmails: false` took 9 s and 14 s in the author's two local measurements of 2026-08-29; YouTube is fetched direct (the same 8 channels took 665 s through a proxy and 21 s direct), while TikTok and Instagram handles go through Apify Proxy with a fresh session per attempt and add a few seconds each. Rows land wave by wave, so a run that hits its timeout keeps what it delivered. The JSON output contains `defaultDatasetId`; fetch the rows with:
+Typical durations: a 5-row YouTube run with `enrichEmails: false` took 9 s and 14 s in the author's two local measurements of 2026-08-29; YouTube is fetched direct (the same 8 channels took 665 s through a proxy and 21 s direct), while TikTok and Instagram handles go through Apify Proxy with a fresh session per attempt and add a few seconds each. Rows land wave by wave, so a run that hits its timeout keeps what it delivered. The JSON output contains `storage.defaultDatasetId` (`defaultDatasetId` on CLI versions before 1.6.3); fetch the rows with:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-creator-emails 2>/dev/null

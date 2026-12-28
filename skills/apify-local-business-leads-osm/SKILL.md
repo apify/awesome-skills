@@ -138,7 +138,7 @@ For businesses with **no** website at all use `onlyWithoutWebsite: true` instead
       --user-agent apify-awesome-skills/apify-local-business-leads-osm \
       2>/dev/null
 
-Typical durations: a 10-row discovery-only run (`crawlEmails: false`) finished in 17 s in the author's local measurement of 2026-08-29; a crawled run spends most of its time visiting websites, roughly proportional to rows × `maxPagesPerSite` (default 3) ÷ `concurrency` (default 8). Rows are pushed as they pass the filters, so a run that hits its timeout keeps what it delivered. The JSON output contains `defaultDatasetId`; fetch the rows with:
+Typical durations: a 10-row discovery-only run (`crawlEmails: false`) finished in 17 s in the author's local measurement of 2026-08-29; a crawled run spends most of its time visiting websites, roughly proportional to rows × `maxPagesPerSite` (default 3) ÷ `concurrency` (default 8). Rows are pushed as they pass the filters, so a run that hits its timeout keeps what it delivered. The JSON output contains `storage.defaultDatasetId` (`defaultDatasetId` on CLI versions before 1.6.3); fetch the rows with:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-local-business-leads-osm 2>/dev/null

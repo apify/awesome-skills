@@ -196,7 +196,7 @@ Check the live input schema before building input (fields change; the schema win
       --user-agent apify-awesome-skills/apify-job-boards \
       2>/dev/null
 
-The last command is the company watch's baseline run; run the same input daily with an Apify schedule to receive only new postings. Typical durations: a 3-board, 20-per-board multi-board run finishes in about a minute, and a one-company `atsCompanies` call with `"sites": []` returned rows in well under a minute; the remote aggregator answers a 20-row query on the four single-request boards in a few seconds and took 84 s across all ten boards; the LinkedIn-only scraper reads about one job page per second after the search (10 full rows in 9 s). The JSON output contains `defaultDatasetId`; fetch the rows with:
+The last command is the company watch's baseline run; run the same input daily with an Apify schedule to receive only new postings. Typical durations: a 3-board, 20-per-board multi-board run finishes in about a minute, and a one-company `atsCompanies` call with `"sites": []` returned rows in well under a minute; the remote aggregator answers a 20-row query on the four single-request boards in a few seconds and took 84 s across all ten boards; the LinkedIn-only scraper reads about one job page per second after the search (10 full rows in 9 s). The JSON output contains `storage.defaultDatasetId` (`defaultDatasetId` on CLI versions before 1.6.3); fetch the rows with:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-job-boards 2>/dev/null
