@@ -30,6 +30,7 @@ Out of scope (the boundary):
 ## Prerequisites
 
 - Apify account ([sign up](https://apify.com))
+- `rowfeed/pdf-table-extractor` asks for full account permissions. Apify requires that for reading files a user uploads in Console. The user approves it once in Apify Console, and API, CLI and MCP runs are refused until then. Tell the user before the first run. The other two Actors run with limited permissions.
 - Authentication via one of:
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
@@ -38,9 +39,17 @@ Out of scope (the boundary):
 ## Workflow
 
 1. Pick the Actor from the routing table for the user's need.
-2. Fetch its input schema (`apify actors info ACTOR_ID --input --json`) and build the input. Every Actor takes a list, so batch the user's items into one run.
-3. Tell the user the estimated cost before large runs (the price per event is on the Actor's Store page) and cap spend with `maxTotalChargeUsd`.
+2. Fetch its input schema (`apify actors info ACTOR_ID --input --json --user-agent apify-awesome-skills/apify-pdf-documents 2>/dev/null`) and build the input. Every Actor takes a list, so batch the user's items into one run.
+3. Estimate the cost with the table under "Cost and output fields" and tell the user before large runs. A cap (`maxTotalChargeUsd`) below the minimum in the table is refused by Apify before the run starts.
 4. Run, then summarise the rows returned and give the dataset link.
+
+### Bank statements: check that the numbers add up
+
+1. Run `rowfeed/pdf-table-extractor`. Each row has the cells by column name in `data`, and as a list in `cells`.
+2. Read `balance_check` on every row: `ok` means the amount and the previous balance add up to this balance, `mismatch` means they do not, and `null` means the row could not be checked.
+3. Check the whole statement too: opening balance plus all transactions must equal the closing balance.
+4. List every `mismatch` with `file_name`, `page` and `row`, and ask the user to compare it with the PDF. Never correct an amount yourself.
+5. Columns without a readable header are named `col_1`, `col_2` and so on. Ask the user what they contain if it is not obvious.
 
 ## Actor routing
 
@@ -51,6 +60,18 @@ Out of scope (the boundary):
 | Scanned PDFs and images (OCR) | `rowfeed/image-to-text-ocr` | community | Tesseract OCR, 100+ languages, page by page |
 
 `Tier` = `apify` (Apify-maintained, prefer) or `community` (third-party).
+
+## Cost and output fields
+
+List prices, checked 28 December 2026.
+
+| Actor | Price | Minimum cap | Main output fields |
+|---|---|---|---|
+| `rowfeed/pdf-table-extractor` | $0.002 per run, $0.0001 per page read, $0.003 per page with a table | $0.02 | `file_name`, `page`, `table`, `row`, `columns`, `data`, `balance_check`, `excel_url` |
+| `rowfeed/pdf-page-text-extractor` | $0.007 per run, $0.0005 per page with text | $0.10 | `url`, `page`, `text` |
+| `rowfeed/image-to-text-ocr` | $0.0005 per run, $0.001 per page read with OCR, $0.0004 per page that already has text | $0.10 | `url`, `page`, `text`, `method`, `ocr_confidence`, `char_count` |
+
+Put many PDFs in one run. For the text Actor the start fee costs more than 10 pages do.
 
 ## Calling Actors — choose your interface
 
