@@ -67,7 +67,7 @@ List prices, checked 28 December 2026.
 
 | Actor | Price | Minimum cap | Main output fields |
 |---|---|---|---|
-| `rowfeed/youtube-transcript-api` | $0.001 per run, $0.004 per transcript, $0.0025 per video that has no transcript | TCAP | `video_id`, `title`, `language`, `text`, `word_count`, `duration_seconds` |
+| `rowfeed/youtube-transcript-api` | $0.001 per run, $0.004 per transcript, $0.0025 per video that has no transcript | $0.10 | `video_id`, `title`, `language`, `text`, `word_count`, `duration_seconds` |
 | `rowfeed/youtube-search-api` | $0.001 per run, $0.003 per keyword for every 20 videos asked for, $0.001 per video | $0.05 | `keyword`, `position`, `title`, `url`, `channel_name`, `views`, `published_at`, `is_shorts` |
 | `rowfeed/youtube-comments-scraper` | $0.002 per run, $0.001 per video, $0.0002 per comment | $0.10 | `video_url`, `video_title`, `text`, `likes`, `replies`, `published`, `video_comments_total` |
 
