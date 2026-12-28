@@ -1,7 +1,7 @@
 ---
 name: apify-pdf-documents
 description: >-
-  Extract data from PDFs and images with pay-per-use Apify Actors: tables to rows (bank statements, invoices, reports, ready for CSV or Excel), text page by page for RAG and search, and OCR for scanned PDFs and images in 100+ languages. Use when the user says "pdf to excel", "extract tables from this pdf", "convert bank statement to csv", "pdf to text", "ocr this scan", "read text from image", or "chunk this pdf for rag".
+  Extract data from PDFs and images with pay-per-use Apify Actors: tables to rows (bank statements, invoices, reports, ready for CSV or Excel), text page by page for RAG and search, and OCR for scanned PDFs and images in 26 languages. Use when the user says "pdf to excel", "extract tables from this pdf", "convert bank statement to csv", "pdf to text", "ocr this scan", "read text from image", or "chunk this pdf for rag".
 author: Rowfeed
 author_url: https://apify.com/rowfeed
 metadata:
@@ -11,7 +11,7 @@ metadata:
 
 # PDF and document extraction (tables, text, OCR)
 
-Extract data from PDFs and images with pay-per-use Apify Actors: tables to rows (bank statements, invoices, reports, ready for CSV or Excel), text page by page for RAG and search, and OCR for scanned PDFs and images in 100+ languages.
+Extract data from PDFs and images with pay-per-use Apify Actors: tables to rows (bank statements, invoices, reports, ready for CSV or Excel), text page by page for RAG and search, and OCR for scanned PDFs and images in 26 languages.
 
 Disclosure: the routed Actors are built and sold by the skill author (Rowfeed); you pay per result on Apify, no subscription.
 
@@ -57,7 +57,7 @@ Out of scope (the boundary):
 |-----------|----------|------|----------|
 | Tables in PDFs to rows | `rowfeed/pdf-table-extractor` | community | Bank statements, invoices, reports; one row per table row with page number |
 | Text of PDFs page by page | `rowfeed/pdf-page-text-extractor` | community | Digital PDFs, page-level text for RAG and search |
-| Scanned PDFs and images (OCR) | `rowfeed/image-to-text-ocr` | community | Tesseract OCR, 100+ languages, page by page |
+| Scanned PDFs and images (OCR) | `rowfeed/image-to-text-ocr` | community | Tesseract OCR, 26 languages, page by page |
 
 `Tier` = `apify` (Apify-maintained, prefer) or `community` (third-party).
 
