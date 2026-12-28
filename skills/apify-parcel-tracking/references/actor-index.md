@@ -66,5 +66,3 @@ Maersk uses its own event names in `shipmentStatus`, for example `Gate in`, `Loa
 ## UPS: when to use which
 
 17TRACK is the default for UPS numbers: it costs less and mixes with other carriers. Use `muhammadafzal/ups-package-tracking-scraper` when the user needs the ship date, service, signer or the dated scan history from UPS itself.
-
-Accept a UPS row only when `statusText` is something other than `No Information Available`. In that case UPS showed no tracking data, `status` can still read `out_for_delivery`, and the row is charged. Report the 17TRACK answer instead.
