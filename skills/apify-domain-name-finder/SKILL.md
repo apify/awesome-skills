@@ -127,7 +127,7 @@ apify actors call automation-lab/domain-availability-checker \
   2>/dev/null
 ```
 
-Take `defaultDatasetId` from the output, then:
+Take `storage.defaultDatasetId` from the output (`defaultDatasetId` on CLI versions before 1.6.3), then:
 
 ```bash
 apify datasets get-items DATASET_ID --format json \
@@ -156,7 +156,7 @@ path: /
 body: {"domains": ["brewnest.com", "cupcraft.ai", "..."]}   # ≤50 per request (≤10 on the Apify free plan)
 ```
 
-Cost: a $0.055 fee **per request**, whatever it holds, plus $0.0025–0.004 per domain that has a rank. Domains with no backlink history are free. **Put as many domains as allowed into each request.** Never send one domain at a time.
+Cost: a $0.06 fee **per request**, whatever it holds, plus $0.0025–0.004 per domain that has a rank. Domains with no backlink history are free. **Put as many domains as allowed into each request.** Never send one domain at a time.
 
 Response: `{"rows": [...], "receipt": {...}}`. Use the rows with `rowType: "domain"` and skip the `batch` row:
 
@@ -165,7 +165,7 @@ Response: `{"rows": [...], "receipt": {...}}`. Use the rows with `rowType: "doma
 
 ### 3b. Fallback: batch run
 
-For more than 50 available domains, when the server request fails, or with the CLI. It handles up to 1,000 domains per run, with a $0.055 fee per 100.
+For more than 50 available domains, when the server request fails, or with the CLI. It handles up to 1,000 domains per run, with a $0.06 fee per 100.
 
 ```bash
 apify actors call steadyfetch/domain-authority-checker \
@@ -201,7 +201,6 @@ Never call a domain available unless the Actor returned `status: "available"` fo
 
 ## Troubleshooting
 
-- **`.io` always comes back unknown** (tested November 2026), even for unregistered names, on both the server interface and batch runs. `.com` and `.ai` resolve fine. Don't spend retries on `.io`: tell the user to check it at a registrar.
 - **A domain is missing from the `/domains` response**: it's unknown, not an error. See 2a.
 - **Authority checker returns `skipped.free_plan_allowance`**: the Apify free plan rates one batch of up to 100 domains a day. Report authority as "not checked" or wait for the daily reset.
 - **Authority checker returns `rate-limit`, `try_again` or `retryable: true`**: resend those domains once, a few minutes later.
