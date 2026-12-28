@@ -1,0 +1,132 @@
+---
+name: apify-competitor-site-profile
+description: >-
+  Sizes up a competitor's website from the outside: how much Google traffic it gets, which pages bring that traffic, which
+  keywords it ranks for, how strong the domain is and who links to it. Combines four Apify Actors into one short profile, or a
+  side-by-side table for several sites. Use when the user says "size up this competitor", "how much traffic does X get",
+  "what are the top pages of X", "where does X get its traffic from", "who links to X", "compare our site with these
+  competitors", or wants a quick SEO check of a site before a pitch, a partnership or an acquisition. Not for content plans
+  from a keyword gap, volume lookups for a keyword list, or audits of the user's own pages.
+author: Rowfeed
+author_url: https://apify.com/rowfeed
+metadata:
+  category: seo
+  keywords: "competitor analysis, website traffic checker, competitor traffic, top pages, organic keywords, domain authority, backlinks, referring domains, site comparison, seo due diligence"
+---
+
+# Competitor site profile
+
+Answers "how big is this site on Google, and what does it live on?" with four lookups and one page of findings.
+
+Disclosure: the routed Actors are built and sold by the skill author (Rowfeed). You pay per result on Apify, without a subscription.
+
+## Example prompts
+
+- "Size up notion.so for me: traffic, top pages, authority and who links to them"
+- "Compare our site acme-crm.com with pipedrive.com and close.com in the UK"
+- "Which pages bring canva.com most of its Google traffic?"
+
+Out of scope:
+
+- "What should we write next to catch up with them?" Use `apify-seo-content-gap-plan`, which turns a keyword gap into a content plan.
+- "Which AI answers mention us?" Use `apify-doesaiknow-seo-suite`.
+- "Show me their real visitor numbers." Only the site owner has those. This skill returns estimates.
+
+## Prerequisites
+
+- Apify account ([sign up](https://apify.com)) on any paid plan. On the free plan the pre-filled examples work, but most live lookups return a row with `error: paid_plan_required`.
+- `apify login`, or `APIFY_TOKEN` in the environment. Never ask the user to paste a token into the chat.
+
+## Workflow
+
+1. **Settle the scope.** Get the domains and one country. The traffic, page and keyword steps must use the same country, or the numbers cannot be compared. If the user names no country, use United States and say so.
+2. **Drop the steps the question does not need.** "How much traffic does X get" needs step A only. "Who links to X" needs step D only.
+3. **Estimate the cost** with the table below, tell the user, and get a yes before going above $1.
+4. **Run the steps.** Step A takes all domains in one run. That matters, because the $0.12 fee is per run of up to 1,000 domains, not per domain.
+5. **Read the results** with the field names below and write the profile.
+
+| Step | Question | Actor | Key input |
+|---|---|---|---|
+| A | How big is it? | `rowfeed/website-traffic-checker` | `domains`, `location` (empty = worldwide) |
+| B | Which pages bring the traffic? | `rowfeed/page-traffic-checker` | `domains`, `country`, `maxPages` |
+| C | What does it rank for? | `rowfeed/competitor-keywords` | `domains`, `location`, `maxKeywordsPerDomain` |
+| D | Who links to it? | `rowfeed/backlink-checker` | `targets`, `mode: "one_per_domain"`, `maxBacklinks` |
+
+## Cost
+
+List prices, checked 28 December 2026. Paid plans from Starter up get a small discount on the row prices.
+
+| Actor | Per run | Fixed fee before the first row | Per row | Lowest spending cap accepted |
+|---|---|---|---|---|
+| `rowfeed/website-traffic-checker` | $0.001 | $0.12 per run of up to 1,000 domains | $0.004 per domain | $0.50 |
+| `rowfeed/page-traffic-checker` | $0.002 | $0.08 per domain and 1,000 pages | $0.002 per page | $0.50 |
+| `rowfeed/competitor-keywords` | $0.001 | $0.02 per domain and 1,000 keywords | $0.002 per keyword, the summary row is free | $0.50 |
+| `rowfeed/backlink-checker` | $0.001 | $0.04 per site and 1,000 links | $0.003 per link ($0.001 until 31 December 2026) | $0.50 |
+
+**Worked example, one competitor:** A $0.125, B with 20 pages $0.122, C with 50 keywords $0.121, D with 100 links $0.341. Total about $0.71. Two more competitors add about $1.17, because the $0.12 fee in step A is paid once.
+
+What makes a run expensive:
+
+- `maxPages` defaults to 100 and `maxBacklinks` to 100, for every domain. Set both.
+- `findCompetitors` in step C adds $0.085 per domain. Leave it off unless the user asks who the competitors are.
+- The fixed fees in steps A, B and D are charged even when the site turns out to have no data.
+- A cap below the last column is refused by Apify before the run starts. Limit the row counts instead of setting a smaller cap.
+
+## Commands
+
+    apify actors call "rowfeed/website-traffic-checker" \
+      -i '{"domains":["pipedrive.com","close.com"],"location":"United Kingdom"}' \
+      --json --user-agent apify-awesome-skills/apify-competitor-site-profile 2>/dev/null
+
+    apify actors call "rowfeed/page-traffic-checker" \
+      -i '{"domains":["pipedrive.com"],"country":"United Kingdom","maxPages":20}' \
+      --json --user-agent apify-awesome-skills/apify-competitor-site-profile 2>/dev/null
+
+    apify actors call "rowfeed/competitor-keywords" \
+      -i '{"domains":["pipedrive.com"],"location":"United Kingdom","maxKeywordsPerDomain":50}' \
+      --json --user-agent apify-awesome-skills/apify-competitor-site-profile 2>/dev/null
+
+    apify actors call "rowfeed/backlink-checker" \
+      -i '{"targets":["pipedrive.com"],"mode":"one_per_domain","maxBacklinks":100}' \
+      --json --user-agent apify-awesome-skills/apify-competitor-site-profile 2>/dev/null
+
+    # Rows of a finished run
+    apify datasets get-items DATASET_ID --format json \
+      --user-agent apify-awesome-skills/apify-competitor-site-profile 2>/dev/null
+
+    # Input schema, before using a field that is not shown here
+    apify actors info "ACTOR_ID" --input --json \
+      --user-agent apify-awesome-skills/apify-competitor-site-profile 2>/dev/null
+
+Without the CLI, use the MCP server: `https://mcp.apify.com?tools=rowfeed/website-traffic-checker,rowfeed/page-traffic-checker,rowfeed/competitor-keywords,rowfeed/backlink-checker`.
+
+## Reading the results
+
+- **A, one row per domain:** `domain`, `organic_traffic` (estimated Google visits a month), `organic_keywords`, `paid_traffic`, `authority_score` (0-100), `referring_domains`, `backlinks`, `traffic_location`.
+- **B, one row per page:** `page`, `position` (rank by traffic), `monthly_traffic`, `ranking_keywords`, `keywords_top_3`, `traffic_value_usd`, `keywords_lost`, `total_pages`.
+- **C, two kinds of rows:** `row_type: "domain_summary"` has `ranked_keywords_total`, `estimated_monthly_traffic`, `keywords_top_3` and `keywords_top_10`. `row_type: "keyword"` has `keyword`, `position`, `url`, `search_volume`, `cpc_usd`, `keyword_difficulty`, `search_intent`, `estimated_traffic`. Split on `row_type` before counting or summing.
+- **D, one row per linking domain:** `domain_from`, `url_from`, `url_to`, `anchor`, `dofollow`, `domain_from_rank` (0-1000), `spam_score`, `first_seen`, `live_check`. The total number of linking domains is in `referring_domains_total`.
+
+Checks before writing:
+
+- **How concentrated is the traffic?** Divide the `monthly_traffic` of the top 3 pages by `organic_traffic`, with A and B run for the same country. A site that lives on three pages is easier to challenge than its total suggests.
+- **How much is brand traffic?** Keywords in C that contain the company name are people who already know it. Report the rest separately.
+- **Which scale?** `authority_score` runs to 100 and `domain_from_rank` to 1,000. Do not mix them, and do not call either one Moz DA.
+
+## What to deliver
+
+1. Two or three sentences on how big the site is and what it lives on.
+2. A table with traffic, keywords, authority and linking domains, one row per site.
+3. The top pages and the strongest non-brand keywords.
+4. The strongest `dofollow` links, leaving out rows with a high `spam_score`.
+5. A line saying that traffic figures are estimates from Google rankings, with the country and the `checked_at` date, plus dataset links and what the runs cost.
+
+## When something goes wrong
+
+| What you see | What it means | What to do |
+|---|---|---|
+| The run is refused before it starts, with a message about the maximum charge | The cap is below $0.50 | Raise the cap and limit the rows instead |
+| A row with `error: paid_plan_required` | The account is on the free Apify plan | Tell the user. A new attempt gives the same answer |
+| A row with another `error` | That item failed and was not charged | Follow `errorMessage`, for example an unknown country or an invalid domain |
+| A row with `note` and no traffic | The site is too small to have data in that country | Try `location` empty in step A, and report "too small to measure" rather than zero |
+| Fewer rows than asked for | The spending cap ran out, or the site has no more | Read the run's status message |
