@@ -58,9 +58,9 @@ List prices, checked 28 December 2026. Paid plans from Starter up get a small di
 
 | Actor | Per run | Fixed fee before the first row | Per row | Lowest spending cap accepted |
 |---|---|---|---|---|
-| `rowfeed/website-traffic-checker` | $0.001 | $0.12 per run of up to 1,000 domains | $0.004 per domain | $0.50 |
-| `rowfeed/page-traffic-checker` | $0.002 | $0.08 per domain and 1,000 pages | $0.002 per page | $0.50 |
-| `rowfeed/competitor-keywords` | $0.001 | $0.02 per domain and 1,000 keywords | $0.002 per keyword, the summary row is free | $0.50 |
+| `rowfeed/website-traffic-checker` | $0.001 | $0.12 per run of up to 1,000 domains | $0.004 per domain | $0.20 |
+| `rowfeed/page-traffic-checker` | $0.002 | $0.08 per domain and 1,000 pages | $0.002 per page | $0.15 |
+| `rowfeed/competitor-keywords` | $0.001 | $0.02 per domain and 1,000 keywords | $0.002 per keyword, the summary row is free | $0.10 |
 | `rowfeed/backlink-checker` | $0.001 | $0.04 per site and 1,000 links | $0.003 per link ($0.001 until 31 December 2026) | $0.50 |
 
 **Worked example, one competitor:** A $0.125, B with 20 pages $0.122, C with 50 keywords $0.121, D with 100 links $0.341. Total about $0.71. Two more competitors add about $1.17, because the $0.12 fee in step A is paid once.
@@ -70,7 +70,7 @@ What makes a run expensive:
 - `maxPages` defaults to 100 and `maxBacklinks` to 100, for every domain. Set both.
 - `findCompetitors` in step C adds $0.085 per domain. Leave it off unless the user asks who the competitors are.
 - The fixed fees in steps A, B and D are charged even when the site turns out to have no data.
-- A cap below the last column is refused by Apify before the run starts. Limit the row counts instead of setting a smaller cap.
+- A cap below the last column is refused by Apify before the run starts. Limit the row counts instead.
 
 ## Commands
 
@@ -125,7 +125,7 @@ Checks before writing:
 
 | What you see | What it means | What to do |
 |---|---|---|
-| The run is refused before it starts, with a message about the maximum charge | The cap is below $0.50 | Raise the cap and limit the rows instead |
+| The run is refused before it starts, with a message about the maximum charge | The cap is below the minimum in the cost table | Raise the cap and limit the rows instead |
 | A row with `error: paid_plan_required` | The account is on the free Apify plan | Tell the user. A new attempt gives the same answer |
 | A row with another `error` | That item failed and was not charged | Follow `errorMessage`, for example an unknown country or an invalid domain |
 | A row with `note` and no traffic | The site is too small to have data in that country | Try `location` empty in step A, and report "too small to measure" rather than zero |
