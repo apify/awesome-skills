@@ -357,6 +357,29 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-dependency-health-check",
+      "source": "./skills/apify-dependency-health-check",
+      "skills": "./",
+      "description": "Use when the user asks to check a dependency list before a release or audit, to find abandoned, yanked or unlicensed packages, to confirm a package name an AI assistant suggested really exists, or to build a licence and repository table for a Rust, Go, Java, .NET, PHP or Ruby project. Covers crates.io, Go modules, Maven Central, NuGet, Packagist and RubyGems. Returns plain rule flags per package, not a score. Does not cover npm or PyPI.",
+      "keywords": [
+        "dependency check",
+        "package health",
+        "abandoned packages",
+        "yanked",
+        "deprecated",
+        "licence audit",
+        "crates",
+        "go modules",
+        "maven",
+        "nuget",
+        "packagist",
+        "rubygems",
+        "hallucinated package",
+        "slopsquatting"
+      ],
+      "category": "developer-tools"
+    },
+    {
       "name": "apify-doesaiknow-seo-suite",
       "source": "./skills/apify-doesaiknow-seo-suite",
       "skills": "./",
@@ -1057,6 +1080,26 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-research-papers",
+      "source": "./skills/apify-research-papers",
+      "skills": "./",
+      "description": "Answer research-literature questions from OpenAlex, Crossref, arXiv and PubMed with the Apify Actor extractlyspace/academic-papers-search, and pick the search for the question: topic search, most-cited papers, preprints, DOI lookup, or impact plus evidence when the user asks whether there is consensus. For a consensus or evidence question in medicine, health or biology it runs two calls automatically: OpenAlex sorted by citations for the papers that shaped the field, and PubMed restricted to systematic reviews and meta-analyses for what the evidence says. Returns one row per paper: title, authors, year, venue, type, DOI, link, free PDF link, open-access flag, citation count and abstract, merged across sources by DOI. Use for: literature search, most cited papers on a topic, is there scientific consensus, what does the evidence say, systematic reviews on a topic, recent papers, papers by an author, resolve DOIs or arXiv ids. Not for full texts, Google Scholar or patents. Pay per paper returned, no start fee.",
+      "keywords": [
+        "research-papers",
+        "academic-search",
+        "literature-review",
+        "openalex",
+        "pubmed",
+        "arxiv",
+        "crossref",
+        "systematic-review",
+        "meta-analysis",
+        "citations",
+        "scientific-consensus"
+      ],
+      "category": "research"
+    },
+    {
       "name": "apify-review-monitoring",
       "source": "./skills/apify-review-monitoring",
       "skills": "./",
@@ -1074,6 +1117,32 @@
         "reputation",
         "voice-of-customer",
         "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-romania-efactura-supplier-check",
+      "source": "./skills/apify-romania-efactura-supplier-check",
+      "skills": "./",
+      "description": "Check received Romanian invoices (SPV e-Factura ZIP / XML files) against the ANAF taxpayer registers as of each invoice's own date: was the supplier inactive, deregistered or not VAT-registered on the day it issued the invoice, so is the expense or VAT deduction at risk? Reads the files on the user's computer and sends only four fields per invoice (supplier CUI, date, number, VAT yes / no) to one Apify Actor, then reports HIGH / WATCH / OK / UNKNOWN per invoice with the reason, grouped by supplier. Use when the user says \"check last month's supplier invoices from SPV\", \"was each supplier active and VAT-registered on the invoice date\", \"verifică facturile din SPV\", \"furnizor inactiv la data facturii\", \"can I deduct the VAT on these Romanian invoices\", \"check invoices before the VAT return / decont 300\", or gives e-Factura XML or ZIP files. Not for general company checks (use apify-government-registries) and does not cover court cases or insolvency. Pay per invoice checked.",
+      "keywords": [
+        "romania",
+        "e-factura",
+        "efactura",
+        "spv",
+        "anaf",
+        "invoice check",
+        "supplier invoices",
+        "inactive taxpayer",
+        "vat deduction",
+        "vat registration",
+        "tva",
+        "cui",
+        "decont 300",
+        "ubl",
+        "accounting",
+        "verificare facturi",
+        "furnizor inactiv"
       ],
       "category": "data-extraction"
     },
