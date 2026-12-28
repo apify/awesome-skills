@@ -170,6 +170,34 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-au-nz-grocery-prices",
+      "source": "./skills/apify-au-nz-grocery-prices",
+      "skills": "./",
+      "description": "Compare supermarket prices in Australia and New Zealand. Use when the user asks for Coles, Woolworths or ALDI Australia prices, Woolworths New Zealand prices, the cheapest supermarket for a shopping list or basket, this week's specials or half-price deals, unit prices (per 100 g, per litre), grocery price tracking or price-drop alerts, or barcode, ingredients and nutrition data for Australian supermarket products. Routes each store to its pay-per-product Actor, sizes the run so the cost is known before it starts, lines the stores up on unit price and returns one comparison table.",
+      "keywords": [
+        "grocery",
+        "supermarket",
+        "coles",
+        "woolworths",
+        "aldi",
+        "australia",
+        "new-zealand",
+        "grocery-prices",
+        "specials",
+        "half-price",
+        "unit-price",
+        "price-comparison",
+        "shopping-list",
+        "basket",
+        "price-tracking",
+        "price-alerts",
+        "barcode",
+        "nutrition",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-audience-influencer-finder",
       "source": "./skills/apify-audience-influencer-finder",
       "skills": "./",
@@ -643,6 +671,28 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-keyword-search-volume",
+      "source": "./skills/apify-keyword-search-volume",
+      "skills": "./",
+      "description": "Look up Google monthly search volume, 12-month history and trend, CPC, competition, top-of-page bids, keyword difficulty, search intent and seasonality for a list of keywords in any of 217 countries, with no Google Ads account. Routes to waffle-iron/keyword-search-volume (Keyword Planner data via DataForSEO; one row per keyword; keywords with no data are free). Use when the user asks for search volume or CPC of keywords, wants to size or prioritise a keyword list, check keyword difficulty or intent before writing content, compare demand across countries, find seasonal peaks, or budget a Google Ads campaign. Triggers - \"search volume for these 200 keywords\", \"what's the CPC for these in the UK\", \"which of my blog ideas have low difficulty\", \"is this keyword seasonal\", \"keyword volume in Mexico in Spanish\".",
+      "keywords": [
+        "keyword-research",
+        "search-volume",
+        "keyword-volume",
+        "cpc",
+        "keyword-planner",
+        "keyword-difficulty",
+        "search-intent",
+        "seasonality",
+        "seo",
+        "sem",
+        "google-ads",
+        "content-planning",
+        "apify"
+      ],
+      "category": "market-research"
+    },
+    {
       "name": "apify-lead-scoring-enrichment",
       "source": "./skills/apify-lead-scoring-enrichment",
       "skills": "./",
@@ -951,6 +1001,37 @@
         "e-commerce lookup"
       ],
       "category": "data-extraction"
+    },
+    {
+      "name": "apify-public-record-signals",
+      "source": "./skills/apify-public-record-signals",
+      "skills": "./",
+      "description": "Find and rank companies likely to buy now from official public records - new SEC Form D raises, new company registrations (France, Norway, Finland, Estonia, US states), public contracts won and open tenders, US customs import growth and lookalike importers, trade show exhibitor lists, hiring for given roles, US building permits, FDA device clearances, clinical trial sponsors and newly registered US healthcare providers - then score each account and add contacts from its own website. Use when the user asks for warm leads, account lists, intent or trigger signals, \"who just raised money\", \"new companies in my area\", \"who wins government contracts in my sector\", \"which brands import from China\", \"who exhibits at <show>\", \"who pulled a building permit\", \"which clinics just opened\", or prospect research for an ICP with a reason to reach out.",
+      "keywords": [
+        "building-permits",
+        "fda-clearances",
+        "clinical-trials",
+        "healthcare-providers",
+        "buying-signals",
+        "trigger-events",
+        "public-records",
+        "sec-form-d",
+        "funding",
+        "company-registry",
+        "new-businesses",
+        "tenders",
+        "government-contracts",
+        "import-records",
+        "bill-of-lading",
+        "trade-shows",
+        "exhibitors",
+        "hiring-signals",
+        "lead-scoring",
+        "contact-enrichment",
+        "b2b",
+        "prospecting"
+      ],
+      "category": "lead-generation"
     },
     {
       "name": "apify-reddit-scraper",
@@ -1267,6 +1348,32 @@
         "lead-segmentation",
         "agency-prospecting",
         "domain-audit"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-wildberries-lazada",
+      "source": "./skills/apify-wildberries-lazada",
+      "skills": "./",
+      "description": "Get product, price and review data from two marketplaces most scraping tools skip. Wildberries (Russia), through the actorforgehq/wildberries-scraper Apify Actor: products by search phrase or article number, prices before and after discount, ratings, sellers, card details, price history and reviews. Lazada (Southeast Asia), through actorforgehq/lazada-reviews-scraper: reviews with aspect scores, verified-purchase flags and buyer media, plus each product's star histogram, on all six Lazada marketplaces. Use when the user says \"track Wildberries prices for these articles\", \"scrape Wildberries search results for <phrase>\", \"get reviews of this Wildberries product\", \"what do buyers complain about on Wildberries\", \"get the 1-star reviews of this Lazada product\", \"Lazada rating breakdown\", or pastes wildberries.ru or lazada product links. No marketplace account or API key is needed. Out of scope: other marketplaces, seller-cabinet data such as sales or orders, and keyword search on Lazada.",
+      "keywords": [
+        "wildberries",
+        "wb",
+        "lazada",
+        "marketplace",
+        "e-commerce",
+        "product-reviews",
+        "price-monitoring",
+        "competitor-prices",
+        "review-analysis",
+        "russia",
+        "southeast-asia",
+        "vietnam",
+        "thailand",
+        "indonesia",
+        "philippines",
+        "malaysia",
+        "singapore"
       ],
       "category": "data-extraction"
     },
