@@ -86,7 +86,7 @@ Companies hiring for a role, one row per company:
       --user-agent apify-awesome-skills/apify-linkedin-company-intel \
       2>/dev/null
 
-From the run object: `.id`, `.status`, `.defaultDatasetId`, `.statusMessage`. Then:
+From the output: `.run.id`, `.run.status` and `.storage.defaultDatasetId` (`.id`, `.status` and `.defaultDatasetId` on CLI versions before 1.6.3). A failed run has its message in `.error.message`; for a successful one, read `.statusMessage` with the `apify runs info` command below. Then:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-linkedin-company-intel 2>/dev/null

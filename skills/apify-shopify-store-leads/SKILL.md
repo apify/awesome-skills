@@ -199,7 +199,7 @@ apify actors call "flash_scraper/shopify-store-scraper" -i '{"storeUrls":["https
   2>/dev/null
 ```
 
-The JSON output contains `defaultDatasetId`; fetch the rows with:
+The JSON output contains `storage.defaultDatasetId` (`defaultDatasetId` on CLI versions before 1.6.3); fetch the rows with:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-shopify-store-leads 2>/dev/null

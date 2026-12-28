@@ -139,14 +139,14 @@ Before running, ask:
 
 Two steps: run the Actor (blocks until done), then fetch dataset items in the requested format.
 
-**Run the Actor** — returns run metadata as JSON; extract `defaultDatasetId` for the next step:
+**Run the Actor** — returns run metadata as JSON; extract `storage.defaultDatasetId` for the next step:
 
 ```bash
 apify actors call "ACTOR_ID" -i 'JSON_INPUT' \
   --user-agent apify-awesome-skills/apify-ads-intelligence --json 2>/dev/null
 ```
 
-From the output use `.id` (run ID), `.status` (should be `SUCCEEDED`), and `.defaultDatasetId`.
+From the output use `.run.id` (run ID), `.run.status` (should be `SUCCEEDED`), and `.storage.defaultDatasetId`. CLI versions before 1.6.3 print the same values as `.id`, `.status` and `.defaultDatasetId`.
 
 **Fetch results** — pick the variant based on the user's preference:
 
@@ -183,7 +183,7 @@ apify actors call "brilliant_gum/tiktok-ads-library-scraper" -i '<TIKTOK_INPUT>'
 apify actors call "silva95gustavo/linkedin-ad-library-scraper" -i '<LINKEDIN_INPUT>' \
   --user-agent apify-awesome-skills/apify-ads-intelligence --json 2>/dev/null > linkedin_run.json &
 wait
-# Then extract each .defaultDatasetId and fetch items per platform; X workaround runs separately with caveat.
+# Then extract each .storage.defaultDatasetId and fetch items per platform; X workaround runs separately with caveat.
 ```
 
 **Combining with `jq` for quick extraction:**
