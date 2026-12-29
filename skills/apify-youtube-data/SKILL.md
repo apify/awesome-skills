@@ -29,7 +29,7 @@ Out of scope (the boundary):
 
 ## Prerequisites
 
-- Apify account ([sign up](https://apify.com)). Transcripts and search need a paid Apify plan for live lookups. On the free plan they return their pre-filled example, and any other input ends with one row: `error: paid_plan_required`.
+- Apify account ([sign up](https://apify.com)). All three Actors need a paid Apify plan (any plan) for live lookups, so the workflow below does too. On the free plan each returns its pre-filled example, and any other input ends with one row: `error: paid_plan_required`.
 - Authentication via one of:
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
