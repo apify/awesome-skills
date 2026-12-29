@@ -1031,6 +1031,28 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-product-demand-check",
+      "source": "./skills/apify-product-demand-check",
+      "skills": "./",
+      "description": "Decide whether a physical product is worth selling, with evidence. Use when the user asks \"should I sell X\", \"is there demand for X\", \"is X a good product to sell on Amazon\", \"validate this product idea\", \"is the X market saturated\", \"is X seasonal, when should I launch\", \"what do customers hate about the X on Amazon\", \"product research for dropshipping\", or wants a go / no-go brief before sourcing or launching a product. Combines Google Trends (5-year demand and seasonality), Amazon search and Best Sellers (proof of sales, price band, how open the top of the category is), critical Amazon reviews (what to fix) and TikTok trending hashtags (viral tailwind). Not for margin or fee calculations, unit sales estimates, or keyword volumes.",
+      "keywords": [
+        "product research",
+        "product validation",
+        "amazon product research",
+        "demand check",
+        "market saturation",
+        "seasonality",
+        "dropshipping",
+        "amazon fba",
+        "best sellers",
+        "google trends",
+        "amazon reviews",
+        "tiktok trends",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-product-lookup",
       "source": "./skills/apify-product-lookup",
       "skills": "./",
@@ -1331,6 +1353,25 @@
         "creator-research",
         "date-range",
         "public-data"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-trend-explainer",
+      "source": "./skills/apify-trend-explainer",
+      "skills": "./",
+      "description": "Explain why something is trending on Google, with sources. Use when the user asks \"why is X trending\", \"what's trending in <country> and why\", \"why did searches for X spike\", \"what happened with X yesterday\", \"explain this Google Trends spike\", \"what are people searching for today\", \"trending topics in France / Germany / the US right now\", \"why is everyone googling X\", or wants a daily trend brief, a spike post-mortem or newsjacking ideas backed by articles. Pairs Google Trends (what rose, when, where) with Google News (the articles that explain it), dated to the spike and in the trending country's own language. Not for absolute search volumes, forecasts or social-media trends.",
+      "keywords": [
+        "google trends",
+        "trending searches",
+        "why is it trending",
+        "search spike",
+        "trend analysis",
+        "google news",
+        "news monitoring",
+        "newsjacking",
+        "trend brief",
+        "apify"
       ],
       "category": "data-extraction"
     },
