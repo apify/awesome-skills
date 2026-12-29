@@ -6,7 +6,8 @@ description: >-
   side-by-side table for several sites. Use when the user says "size up this competitor", "how much traffic does X get",
   "what are the top pages of X", "where does X get its traffic from", "who links to X", "compare our site with these
   competitors", or wants a quick SEO check of a site before a pitch, a partnership or an acquisition. Not for content plans
-  from a keyword gap, volume lookups for a keyword list, or audits of the user's own pages.
+  from a keyword gap, volume lookups for a keyword list, or audits of the user's own pages. Top pages and keywords need a
+  paid Apify plan; on the free plan it only answers "how big is this site?".
 author: Rowfeed
 author_url: https://apify.com/rowfeed
 metadata:
