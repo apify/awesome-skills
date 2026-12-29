@@ -39,7 +39,7 @@ Out of scope (the boundary):
 1. Decide the job: verify (Reference Checker), format only (Citation Formatter), or find real papers first (Literature Search). For biomedical evidence tables, use PubMed Evidence Table.
 2. Build the input from the user's list: Reference Checker takes `dois`, `titles` or a pasted `bibliography`; Citation Formatter takes `references` (one per item) and `styles`. Fetch the input schema first if unsure.
 3. Tell the user the estimated cost ceiling before large runs (see [Cost](#cost)). Set the input limit for the Actor, and through the Apify API or Apify MCP set `maxTotalChargeUsd` on the run. The Apify CLI has no spend-cap flag.
-4. Report the counts from each Reference Checker row's `status` (OK / CHECK / FIX), list every FIX with the reason, and link the dataset. Use `status`, `summary` and `integrity`, never `verdict` alone. Never present a FIX reference as verified.
+4. Report the counts from each Reference Checker row's `status` (OK / CHECK / FIX), list every FIX with the reason, and link the dataset. Read `verdict`, `status`, `summary` and `integrity`. Never present a FIX reference as verified.
 
 ## When to use this vs apify-research-papers
 
@@ -136,7 +136,10 @@ Reference Checker writes one dataset row per reference. The result of the check 
 |-------|---------|
 | `status` | The result to act on. `OK` = verified (check `integrity.status` too, which can be `unknown`). `CHECK` = found, but read the warnings or notices. `FIX` = not found, miscited, or retracted; do not cite as written. |
 | `input` | The reference, DOI or title exactly as submitted. Use it to match the row to the user's list (`index` gives the order). |
-| `summary` | One-line description that starts with the status, for example `OK: verified; DOI 10.1038/nature12373 | ...` or `FIX: verified; integrity retracted; DOI ...`. |
+| `verdict` | Headline result. `retracted` takes priority over a title mismatch or any other metadata result; the paper must not be cited as supporting evidence. Other values include `verified`, `title-mismatch`, `expression-of-concern`, `uncertain` and `not-found`. |
+| `safeToCite` | `true` only when the citation matched, the retraction check completed, and no retraction or other blocking issue was found. Otherwise `false`. |
+| `metadataVerdict` | How the supplied citation matched the record, kept separately from the headline verdict. A retracted paper with the wrong title has `verdict: "retracted"` and `metadataVerdict: "title-mismatch"`. |
+| `summary` | One-line description that starts with the status, for example `OK: verified; DOI 10.1038/nature12373 | ...` or `FIX: retracted; ...`. |
 | `matchedDoi` | DOI of the matching paper, or `null` when no match was found. |
 | `integrity` | Retraction and notice information: `integrity.status`, `integrity.isRetracted`, `integrity.hasExpressionOfConcern`, `integrity.hasCorrection` and `integrity.notices[]`. `isRetracted` can be `null` and `integrity.status` can be `unknown` when no retraction data was checked. |
 | `integrity.notices[]` | One object per notice with `type`, `label`, `noticeDoi`, `date` and `source` (for example `retraction-watch` or `publisher`). The same notice can appear once per source. The list can be empty even for a retracted paper if only OpenAlex or the title showed the retraction. |
@@ -146,7 +149,7 @@ Reference Checker writes one dataset row per reference. The result of the check 
 
 `citations` is `null` when the reference was not formatted, such as a FIX reference or one with no confirmed DOI; `citationNote` says why. Choose formats with `citationFormats` (default APA, MLA and BibTeX). For a `CHECK` row, read the warnings and notices before citing.
 
-**Never decide from `verdict` alone.** `verdict` only describes how the reference matched a record. A retracted paper can still return `verdict: "verified"` while `status` is `FIX`, `summary` starts with `FIX:` and `integrity.isRetracted` is `true`. Always read `status`, `summary` and `integrity`. If `error` is set, report that reference as not checked rather than as verified.
+**A retracted paper returns `verdict: "retracted"`.** This takes priority even when the supplied title also differs. The same row has `safeToCite: false`, `status: "FIX"` and `integrity.isRetracted: true`; `metadataVerdict` still records how the citation matched. An expression of concern changes an otherwise verified result to `verdict: "expression-of-concern"`. Also read `status`, `summary` and `integrity` for details. If `error` is set, report that reference as not checked rather than as verified.
 
 ## Cost
 
@@ -166,7 +169,7 @@ Every Actor also charges `apify-actor-start`: **$0.00005** per start event, with
 
 Worked example at free-plan prices:
 
-- Check 40 references in one Reference Checker run: 40 × $0.01 = $0.40, plus $0.00005 start fee = **$0.40005**. The APA and BibTeX citations from that same run are included.
+- Check 40 references in one Reference Checker run: 40 × $0.01 = $0.40, plus $0.00005 start fee = **about $0.40**. The APA and BibTeX citations from that same run are included.
 - Find 10 papers, format 5 other citations and build a 5-article PubMed table in three separate runs: (10 × $0.003) + (5 × $0.003) + (5 × $0.004) = $0.03 + $0.015 + $0.02 = $0.065, plus 3 × $0.00005 = $0.00015, for **$0.06515**.
 
 Ways to keep costs down:
