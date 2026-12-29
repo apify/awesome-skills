@@ -149,8 +149,8 @@ If the Apify MCP server is connected (`https://mcp.apify.com`), use `call-actor`
 ## Deliver results
 
 1. Report row count, each distinct `kind` (`item` / `file` / `snapshot` / `availability`), and whether `maxItems` truncated the set.
-2. For availability: say whether a snapshot was found and quote `snapshotUrl` / `timestamp`.
-3. For CDX: summarize date range covered and point at `snapshotUrl` / `originalUrl` / `timestamp`.
+2. For availability: say whether a snapshot was found and quote `snapshotUrl` / `timestamp`. Compare that capture date with the date the user asked for, and say how far apart they are (hours or days). A closest copy from 29 May 2015 is not the same as 1 June 2015.
+3. For CDX: summarize date range covered and point at `snapshotUrl` / `originalUrl` / `timestamp`. If the user named a window, say how many captures landed inside it.
 4. For library items: title, `identifier`, `archiveUrl`; for files: `downloadUrl` + size — do not download bulk binaries unless the user asks.
 5. Link the Console dataset/run when ids are available.
 6. If zero rows: follow [references/gotchas.md](references/gotchas.md) before retrying with a wider `matchType` or different mode.
@@ -168,4 +168,5 @@ Full field notes: [references/actor-index.md](references/actor-index.md). Cost a
 - Empty CDX → URL never archived, or `matchType`/`filterStatus`/`dateFrom`–`dateTo` too tight — see gotchas.
 - `Unknown identifier` → bad details id; search first, then open `archive.org/details/<identifier>`.
 - Huge bill risk → `includeFiles` or `matchType: domain` without a low `maxItems`.
+- HTTP 503, timeout, or a short Archive.org outage → wait a few minutes and run the **same** input once more. The closest-snapshot route can fail while archive.org is briefly down and succeed on the retry. Do not treat the first 503 as “no snapshot exists.”
 - For detailed recovery, see [references/gotchas.md](references/gotchas.md).

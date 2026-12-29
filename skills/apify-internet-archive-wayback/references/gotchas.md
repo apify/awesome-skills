@@ -36,7 +36,8 @@ Platform compute is included in Store PPE for this Actor; there is **no** Reside
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | 0 snapshot rows | URL never archived, or filters too tight | Drop `filterStatus`; widen dates; try `matchType: "prefix"` or `"host"`; or use `snapshotOf:` for a single closest hit |
-| `availability` with no snapshot | Wayback has no capture near that timestamp | Retry without `@date`, or try a different URL/host |
+| HTTP 503 / Archive timeout | archive.org or web.archive.org briefly offline | Wait a few minutes and retry the same input once. A later success is the real answer; do not report “no capture” from the first 503 |
+| `availability` with no snapshot | Wayback has no capture near that timestamp | Retry without `@date`, or try a different URL/host. When a capture is found, compare its date with the asked date and state the gap |
 | `Unknown identifier` / metadata error | Typo in details id | Run a `search` first; copy `identifier` from an `item` row |
 | Run succeeds but only search snippets | `enrichMetadata` left false | Set `enrichMetadata: true` when full bibliographic fields are required |
 | Unexpected CDX for a “search” phrase | Phrase looked like a domain (no spaces) | Force `mode: "search"` |
