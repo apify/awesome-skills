@@ -73,7 +73,7 @@ apify actors info "redomic/google-jobs" --input --json \
   --user-agent apify-awesome-skills/apify-google-jobs-feed 2>/dev/null
 ```
 
-The price is **$0.002 per delivered job row**, with no start fee. Searches, retries, duplicates, status rows and empty runs cost nothing. Examples: 50 jobs cost about $0.10; the 200-job maximum costs about **$0.40**. If the user wants more than 200 jobs or multiple searches, state the total possible cost and the cap before running. `maxJobs` is per search, so `queries` with several searches can multiply the cap.
+The price is **$0.002 per delivered job row** until 13 January 2027, then **$0.0055 per delivered job row** (no start fee). Searches, retries, duplicates, status rows and empty runs cost nothing. Examples at the new price: 50 jobs cost about $0.275; the 200-job maximum costs about **$1.10** (currently $0.10 and $0.40). If the user wants more than 200 jobs or multiple searches, state the total possible cost and the cap before running. `maxJobs` is per search, so `queries` with several searches can multiply the cap.
 
 ### Step 3: Run the Actor
 
