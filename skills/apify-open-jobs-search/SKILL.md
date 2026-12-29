@@ -1,6 +1,6 @@
 ---
 name: apify-open-jobs-search
-description: "Search open jobs across company career sites and ATS boards (Workday, Greenhouse, Lever, Ashby and more) using two Apify Actors: ATS Jobs Search for filtered searches, free match counts, company lead lists, live descriptions and new-jobs monitors, and Job Postings Dataset for bulk exports, newly seen jobs, closed/reposted jobs and hiring snapshots. Returns flat rows with company, title, location, country codes, workplace type, employment type, salary min/max/annual, days open, first-seen and closed dates, dataAsOf and apply URL. Use when the user asks 'find open jobs at tech companies', 'search Greenhouse/Lever/Ashby/Workday jobs', 'count how many jobs match before paying', 'export all new engineering jobs', 'what jobs closed this week', 'companies hiring in Berlin', or a daily new-jobs feed. Prices: $1.50 per 1,000 jobs (ATS Jobs Search, free countOnly) and $1.20 per 1,000 jobs (Job Postings Dataset). Always report dataAsOf."
+description: "Search open jobs across company career sites and ATS boards (Workday, Greenhouse, Lever, Ashby and more) using two Apify Actors: ATS Jobs Search for filtered searches, free match counts, company lead lists, live descriptions and new-jobs monitors, and Job Postings Dataset for bulk exports, newly seen jobs, closed/reposted jobs and hiring snapshots. Returns flat rows with company, title, location, country codes, workplace type, employment type, salary min/max/annual, days open, first-seen and closed dates, dataAsOf and apply URL. Use when the user asks 'find open jobs at tech companies', 'search Greenhouse/Lever/Ashby/Workday jobs', 'count how many jobs match before paying', 'export all new engineering jobs', 'what jobs closed this week', 'companies hiring in Berlin', or a daily new-jobs feed. Prices: $1.90 per 1,000 jobs (ATS Jobs Search, free countOnly) and $1.70 per 1,000 jobs (Job Postings Dataset). Always report dataAsOf."
 metadata:
   category: data-extraction
   keywords: "ats jobs, open jobs, job search, greenhouse jobs, lever jobs, ashby jobs, workday jobs, job postings dataset, hiring data, job market, job monitor, new jobs, closed jobs, salary jobs, recruiting, talent intelligence"
@@ -45,8 +45,8 @@ Out of scope (the boundary):
 
 | User need | Actor ID | Tier | Best for |
 |-----------|----------|------|----------|
-| Filtered search, count before paying, company lead lists, live descriptions, monitor | `redomic/ats-jobs-search` | community | Rich filters (`keywords`, `countries`, `locations`, `remoteOnly`, `hasSalary`, `minSalary`, `seniority`, `skills`, `visaSponsorship`), `countOnly` (free), `output: "companies"` / `"hiring_answer"`, `onlyNewSinceLastRun` monitor; $1.50/1,000 rows ($0.0015/job) |
-| Bulk export, historical closings, new/closed delta, very large runs | `redomic/job-postings-dataset` | community | `snapshot` / `new` / `changes` modes, large `maxItems` (0 = no cap), `firstSeen`/`closedOn`/`daysOpen`, `newlyHiringCompanies`, `cursor: "auto"`, `output: "events"`; $1.20/1,000 jobs ($0.0012/job) |
+| Filtered search, count before paying, company lead lists, live descriptions, monitor | `redomic/ats-jobs-search` | community | Rich filters (`keywords`, `countries`, `locations`, `remoteOnly`, `hasSalary`, `minSalary`, `seniority`, `skills`, `visaSponsorship`), `countOnly` (free), `output: "companies"` / `"hiring_answer"`, `onlyNewSinceLastRun` monitor; $1.90/1,000 rows ($0.0019/job) |
+| Bulk export, historical closings, new/closed delta, very large runs | `redomic/job-postings-dataset` | community | `snapshot` / `new` / `changes` modes, large `maxItems` (0 = no cap), `firstSeen`/`closedOn`/`daysOpen`, `newlyHiringCompanies`, `cursor: "auto"`, `output: "events"`; $1.70/1,000 jobs ($0.0017/job) |
 | One company or a few named employers, any ATS | `redomic/ats-jobs-search` with `company`/`companies` or `companyDomains` | community | `company` is the one-field front door: name or careers URL; returns jobs or a company hiring answer |
 | Wait, I don't know which ATS a company uses and want career-page detection including Workday | see `apify-workday-careers-feed` | community | Career-site detection + Workday; this skill searches the indexed ATS store instead |
 
@@ -105,8 +105,8 @@ Live prices at the time of writing (confirm with `apify actors info` before a la
 
 | Actor | Price | Examples | Free / uncharged |
 |---|---|---|---|
-| `redomic/ats-jobs-search` | **$1.50 per 1,000 rows** ($0.0015/job; same per company row in lead-list mode) | 50 jobs = $0.075; 1,000 jobs = $1.50 | `countOnly`, status rows, failed/empty searches, and jobs removed by filters are not billed; `groupSameTitle` dedupes and bills once |
-| `redomic/job-postings-dataset` | **$1.20 per 1,000 jobs** ($0.0012/job) | 100 jobs = $0.12; 10,000 jobs = $12; full default 30-day export can be tens of thousands of matches (read `dataAsOf`/counts first) | no start fee; `changes` mode quiet day costs $0; status/receipt rows are not jobs |
+| `redomic/ats-jobs-search` | **$1.90 per 1,000 rows** ($0.0019/job; same per company row in lead-list mode) | 50 jobs = $0.095; 1,000 jobs = $1.90 | `countOnly`, status rows, failed/empty searches, and jobs removed by filters are not billed; `groupSameTitle` dedupes and bills once |
+| `redomic/job-postings-dataset` | **$1.70 per 1,000 jobs** ($0.0017/job) | 100 jobs = $0.17; 10,000 jobs = $17; full default 30-day export can be tens of thousands of matches (read `dataAsOf`/counts first) | no start fee; `changes` mode quiet day costs $0; status/receipt rows are not jobs |
 
 Always set an explicit `maxItems` for the user's need. For `job-postings-dataset` never set `maxItems: 0` without warning the user that it returns every match. For a first run start at 20–100 rows, show the shape, then scale. If estimated cost exceeds about $5, state the estimate and cap; get confirmation above $20. Through the API/MCP interface you can also set `maxTotalChargeUsd` where supported.
 
