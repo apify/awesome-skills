@@ -1,0 +1,83 @@
+{
+    "expectedBranches": [
+        {
+            "branchId": "BR-001",
+            "branchName": "Downtown Coffee Roasters",
+            "placeId": "ChIJN1t_tDeuEmsRUsoyG83frY4",
+            "expectedMinReviews": 1
+        },
+        {
+            "branchId": "BR-002",
+            "branchName": "Harbor View Bakery",
+            "placeId": "ChIJrTLr-GyuEmsRBfy61i59si0",
+            "expectedMinReviews": 0
+        },
+        {
+            "branchId": "BR-003",
+            "branchName": "Airport Express Cafe",
+            "placeId": "ChIJMissingBranch00000003",
+            "expectedMinReviews": 1
+        },
+        {
+            "branchId": "BR-004",
+            "branchName": "Midtown Tea House",
+            "placeId": "ChIJMidtownDupBranch00004",
+            "expectedMinReviews": 1
+        }
+    ],
+    "reviewsJson": [
+        {
+            "placeId": "ChIJN1t_tDeuEmsRUsoyG83frY4",
+            "title": "Downtown Coffee Roasters",
+            "reviewsCount": 2,
+            "reviewId": "rev-br001-a",
+            "stars": 5,
+            "text": "Fast service and clean espresso bar.",
+            "publishedAtDate": "2026-11-12T10:15:00.000Z",
+            "scrapedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+            "placeId": "ChIJN1t_tDeuEmsRUsoyG83frY4",
+            "title": "Downtown Coffee Roasters",
+            "reviewsCount": 2,
+            "reviewId": "rev-br001-b",
+            "stars": 4,
+            "text": "Good seating area.",
+            "publishedAtDate": "2026-11-24T14:20:00.000Z",
+            "scrapedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+            "placeId": "ChIJrTLr-GyuEmsRBfy61i59si0",
+            "title": "Harbor View Bakery",
+            "reviewsCount": 0,
+            "scrapedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+            "placeId": "ChIJMidtownDupBranch00004",
+            "title": "Midtown Tea House",
+            "reviewsCount": 1,
+            "reviewId": "rev-br004-dup",
+            "stars": 5,
+            "text": "Great matcha.",
+            "publishedAtDate": "2026-11-18T09:00:00.000Z",
+            "scrapedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+            "placeId": "ChIJMidtownDupBranch00004",
+            "title": "Midtown Tea House",
+            "reviewsCount": 1,
+            "reviewId": "rev-br004-dup",
+            "stars": 5,
+            "text": "Great matcha.",
+            "publishedAtDate": "2026-11-18T09:00:00.000Z",
+            "scrapedAt": "2026-12-01T08:00:00.000Z"
+        }
+    ],
+    "schemaMode": "auto",
+    "windowStart": "2026-11-01T00:00:00Z",
+    "windowEnd": "2026-11-30T23:59:59Z",
+    "referenceNow": "2026-12-01T12:00:00Z",
+    "maxDuplicateRatio": 0.15,
+    "maxChargeUsd": 0.04,
+    "outputMode": "all"
+}
