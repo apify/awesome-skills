@@ -14,6 +14,7 @@ Routes that add to the main table in `SKILL.md`. Prices are free-plan prices rea
 | Romania: accounts | `nocturntools/ro-supplier-financial-health` | $0.02 per company | `sources[]` |
 | Romania: courts | `nocturntools/ro-supplier-litigation` | $0.05 per company | `sources[]` |
 | Sweden | `redomic/allabolag-company-scraper` | $0.0012 per company | `url` |
+| France (SIRENE/RNE + optional BODACC) | `redomic/siret-company-scraper` | $0.004 per company (no start fee) | `url` |
 
 Through the Apify API or MCP server, set `maxTotalChargeUsd`. The `itulo/*` Actors refuse a cap below $0.05, even when a check costs less than a cent.
 
@@ -129,6 +130,22 @@ Through the Apify API or MCP server, set `maxTotalChargeUsd`. The `itulo/*` Acto
 - Courts: `caseCount`, `activeCaseCount`, `activeByRole`, `byMatter`, `flags[]` such as `INSOLVENCY_AS_DEBTOR`, `notes[]`. Large companies have hundreds of cases: judge by role and matter, not by the count.
 - **Court data has a gap.** Since November and December 2026, courts in 10 of 15 appeal-court districts no longer send new cases to the portal that this Actor reads. The Actor says so in `notes[]`. Report "no cases found" as "no older cases found, recent ones not checked", and never as proof that there is no insolvency.
 - `SOURCE_ERROR` means that the register did not answer. Call the check incomplete and offer a new run.
+
+## France
+
+    apify actors call "redomic/siret-company-scraper" \
+      -i '{"mode": "detail", "sirenOrSiret": ["306138900"], "checkProceedings": true}' \
+      --json \
+      --user-agent apify-awesome-skills/apify-government-registries \
+      2>/dev/null
+
+- Prefer an identifier: SIREN (9 digits) identifies the company, SIRET (14 digits) identifies an establishment. `mode: "detail"` with `sirenOrSiret` is exact and cheapest for known numbers; `mode: "search"` with `query`/`queries` finds by name, brand, address, SIREN or SIRET. `mode: "establishments"` returns one row per matching site; `mode: "monitor"` reports new/changed/removed companies since the last run.
+- Use `{"countOnly": true}` for a free preview: matched counts per query are written to `STATUS` with 0 dataset rows and no billing. Other useful filters: `legalStatus` (`A` active / `C` closed), `department`, `postalCode`, `commune`, `region`, `activityCode`/`activitySection`, `companyCategory` (`PME`/`ETI`/`GE`), `createdSince`, `directorName`/`directorFirstName`, `revenueMin`/`revenueMax`, `netIncomeMin`/`netIncomeMax`, and label flags such as `isRge`, `isBio`, `isQualiopi`.
+- Rows: `siren`, `siret`, `companyName`, `commercialName`, `status` (`A` active, `C` ceased), `creationDate`, `companyAgeYears`, `activityCode`, `activityLabel`, `legalFormLabel`, `companyCategory`, `employeeRangeLabel`, `headOfficeAddress`, `headOfficeCity`, `headOfficeDepartment`, `latitude`, `longitude`, `revenue`, `netIncome`, `financialYear`, `financesHistory[]`, `vatNumber`, `totalEstablishments`, `openEstablishments`, `directors[]` (`name`, `role`, `type`: `person` or `company`), `directorPersonCount`, `directorCompanyCount`, `ceoName`/`ceoRole`, `lastUpdate`, `url`.
+- `checkProceedings: true` adds BODACC collective-proceeding notices: `collectiveProceeding` (boolean) plus `proceedings` (`count`, `lastDate`, `lastType`, `url`) when a notice exists. `proceedingsFilter` `exclude`/`only` also enables the lookup. If BODACC is unavailable, rows still arrive and `STATUS` says so; say the insolvency check was incomplete rather than clear. Active status does not prove no proceeding — check both fields.
+- `url` links to the official French register page; `pappersUrl`/`googleMapsUrl` are convenience links. Quote the official `url`/SIREN and say when data is from SIRENE. A malformed SIREN/SIRET is reported in `STATUS` with no charge; an unknown well-formed number simply returns no rows. Unreadable optional filters are ignored with a note in `STATUS` — report skipped filters rather than assuming the search applied them.
+- Source: the French government's public SIRENE register (via the official recherche-entreprises API), not a private aggregator. Directors are named persons; use only under a lawful basis and omit them unless needed for the check. No phone numbers or emails are returned.
+- Price: $4 per 1,000 companies ($0.004 per row), no start fee; monitor bills only new and changed companies; a quiet run costs nothing. `countOnly` is free.
 
 ## Sweden
 

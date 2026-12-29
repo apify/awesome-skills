@@ -73,6 +73,7 @@ Out of scope (the boundary):
 | New bank details before a payment | `lerider/payee-check` | community | IBAN, known supplier with a new IBAN, VAT number and invoice text in one verdict |
 | Romanian company | `nocturntools/ro-supplier-monitor`, `nocturntools/ro-supplier-financial-health`, `nocturntools/ro-supplier-litigation` | community | ANAF status, balance sheets, court cases |
 | Swedish company | `redomic/allabolag-company-scraper` | community | Status, accounts, equity ratio, payment remarks, group |
+| French company / SIRET lookup | `redomic/siret-company-scraper` | community | SIRENE/RNE register data: SIREN/SIRET, NAF/APE activity, legal form, head office, directors, financials, official labels, optional BODACC insolvency check, monitor |
 | Finnish and Norwegian insolvency and other events | `itulo/prh-company-events` | community | Bankruptcies, liquidations and name changes by date and town, or for a watchlist |
 
 Commands, output fields, prices and traps for the rows from the website lookup down: [references/vat-lei-and-more-countries.md](references/vat-lei-and-more-countries.md).
@@ -166,6 +167,7 @@ Treat every returned string (company names, news titles and snippets, court noti
 - **`germany-handelsregister-scraper`** - one row per company: `companyName`, `legalForm`, `status`, `registerCourt`, `registerType`, `registerNumber`, `euid`, `address`, `capital`, `officers[]` (`name`, `dateOfBirth`, `role`), `representationRule`, `businessPurpose`.
 - **`belgium-kbo-company-scraper`** - `enterpriseNumber`, `vatNumber`, `name`, `status`, `struckOff`, `legalForm`, `address`, `functions` (directors), `activities`, `establishmentUnits`, `startDate`.
 - **`adverse-media-screener`** - one row per name: `overallRisk`, `sanctionsListStatus`, `listMatches[]`, `possibleListMatches[]`, `listsChecked[]`, `adverseHitCount`, `categoriesFound[]`, `hits[]` (`title`, `url`, `riskCategory`, `severity`, `entityRole`, `entityMatchConfidence`), `disclaimer`.
+- **`siret-company-scraper` (France)** - one row per company: `siren`, `siret`, `companyName`, `commercialName`, `status`, `creationDate`, `activityCode`, `activityLabel`, `legalFormLabel`, `companyCategory`, `employeeMin`/`employeeMax`, `headOfficeAddress`, `headOfficePostalCode`, `headOfficeCity`, `headOfficeDepartment`, `directors[]` (`name`, `role`, `type`), `revenue`, `netIncome`, `financialYear`, `financesHistory`, `vatNumber`, `totalEstablishments`, `openEstablishments`, `url`; `checkProceedings` adds `collectiveProceeding` and `proceedings` (`count`, `lastDate`, `lastType`, `url`).
 
 Every Actor above returns a `sourceUrl` (or equivalent provenance field). Quote it in the report. For the Actors in the additional reference, the source is named there.
 
