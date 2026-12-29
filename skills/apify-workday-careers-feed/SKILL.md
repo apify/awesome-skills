@@ -1,11 +1,11 @@
 ---
 name: apify-workday-careers-feed
-description: "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper, Personio, Teamtailor, Breezy and Oracle boards and watch lists with a free first run to isissa01/career-page-jobs-api, and the rest to heyitsgautham/career-site-jobs-scraper. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, and companies with no jobs cost nothing."
+description: "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper, Personio, Teamtailor, Breezy, Rippling and Oracle boards and watch lists with a free first run to isissa01/career-page-jobs-api, and the rest to heyitsgautham/career-site-jobs-scraper. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, and companies with no jobs cost nothing."
 author: Gautham Krishna (heyitsgautham), with the watch-list and extra-systems route by Issa (isissa01)
 author_url: https://github.com/heyitsgautham
 metadata:
   category: data-extraction
-  keywords: "workday, workday-jobs, myworkdayjobs, careers-page, company-jobs, greenhouse, lever, ashby, workable, personio, teamtailor, breezy, oracle-recruiting, watch-list, internships, new-grad, salary, job-alerts, ats, recruiting, apify"
+  keywords: "workday, workday-jobs, myworkdayjobs, careers-page, company-jobs, greenhouse, lever, ashby, workable, personio, teamtailor, breezy, rippling, oracle-recruiting, watch-list, internships, new-grad, salary, job-alerts, ats, recruiting, apify"
 ---
 
 # Jobs from company careers pages, Workday included
@@ -50,7 +50,7 @@ Out of scope (the boundary):
 | Companies on Workday, or any `myworkdayjobs.com` / `myworkdaysite.com` link | `heyitsgautham/workday-jobs-scraper` | community | Large employers. Finds the Workday site from a company name or website |
 | Companies on Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee | `heyitsgautham/career-site-jobs-scraper` | community | Startups and mid-size companies. Finds the board from a name or website |
 | Not sure which system a company uses | Start with `heyitsgautham/career-site-jobs-scraper` | community | It answers with a free `unsupported_ats` row naming `workday` when the company uses Workday. Send that row's `input` to the Workday Actor |
-| Companies on Personio, Teamtailor, Breezy or Oracle Recruiting Cloud | `isissa01/career-page-jobs-api` | community | The systems the other two do not read. The career-site Actor names them in a free `unsupported_ats` row |
+| Companies on Personio, Teamtailor, Breezy, Rippling or Oracle Recruiting Cloud | `isissa01/career-page-jobs-api` | community | The systems the other two do not read. The career-site Actor names them in a free `unsupported_ats` row |
 | Alerts "from now on", several separate watch lists, or a count of closed jobs | `isissa01/career-page-jobs-api` | community | The first run can record today's jobs without returning or charging for them. Also reads Workday, Greenhouse, Lever, Ashby, Workable, SmartRecruiters and Recruitee, so one run covers a mixed list |
 
 The two `heyitsgautham` Actors return the same fields per job, so their rows go in one table.
@@ -76,10 +76,9 @@ The Workday Actor adds `requisitionId`.
    The other rows cost nothing:
    - `ambiguous`: several boards match the name. Pick the company's own from `candidates`, asking the user if unsure, and rerun with that board's URL.
    - `ats_not_detected` or `not_found`: the company was not found on that system.
-   - `unsupported_ats` with `ats` of `personio`, `teamtailor`, `breezy` or `oracle`: send the row's `input` to `isissa01/career-page-jobs-api`, in one call for all of them.
+   - `unsupported_ats` with `ats` of `personio`, `teamtailor`, `breezy`, `rippling` or `oracle`: send the row's `input` to `isissa01/career-page-jobs-api`, in one call for all of them.
      Pass the `input` here too, because the `boardUrl` can lack the company, as in `https://app.teamtailor.com`.
      If the `input` was a company name and it is not found, use the company's website.
-   - `unsupported_ats` with `rippling`: the same Actor reads it, but Rippling often blocks the request. If the company is in `ERRORS`, run it again later.
    - `unsupported_ats` with any other `ats`, such as iCIMS: no Actor here reads it. Give the user the `boardUrl`.
    - `error`: the site kept failing after retries. Run that company again later.
 4. Merge the job rows from all calls into one table, deduplicated on `url` (`applyUrl` on `isissa01/career-page-jobs-api` rows).
