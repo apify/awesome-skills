@@ -73,8 +73,13 @@ Out of scope (the boundary):
 
    Then read the items (next step). If the pages come back with `status: "ok"` and a
    reasonable `wordCount` (hundreds of words per docs page), the site is server-rendered — keep
-   this Actor. If `wordCount` is tiny or `markdown` is just a title, the text is rendered by
-   JavaScript — switch to `apify/website-content-crawler` (step 5).
+   this Actor. If `wordCount` is tiny or `markdown` is just a title, the site may need a
+   browser — switch to `apify/website-content-crawler` (step 5) after estimating cost.
+   If the start row has `status: "error"`, read its `error` before deciding. An unsupported
+   `text/markdown` response means the Actor version cannot read native Markdown; use
+   `apify/website-content-crawler` only if the user permits its cost and the site's robots
+   rules allow crawling. Do not retry a blocked or broken URL blindly. If the start row is
+   `skipped`, stop and report the reason.
 4. **Estimate cost and confirm**, then run the full crawl with the user's page budget:
 
        apify actors call "librevlad/website-crawler-markdown" \
@@ -151,7 +156,11 @@ def chunks(markdown: str, max_chars: int = 2000) -> list[str]:
     for line in markdown.splitlines(keepends=True):
         m = FENCE.match(line)
         if m:
-            fence = m.group(1) if fence is None else (None if m.group(1)[0] == fence[0] else fence)
+            marker = m.group(1)
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence) and not line[m.end():].strip():
+                fence = None
         elif fence is None and HEADING.match(line) and buf:
             sections.append("".join(buf))
             buf = []
@@ -180,8 +189,12 @@ re-crawled `finalUrl`, so pages that got shorter leave no stale chunks behind.
   owns the site; then set `respectRobotsTxt: false`.
 - **Empty or near-empty `markdown`.** The site renders with JavaScript — use
   `apify/website-content-crawler` with `crawlerType: "playwright:adaptive"`.
-- **`status: "error"` rows.** Broken links (404) and timeouts; they are not charged. Report the
-  count, do not retry blindly.
+- **Native Markdown returns `status: "error"` with `content type text/markdown is not supported`.**
+  The deployed HTTP Actor may not support Markdown responses yet. Keep the error visible;
+  use the browser crawler (`apify/website-content-crawler`) if permitted by robots.txt and
+  the user's cost approval, or use a site-provided HTML URL if available.
+- **`status: "error"` rows.** Inspect each error (unsupported content type, broken links, or
+  timeouts); failed rows are not charged per page. Report the count; do not retry blindly.
 - **The same text twice.** `librevlad/website-crawler-markdown` already drops duplicate pages
   (same final URL or same text); with other Actors, deduplicate by a hash of `markdown`.
 - **Scanned PDFs return no text.** No OCR in these Actors.
