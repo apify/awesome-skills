@@ -30,7 +30,7 @@ Out of scope (the boundary):
 ## Prerequisites
 
 - Apify account ([sign up](https://apify.com))
-- `rowfeed/pdf-table-extractor` asks for full account permissions. Apify requires that for reading files a user uploads in Console. The user approves it once in Apify Console, and API, CLI and MCP runs are refused until then. Tell the user before the first run. The other two Actors run with limited permissions.
+- All three Actors run with limited permissions, so no approval step is needed. In `rowfeed/pdf-table-extractor`, public links go in `pdfs`. A file the user uploaded in Apify Console goes in `pdfFile`.
 - Authentication via one of:
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
