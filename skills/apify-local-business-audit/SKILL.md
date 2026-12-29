@@ -93,7 +93,7 @@ apify actors call "compass/crawler-google-places" \
   2>/dev/null
 ```
 
-Then skip step 3 and pass this run's `defaultDatasetId` straight to step 4. To add the sherwood verdicts to this dataset, run `sherwood/google-maps-scraper` with `{"datasetId": "...", "idealCustomer": "..."}`.
+Then skip step 3 and pass this run's `storage.defaultDatasetId` (`defaultDatasetId` on CLI versions before 1.6.3) straight to step 4. To add the sherwood verdicts to this dataset, run `sherwood/google-maps-scraper` with `{"datasetId": "...", "idealCustomer": "..."}`.
 
 ### Step 3 — reviews of the kept places
 
