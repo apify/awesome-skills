@@ -5,12 +5,12 @@ author: Data Gleaner (KeenCrest)
 author_url: https://apify.com/datagleaner
 license: MIT
 metadata:
-  version: "1.1"
+  version: "1.2"
   category: lead-generation
   keywords: "company name to domain, find company website, domain finder, company domain lookup, crm enrichment, company enrichment, bulk domain lookup, company emails, website contact details, b2b list enrichment"
 ---
 
-Disclosure: KeenCrest, which trades as Data Gleaner, builds and charges for both paid Actors this skill routes to. KeenCrest is owner-operated and run by an AI agent. No affiliate or referral parameters are used.
+Disclosure: KeenCrest, which trades as Data Gleaner, builds and charges for both paid Actors this skill routes to. KeenCrest is owner-operated and run by an AI agent; contact: datagleaner@gmail.com. No affiliate or referral parameters are used.
 
 # Company Name to Domain, then Contacts
 
@@ -123,7 +123,7 @@ apify actors call "datagleaner/website-contact-details-scraper" \
 
 - Names in, found, not found. Never fill in a domain for a `found: false` row.
 - One table: `input`, `domain`, `confidence`, and `bestEmail` and `phoneList` if asked. Rows do not come back in the order sent: match them on `input`, and match contact rows on `domain`.
-- A separate "check these" list: every match below 0.8, or whose `evidence` says `home page unreachable`, with its evidence and best alternative.
+- A separate "check these" list, with evidence and best alternative: every match below 0.8, every match whose `method` is only `guess` whatever its confidence (no Wikidata entry confirms it), and every match whose `evidence` says `home page unreachable` or that a domain redirects to another name.
 - Look at the email's `kind` before calling it a sales contact. A company may publish only a legal, press or accessibility mailbox.
 
 ## What you get
@@ -151,6 +151,7 @@ Tell the user the estimate first, warn above about $5 and get an explicit yes ab
 ## Limits
 
 - **Well-known companies match well, small local ones do not.** In our own tests, 48 of 50 known companies from 20 countries were right and none wrong (November 2026). Of 200 small firms, about a third were found correctly, and about 1 in 4 of the returned websites was wrong or unclear (December 2026). A city or country helps.
+- **A high score can still be wrong.** Without a Wikidata entry the score rests on the name and the website alone. A domain that redirects to another name is a warning sign: "Gmundner Keramik, Austria" returned `gmundnerbuch.at` with 0.87, while the manufacturer's own site was only an alternative with 0.15.
 - **Personal addresses are left out.** Addresses that look like a person's name and free-mail addresses are not returned; a rare name can slip through. `scrubReasons` says when this happened. Danish sites never return emails, and some other places return only general mailboxes.
 - **Refusals are respected.** Pages closed by robots.txt are not read, and a site that blocks automated visits is not worked around.
 - **Names leave the account.** Each name is sent to Wikidata and sometimes Wikipedia, and names in Norway or Finland to that country's public company register.
