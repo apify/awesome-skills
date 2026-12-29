@@ -91,7 +91,7 @@ Live prices at the time of writing (free-plan rates; confirm with `apify actors 
 
 | Actor | Price | Examples | Billing notes |
 |---|---|---|---|
-| `redomic/talabat-scraper` | $1 per 1,000 restaurant rows and $1 per 1,000 complete menus | 5 restaurants = $0.005; 100 restaurants with all menus = about $0.20 | Monitor bills only new/changed restaurants; `newRestaurants` only newly seen; `watchlist`/`basketPrice` charge only moved items; `darkWindowSLA` adds no result charge |
+| `redomic/talabat-scraper` | $1 per 1,000 restaurant rows and $1 per 1,000 complete menus now; **$4 per 1,000 each from 13 January 2027** | 5 restaurants = $0.005 now / $0.02 new; 100 restaurants with all menus = $0.20 now / about $0.80 new | Monitor bills only new/changed restaurants; `newRestaurants` only newly seen; `watchlist`/`basketPrice` charge only moved items; `darkWindowSLA` adds no result charge |
 | `redomic/wolt-restaurant-scraper` | $2 per 1,000 rows | 100 venues = $0.20; 300 menu items = $0.60 | `menu`/`monitor` bill only new/changed rows; removed rows reported but not charged |
 | `redomic/foodpanda-scraper` | $2.50 per 1,000 rows | 20 vendors = about $0.05 | `dishMonitor` and `recoverySLA` are free watchlists; quiet monitor runs return no rows and no charge |
 | `redomic/swiggy-scraper` | $1 per 1,000 result rows | 100 restaurants = $0.10 | Monitor bills only new/changed rows; `brandOutlets` first run free, later only new/changed outlets; closed/receipt free |
