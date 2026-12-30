@@ -17,7 +17,7 @@ Cost guardrails, error recovery, and pitfalls for `bakos_bence/internet-archive`
 | 1 item + 15 file rows (`includeFiles`) | `$0.005 + 16×$0.00149 ≈ $0.029` |
 | 100 domain CDX rows | `$0.005 + 100×$0.00149 ≈ $0.15` |
 
-Platform compute is included in Store PPE for this Actor; there is **no** Residential proxy line item (direct Archive/Wayback egress).
+Platform compute is included in Store PPE for this Actor. The Actor forces Apify datacenter proxy; Residential transfer stays at 0. There is **no** Residential proxy line item.
 
 ### Confirmation thresholds
 
@@ -45,7 +45,7 @@ Platform compute is included in Store PPE for this Actor; there is **no** Reside
 | Unexpected CDX for a “search” phrase | Phrase looked like a domain (no spaces) | Force `mode: "search"` |
 | Unexpected library search for a URL | `mode: "search"` forced | Use `auto` or `snapshots` |
 | Cost spike | `includeFiles` or large `maxItems` on domain CDX | Cap `maxItems`; turn files off until needed |
-| Proxy toggles do nothing | Actor ignores `proxyConfiguration` | Leave default; do not enable Residential expecting a change |
+| Proxy toggles do nothing | Actor ignores `proxyConfiguration` and forces Apify datacenter | Leave default; do not enable Residential expecting a change |
 
 ## Actor-specific notes
 

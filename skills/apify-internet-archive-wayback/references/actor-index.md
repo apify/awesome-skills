@@ -4,7 +4,7 @@ One community Actor covers every route in this skill.
 
 | Platform | User intent | Actor ID | Tier | Notes |
 |----------|-------------|----------|------|-------|
-| archive.org / Wayback | Library search, item metadata, file lists, CDX snapshots, closest snapshot | `bakos_bence/internet-archive` | community | PPE: Free-plan list ~`$0.005` start + ~`$0.00149` / row (confirm live). Direct egress; proxy UI ignored. |
+| archive.org / Wayback | Library search, item metadata, file lists, CDX snapshots, closest snapshot | `bakos_bence/internet-archive` | community | PPE: Free-plan list ~`$0.005` start + ~`$0.00149` / row (confirm live). Apify datacenter proxy forced; proxy UI ignored; no Residential. |
 
 ## Input fields that matter
 
@@ -41,12 +41,12 @@ Implemented by the Actor (`classify_query`):
 | `kind` | Typical fields |
 |--------|----------------|
 | `item` | `identifier`, `title`, `mediaType`, `archiveUrl`, `downloadUrl`, `downloads`, … |
-| `file` | `name` / format / `fileSizeBytes`, `downloadUrl`, parent `identifier` |
+| `file` | `fileName`, `fileFormat`, `fileSizeBytes`, `downloadUrl`, parent `identifier` |
 | `snapshot` | `timestamp`, `originalUrl`, `snapshotUrl`, `statusCode`, `mimeType`, `digest` |
-| `availability` | closest snapshot info + `snapshotUrl` when the Wayback available API finds one |
+| `availability` | `available`, `timestamp`, `targetTimestamp`, `snapshotUrl`, `statusCode` |
 
 ## How to extend
 
 1. Confirm the Actor is still public: `apify actors info "bakos_bence/internet-archive" --json --user-agent apify-awesome-skills/apify-internet-archive-wayback 2>/dev/null`
-2. Refresh the input schema: `apify actors info "bakos_bence/internet-archive" --input --json --user-agent apify-awesome-skills/apify-internet-archive-wayback 2>/dev/null`
+2. Refresh the input schema: `apify actors info "bakos_bence/internet-archive" --input --user-agent apify-awesome-skills/apify-internet-archive-wayback 2>/dev/null`
 3. Do not route other Store Wayback Actors from this skill unless this one is deprecated — keep one clear default for agents.

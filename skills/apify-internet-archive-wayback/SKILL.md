@@ -66,7 +66,7 @@ Cost traps before you run:
 2. **`includeFiles: true`** can multiply rows (one item → many `file` rows). Same for search + `includeFiles` / `enrichMetadata` (extra metadata fetch per hit).
 3. **`matchType: "domain"`** on a busy site can produce huge CDX sets — keep `maxItems` low and prefer `filterStatus: "200"` + date window.
 4. **CDX captures come oldest first.** A small `maxItems` on a multi-year window stays at the start of `dateFrom`. For `https://www.google.com/robots.txt` from 2010 to 2015, five rows were all from the first five hours of 1 January 2010. With `collapseSnapshots: true` the same five rows reached March 2010. To see how a page changed over the years, run once per year with a small `maxItems`.
-5. Proxy UI is ignored; the Actor uses direct egress to Archive/Wayback public APIs (no Residential burn).
+5. Proxy UI is ignored. The Actor forces Apify datacenter proxy and does not use Residential.
 
 Free-plan list prices at skill authoring time (confirm live before a large batch): **Actor start $0.005** + **$0.00149 per dataset row**. Worked smoke: 1 item row ≈ **$0.0065**. 50 CDX rows ≈ **$0.08**. Silver/Gold Store discounts reduce the result event; always re-check with `actors info` below.
 
@@ -120,10 +120,12 @@ apify actors call "bakos_bence/internet-archive" -i '{"queries":["https://archiv
 Fetch the live input schema before building an input that is not shown here:
 
 ```bash
-apify actors info "bakos_bence/internet-archive" --input --json \
+apify actors info "bakos_bence/internet-archive" --input \
   --user-agent apify-awesome-skills/apify-internet-archive-wayback \
   2>/dev/null
 ```
+
+Do not add `--json` to that schema fetch: on the current CLI it returns the Actor object and buries the schema under `taggedBuilds.latest.build.inputSchema`.
 
 Confirm live prices:
 
@@ -133,7 +135,7 @@ apify actors info "bakos_bence/internet-archive" --json \
   2>/dev/null
 ```
 
-Read rows from a finished run (`defaultDatasetId` from the call output):
+Read rows from a finished run (`storage.defaultDatasetId` from the `--json` call output):
 
 ```bash
 apify datasets get-items <DATASET_ID> --format json \
@@ -141,18 +143,18 @@ apify datasets get-items <DATASET_ID> --format json \
   2>/dev/null
 ```
 
-Every call carries the three flags this repo expects: `--json` (or `--format json`), `--user-agent apify-awesome-skills/apify-internet-archive-wayback`, and `2>/dev/null`.
+Every call carries `--user-agent apify-awesome-skills/apify-internet-archive-wayback` and `2>/dev/null`. Actor calls and price checks also use `--json` (dataset reads use `--format json`). The `--input` schema fetch omits `--json` so the CLI prints the schema itself.
 
 ## Run it from Claude or another AI agent (MCP)
 
-If the Apify MCP server is connected (`https://mcp.apify.com`), use `call-actor` with Actor id `bakos_bence/internet-archive` and the same JSON input shapes as above, then `get-actor-output` / dataset tools for the run’s `defaultDatasetId`. Do not put `APIFY_TOKEN` into a URL. Prefer MCP when the CLI is unavailable; keep the routing table and cost rules from this skill either way.
+If the Apify MCP server is connected (`https://mcp.apify.com`), use `fetch-actor-details` for the live schema, `call-actor` with Actor id `bakos_bence/internet-archive` and the same JSON input shapes as above, then `get-dataset-items` with the run’s dataset id. `call-actor` returns storage ids, not the rows. Do not put `APIFY_TOKEN` into a URL. Prefer MCP when the CLI is unavailable; keep the routing table and cost rules from this skill either way.
 
 ## Deliver results
 
 1. Report row count, each distinct `kind` (`item` / `file` / `snapshot` / `availability`), and whether `maxItems` truncated the set.
-2. For availability: say whether a snapshot was found and quote `snapshotUrl` / `timestamp`. Compare that capture date with the date the user asked for, and say how far apart they are (hours or days). A closest copy from 29 May 2015 is not the same as 1 June 2015.
+2. For availability: say whether a snapshot was found (`available`) and quote `snapshotUrl` / `timestamp`. Compare that capture date with `targetTimestamp` (the date the user asked for) and say how far apart they are (hours or days). A closest copy from 29 May 2015 is not the same as 1 June 2015.
 3. For CDX: summarize the date range **actually returned** and point at `snapshotUrl` / `originalUrl` / `timestamp`. If the user named a window, say how many captures landed inside it. If those timestamps sit at the start of the window, say so — `maxItems` kept the oldest captures, not a sample across the years.
-4. For library items: title, `identifier`, `archiveUrl`; for files: `downloadUrl` + size — do not download bulk binaries unless the user asks.
+4. For library items: title, `identifier`, `archiveUrl`; for files: `fileName`, `downloadUrl`, and `fileSizeBytes` — do not download bulk binaries unless the user asks.
 5. Link the Console dataset/run when ids are available.
 6. If zero rows: follow [references/gotchas.md](references/gotchas.md) before retrying with a wider `matchType` or different mode.
 
