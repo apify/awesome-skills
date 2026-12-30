@@ -84,7 +84,7 @@ If multiple intents are detected, ask: *"Do you want [intent A] or [intent B]?"*
 | `pricing` | Etsy | `apify/e-commerce-scraping-tool` | `epctex/etsy-scraper` |
 | `pricing` | Google Shopping | `apify/e-commerce-scraping-tool` | `epctex/google-shopping-scraper` |
 | `pricing` | Facebook Marketplace | `apify/e-commerce-scraping-tool` | `apify/facebook-marketplace-scraper` |
-| `pricing` | SHEIN | `apify/e-commerce-scraping-tool` | `seamless_coffer/shein-product-scraper` |
+| `pricing` | SHEIN | `apify/e-commerce-scraping-tool` | `clearpath/shein-product-scraper` (US store only) |
 | `pricing` | Lazada | `apify/e-commerce-scraping-tool` | `fatihtahta/lazada-scraper` |
 | `pricing` | Canadian Tire | `apify/e-commerce-scraping-tool` | `azzouzana/canadiantire-ca-scraper` |
 | `pricing` | Tesco | `apify/e-commerce-scraping-tool` | `radeance/tesco-scraper` |
@@ -101,7 +101,7 @@ If multiple intents are detected, ask: *"Do you want [intent A] or [intent B]?"*
 | `store-scrape` | Amazon | `apify/e-commerce-scraping-tool` | `junglee/Amazon-crawler` |
 | `store-scrape` | Flippa | `apify/e-commerce-scraping-tool` | `scraped/flippa-scraper` |
 | `tech-stack` | any | `apify/e-commerce-scraping-tool` | `trovevault/e-commerce-tech-stack-detector` |
-| `seo-audit` | any | `apify/e-commerce-scraping-tool` | `trovevault/product-listing-seo-auditor` |
+| `seo-audit` | any | `apify/e-commerce-scraping-tool` | `fayoussef/seo-geo-aeo-audit` |
 | `competitor` | any | `apify/e-commerce-scraping-tool` | `trovevault/competitor-intelligence-scraper---funnel-pricing-conversion` |
 | `search-intent` | any | `apify/e-commerce-scraping-tool` | `trovevault/ai-serp-intent-extractor---search-intent-classifier` |
 | `product-matching` | any | `apify/e-commerce-scraping-tool` | — |
@@ -194,14 +194,14 @@ Before running, ask:
 
 Two steps: run the Actor (blocks until done), then fetch dataset items in the requested format.
 
-**Run the Actor** — returns run metadata as JSON; extract `defaultDatasetId` for the next step:
+**Run the Actor** — returns run metadata as JSON; extract `storage.defaultDatasetId` for the next step:
 
 ```bash
 apify actors call "ACTOR_ID" -i 'JSON_INPUT' \
   --user-agent apify-awesome-skills/apify-ecommerce --json 2>/dev/null
 ```
 
-From the output use `.id` (run ID), `.status` (should be `SUCCEEDED`), and `.defaultDatasetId`.
+From the output use `.run.id` (run ID), `.run.status` (should be `SUCCEEDED`), and `.storage.defaultDatasetId`. CLI versions before 1.6.3 print the same values as `.id`, `.status` and `.defaultDatasetId`.
 
 **Fetch results** — pick the variant based on the user's preference:
 
@@ -269,6 +269,7 @@ After the run completes, deliver a direct synthesized answer — not a data dump
 - **`--input --json` is a trap.** It returns the full ~250 KB actor object, not the schema. Use `apify actors info ID --input --user-agent apify-awesome-skills/apify-ecommerce 2>/dev/null` (no `--json`) for the clean schema; only dig into `.taggedBuilds.latest.build.inputSchema` if you specifically need it as JSON.
 - **The Primary actor has no `maxResults` field.** Its caps are mode-specific (`maxProductResults`, `maxReviewResults`, `maxSellerResults`, `maxSearchEngineResults`, `maxDeliveryResults`). Setting `maxResults` does nothing and the run scrapes unbounded.
 - **The Primary handles most intents via the right input mode** (URLs → `detailsUrls`/`listingUrls`; query → `keyword` or `searchEngineKeyword`), including competitor, search-intent, classifieds, automotive, real-estate, website-marketplace, and events. It genuinely **can't** do `tech-stack`, `seo-audit`, `store-enrichment`, `product-matching`, `ads-intelligence`, `content-discovery` (Pinterest), or `tiktok-shop` — route those straight to the Fallback.
+- **`seo-audit` runs cover one website each.** `fayoussef/seo-geo-aeo-audit` needs `websiteUrl` (the homepage) and always audits and charges it. To audit chosen product pages, put them in `startUrls` as plain strings, set `"crawlSite": false`, and set `maxPages` to the number of pages plus one. Read `grade`, `seoScore`, `topIssues` and `schemaTypes`, and check that the returned `url` is the page you asked for, because a retired product often redirects to a category page. It audits the user's own store well; it is not tested on marketplace listings such as Amazon or Etsy.
 - **`apify actors call -i` expects valid JSON on one line.** For inputs with URL arrays or quotes, write a file and pass `-i @input.json` instead of inlining — shell quoting silently corrupts complex inputs.
 - **`datasets get-items` always streams over the network.** Save to a file once (`> file.json`), then run `jq` against the file — don't re-pipe the command into `jq` repeatedly or you re-download every time.
 - **`apify actors search --sort-by popularity` ignores relevance.** It returns the biggest-name scrapers regardless of your query (an "etsy" search surfaces Instagram/Google Maps Actors). For escalation discovery keep the default relevance sort and filter on `stats.totalUsers`/`actorReviewRating` instead.
