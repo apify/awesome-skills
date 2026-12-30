@@ -288,6 +288,39 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-citation-verification",
+      "source": "./skills/apify-citation-verification",
+      "skills": "./",
+      "description": "Check a reference list for fake, mismatched or retracted papers before anyone sees it, then format the verified ones. Routes \"are these citations real\", \"check my references for hallucinated papers\", \"find retracted papers in this bibliography\", \"verify these DOIs\", \"format these references in APA / MLA / Chicago / Harvard / IEEE / Vancouver\", \"turn these DOIs into BibTeX\" and \"find real papers on <topic> instead of making them up\" to Actors that look each reference up in Crossref, OpenAlex, PubMed and Retraction Watch data and return OK / CHECK / FIX per reference with the matched DOI and the differences. Use when an agent or a person has a list of citations (often AI-written) and needs proof they exist and are cited correctly, or needs a formatted bibliography from identifiers. Pay per reference; no API key besides Apify; no scraping of Google Scholar.",
+      "keywords": [
+        "citations",
+        "references",
+        "citation-checker",
+        "fake-citations",
+        "hallucinated-references",
+        "retractions",
+        "retraction-watch",
+        "doi",
+        "crossref",
+        "openalex",
+        "pubmed",
+        "bibliography",
+        "apa",
+        "mla",
+        "chicago",
+        "harvard",
+        "ieee",
+        "vancouver",
+        "bibtex",
+        "ris",
+        "literature-search",
+        "google-scholar-alternative",
+        "research",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-company-data-api",
       "source": "./skills/apify-company-data-api",
       "skills": "./",
@@ -497,6 +530,25 @@
         "greenhouse jobs",
         "workday jobs",
         "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-german-legal-research",
+      "source": "./skills/apify-german-legal-research",
+      "skills": "./",
+      "description": "Research German case law from the official federal court decisions: BGH, BVerfG, BVerwG, BFH, BAG, BSG, BPatG and GmS-OGB, from rechtsprechung-im-internet.de. Find decisions by keyword or cited norm (e.g. \"§ 573 BGB\", \"Eigenbedarf\"), by court, date range, decision type or file number (Aktenzeichen), and get headnote (Leitsatz), operative part (Tenor), facts, reasons with marginal numbers (Randnummern), cited norms, ECLI and lower-court history as JSON, or as RAG-ready chunks for a vector database. Also watches for new decisions on a schedule. Use when the user asks for German court rulings, Urteile or Beschlüsse, Rechtsprechung zu einer Norm, BGH-Urteile zu einem Thema, a decision by its Aktenzeichen, German case law for RAG or an LLM, or a monitor for new federal court decisions.",
+      "keywords": [
+        "german case law",
+        "court decisions",
+        "urteile",
+        "rechtsprechung",
+        "bgh",
+        "bverfg",
+        "legal research",
+        "aktenzeichen",
+        "rag",
+        "legal ai"
       ],
       "category": "data-extraction"
     },
@@ -737,6 +789,25 @@
         "apify"
       ],
       "category": "market-research"
+    },
+    {
+      "name": "apify-keyword-suggestions",
+      "source": "./skills/apify-keyword-suggestions",
+      "skills": "./",
+      "description": "Collect keyword ideas from the autocomplete of Google Search, YouTube, Bing and Amazon in one run: long-tail keywords (seed plus a to z and 0 to 9), the questions people ask (how, what, why ...), prepositions and comparisons (vs, alternative), custom modifiers, and deeper levels of suggestions of suggestions, for 50+ countries and 38 languages, with Google's relevance score and the Amazon store per keyword. Use when the user asks for keyword research, long-tail keyword ideas, what people search for around a topic, YouTube video topics, Amazon product keywords or listing keywords, questions for an FAQ or a blog plan, keyword ideas in another country or language, or a seed list for SEO and PPC. No search volumes: autocomplete shows what people type, not how often.",
+      "keywords": [
+        "keyword research",
+        "autocomplete",
+        "google suggest",
+        "youtube keywords",
+        "amazon keywords",
+        "bing",
+        "long tail keywords",
+        "seo",
+        "ppc",
+        "content ideas"
+      ],
+      "category": "data-extraction"
     },
     {
       "name": "apify-lead-scoring-enrichment",
@@ -1457,6 +1528,32 @@
         "dataset-enrichment"
       ],
       "category": "lead-generation"
+    },
+    {
+      "name": "apify-website-performance-audit",
+      "source": "./skills/apify-website-performance-audit",
+      "skills": "./",
+      "description": "Audit a whole website's page speed with real Lighthouse runs. List the site's pages from its sitemaps with datatoolsforall/website-sitemap-extractor (robots.txt discovery, regex and lastmod filters, a hard per-site URL cap), then audit the chosen pages on mobile, desktop or both with datatoolsforall/bulk-lighthouse-pagespeed-audit: performance, accessibility, best-practices and SEO scores, lab LCP, CLS, TBT, FCP, Speed Index and TTFB, the top suggested fixes and pass/fail budgets per page. Use when the user says run Lighthouse on every page of my site, bulk PageSpeed test, audit all blog posts for Core Web Vitals, which pages are slowest, compare mobile vs desktop scores, check pages changed this month against a performance budget, or get all URLs from a sitemap and test them. Lab data only, no real-user INP. About $0.02 per audit and $0.20 per 1,000 sitemap URLs. Both routed Actors are built and monetized by the skill's author (see Disclosure); apify/sitemap-extractor is listed as an alternative.",
+      "keywords": [
+        "lighthouse",
+        "pagespeed",
+        "page-speed",
+        "core-web-vitals",
+        "lab-metrics",
+        "lcp",
+        "cls",
+        "tbt",
+        "website-performance",
+        "performance-audit",
+        "performance-budget",
+        "sitemap",
+        "sitemap-xml",
+        "sitemap-urls",
+        "technical-seo",
+        "accessibility-score",
+        "mobile-vs-desktop"
+      ],
+      "category": "seo"
     },
     {
       "name": "apify-website-tech-email-audit",
