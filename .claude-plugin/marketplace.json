@@ -375,6 +375,32 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-company-hiring-check",
+      "source": "./skills/apify-company-hiring-check",
+      "skills": "./",
+      "description": "Check a list of companies the user already has: who is hiring, for what, and where. Returns one overview row per company (open jobs, new in 7/30/90 days, trend, main functions and countries, jobs matching your keywords) and, for the companies worth a closer look, the live postings with title, place, pay where published and apply link. Reads the companies' own career page systems (Greenhouse, Lever, Ashby, Workable, Personio and more, Workday by pasted link), shows how surely each board belongs to the company, and names every company it could not read. Use when the user pastes company names or domains and asks \"which of these are hiring\", \"who on my account list is hiring sales reps\", \"are my competitors growing their engineering team\", \"what jobs do these companies have open in Germany\", \"what opened or closed at these companies since last week\". Not for finding companies or jobs from scratch, LinkedIn or Indeed postings, or contact data.",
+      "keywords": [
+        "hiring",
+        "is-company-hiring",
+        "company-list",
+        "account-list",
+        "target-accounts",
+        "hiring-signals",
+        "open-jobs",
+        "job-postings",
+        "careers-page",
+        "competitor-hiring",
+        "greenhouse",
+        "lever",
+        "ashby",
+        "personio",
+        "workday",
+        "sales-prospecting",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-creator-emails",
       "source": "./skills/apify-creator-emails",
       "skills": "./",
