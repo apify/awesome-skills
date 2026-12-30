@@ -1,7 +1,7 @@
 ---
 name: apify-startups-funding-contacts
 description: >-
-  Find US startups that just raised money from live SEC EDGAR Form D (Reg D private placements) and Form C (Reg CF crowdfunding) filings, then enrich those startups with verified business contact emails, decision-makers, E.164 phones, tech stack, and DNS MX/SPF/DMARC grades by chaining two Apify Actors. shashwatbindal/sec-startup-funding-leads parses official SEC XML filings, filters out hedge funds and real-estate SPVs, and scores operating startups at $0.00195 per filing ($0 start fee). shashwatbindal/b2b-website-contact-email-verifier reads the upstream datasetId directly or accepts resolved domains and founder names to extract and verify B2B contacts at $0.00075 per domain ($0 start fee). Use when the user asks to find newly funded startups, pull recent SEC Form D or Form C raises, build a funded-startup sales list, or enrich funded companies with verified founder and contact emails. Both routed Actors are built by this skill's author (see Disclosure).
+  Find US operating startups from live SEC EDGAR Form D (Reg D raises with amountSoldUsd) and Form C (Reg CF open crowdfunding offerings raising now), then enrich them with verified business contact emails, decision-makers, E.164 phones, tech stack, and DNS MX/SPF/DMARC grades by chaining two Apify Actors. shashwatbindal/sec-startup-funding-leads parses SEC XML filings, filters out hedge funds and real-estate SPVs, and scores operating startups at $0.00195/filing ($0 start fee). shashwatbindal/b2b-website-contact-email-verifier reads the upstream datasetId directly or accepts resolved domains and founder names at $0.00075/domain ($0 start fee). Use when asked to find startups raising via Form C or funded via Form D and enrich them with verified B2B contacts. Both routed Actors are built by this skill's author (see Disclosure).
 author: Shashwat Bindal
 author_url: https://github.com/shashwat282002
 license: MIT
@@ -10,9 +10,11 @@ metadata:
   keywords: "sec-form-d, sec-form-c, startup-funding, funded-startups, reg-d, reg-cf, b2b-contacts, email-verification, mx-lookup, lead-enrichment, founder-emails, sales-intelligence"
 ---
 
-# Newly Funded US Startups with Verified B2B Contacts
+# US Startups (SEC Form C Open Offerings & Form D Raises) with Verified B2B Contacts
 
-Discover US operating startups that recently raised capital from official SEC EDGAR Form D (Reg D private placements) and Form C (Reg CF equity crowdfunding) XML filings, then enrich their websites and founders with verified business emails, E.164 phone numbers, social/booking links, tech stack signals, and DNS MX/SPF/DMARC deliverability grades.
+Discover US operating startups from official SEC EDGAR **Form C** (Reg CF **open crowdfunding offerings currently raising now**, where `amountSoldUsd` is typically empty at filing time) and **Form D** (Reg D private placements that **already raised capital**, where `amountSoldUsd` is populated), then enrich their websites and founders with verified business emails, E.164 phone numbers, social/booking links, tech stack signals, and DNS MX/SPF/DMARC deliverability grades.
+
+**Relation to `apify-public-record-signals`:** Unlike `apify-public-record-signals` in `main` (which starts from Form D filings), this skill adds Form C open offerings and chains directly from the SEC dataset into MX-verified B2B website contacts.
 
 **Disclosure:** Both routed Actors — [`shashwatbindal/sec-startup-funding-leads`](https://apify.com/shashwatbindal/sec-startup-funding-leads) and [`shashwatbindal/b2b-website-contact-email-verifier`](https://apify.com/shashwatbindal/b2b-website-contact-email-verifier) — are authored and maintained by Shashwat Bindal, the author of this skill. No affiliate or referral parameters are used on any link in this skill. Carry this disclosure into any reports or scheduled workflows built with these Actors.
 
@@ -20,9 +22,9 @@ Discover US operating startups that recently raised capital from official SEC ED
 
 Prompts this skill handles:
 
-- "Find US operating startups that raised money via SEC Form C in the last 30 days, then enrich their websites for verified contact emails, MX grades, and tech stack."
-- "Pull recent SEC Form D startup raises over $1M in California or New York from the last 14 days, excluding hedge funds and real-estate SPVs, ranked by leadScore."
-- "I pulled 10 Form D funded startups and have their domains and CEO names — find their website contacts and test corporate email patterns with DNS MX verification."
+- "Find US operating startups currently raising via open SEC Form C crowdfunding offerings in the last 30 days, then enrich their websites for verified contact emails, MX grades, and tech stack."
+- "Pull recent SEC Form D startup raises with over $1M already sold in California or New York from the last 14 days, excluding hedge funds and real-estate SPVs, ranked by leadScore."
+- "I pulled 10 Form D funded startups (with populated amountSoldUsd) and have their domains and CEO names — find their website contacts and test corporate email patterns with DNS MX verification."
 
 Out of scope (the boundary):
 
@@ -41,17 +43,17 @@ Out of scope (the boundary):
 
 | Step | User need | Actor ID | Tier | Pay-per-event list price (Free tier) |
 |------|-----------|----------|------|--------------------------------------|
-| 1 | Pull recent US startup Form D (Reg D) and Form C (Reg CF) raises from SEC EDGAR XML, excluding pooled funds and real-estate SPVs | `shashwatbindal/sec-startup-funding-leads` | community | `filing-extracted`: `$0.00195` / filing (`$1.95 / 1k`), `$0` start fee |
+| 1 | Pull recent US startup Form D (Reg D raises) and Form C (Reg CF open offerings currently raising) from SEC EDGAR XML, excluding pooled funds and real-estate SPVs | `shashwatbindal/sec-startup-funding-leads` | community | `filing-extracted`: `$0.00195` / filing (`$1.95 / 1k`), `$0` start fee |
 | 2 | Enrich startup websites from an upstream `datasetId`, domain list, or `{firstName, lastName, domain}` founder list with verified emails, phones, tech stack, and DNS MX/SPF/DMARC grades | `shashwatbindal/b2b-website-contact-email-verifier` | community | `domain-enriched`: `$0.00075` / domain or verified email (`$0.75 / 1k`), `$0` start fee |
 
 Tiered Store discounts apply automatically on both Actors (Bronze: 10% off — `$0.001755` / `$0.000675`; Silver: 20% off — `$0.00156` / `$0.0006`; Gold: 30% off — `$0.001365` / `$0.000525`). Filtered-out funds/SPVs on Step 1 and unreachable domains or `unknown_smtp_blocked` verdicts on Step 2 incur `$0` event charges. Confirm live rates before large batches using `apify actors info`.
 
 ## Workflow: Form D vs. Form C chaining
 
-Understanding one SEC EDGAR rule prevents zero-row surprises:
+Understanding two SEC EDGAR rules prevents zero-row surprises and inaccurate outreach:
 
-- **Form C (Reg CF) filings mandate an official `issuerWebsite` in SEC XML.** Step 1 populates `website` on Form C rows, so Step 2 chains directly from Step 1's `datasetId` with `"datasetUrlField": "website"` and returns verified website contacts automatically.
-- **Form D (Reg D private placements) filings do NOT include a website field in SEC XML.** Step 1 sets `website: null` on Form D rows while extracting `companyName`, `amountSoldUsd`, `totalOfferingUsd`, `industry`, `state`, `phone`, `primarySignerName`, `primarySignerTitle`, and `executives[]`. To enrich Form D startups in Step 2, either resolve their official domains first (or ask the user for domains) and pass `domains` and/or `people` (`{firstName, lastName, domain}` from `primarySignerName` or `executives[]`), or include `"C"` in `forms` when direct automated `datasetId` chaining is desired.
+- **Form C (Reg CF) filings are open offerings ("raising now") and mandate an official `issuerWebsite` in SEC XML.** Form C is filed when a crowdfunding offering *starts*, so `amountSoldUsd` is typically empty (`null` / `0`) at filing time — it reflects an open target (`totalOfferingUsd` / `maxOfferingUsd`), not money already raised. **Never describe Form C issuers as having "raised" funds or congratulate them on money they have not raised yet.** Because Step 1 populates `website` on Form C rows, Step 2 chains directly from Step 1's `datasetId` with `"datasetUrlField": "website"` and returns verified website contacts automatically.
+- **Form D (Reg D private placements) report capital already raised when `amountSoldUsd` is non-empty, but do NOT include a website field in SEC XML.** Reserve "raised" / "already raised" strictly for Form D rows with a non-empty `amountSoldUsd` value. Step 1 sets `website: null` on Form D rows while extracting `companyName`, `amountSoldUsd`, `totalOfferingUsd`, `industry`, `state`, `phone`, `primarySignerName`, `primarySignerTitle`, and `executives[]`. To enrich Form D startups in Step 2, either resolve their official domains first (or ask the user for domains) and pass `domains` and/or `people` (`{firstName, lastName, domain}` from `primarySignerName` or `executives[]`), or include `"C"` in `forms` when direct automated `datasetId` chaining is desired.
 
 Recommended execution flow:
 
@@ -59,7 +61,10 @@ Recommended execution flow:
 2. Run `shashwatbindal/sec-startup-funding-leads` with a bounded `maxResults` (`5` to `25` for an initial pull) and `"excludePooledFunds": true`.
 3. Capture `DATASET_ID` from `.storage.defaultDatasetId` (Apify CLI `>= 1.6.3`).
 4. For datasets containing Form C rows (populated `website`), pass `datasetId` directly into `shashwatbindal/b2b-website-contact-email-verifier` (`datasetId` declares `resourceType: "dataset"` and `resourcePermissions: ["READ"]`). For Form D-only rows, pass resolved `domains` or `people` (`firstName`, `lastName`, `domain`).
-5. Join enriched contacts back to the SEC filing on normalized domain/company name and report row counts, key fields, estimated cost, and the Apify Console dataset link.
+5. Join enriched contacts back to the SEC filing on normalized domain/company name and report:
+   - Row counts and the explicit **verified-email match rate** — state how many companies returned at least one verified contact email (for example, `"2 of 5 companies returned a verified email"`) alongside `mxGrade` values.
+   - Accurate funding status per row: label Form C rows as **raising now (open offering)** with target `totalOfferingUsd` (never congratulate Form C issuers on money not yet raised), and reserve **raised / already raised** strictly for Form D rows with a non-empty `amountSoldUsd`.
+   - Key fields, estimated cost, and the Apify Console dataset link.
 
 ## Calling Actors
 
@@ -90,9 +95,9 @@ apify actors info "shashwatbindal/b2b-website-contact-email-verifier" \
   2>/dev/null
 ```
 
-#### 2. Chain newly funded SEC startups directly to verified website contacts (`datasetId`)
+#### 2. Chain SEC Form C open offerings ("raising now") directly to verified website contacts (`datasetId`)
 
-Pull recent Form C startups (which carry official `website` URLs in SEC XML), capture `.storage.defaultDatasetId`, and chain it straight into `shashwatbindal/b2b-website-contact-email-verifier`:
+Pull recent Form C startups currently raising (which carry official `website` URLs in SEC XML), capture `.storage.defaultDatasetId`, and chain it straight into `shashwatbindal/b2b-website-contact-email-verifier`:
 
 ```bash
 RUN_JSON=$(apify actors call "shashwatbindal/sec-startup-funding-leads" \
@@ -166,7 +171,7 @@ See the [Apify MCP documentation](https://docs.apify.com/platform/integrations/m
 ### Step 1 (`shashwatbindal/sec-startup-funding-leads`)
 
 - Filing & identity: `accessionNumber`, `cik`, `formType`, `filingCategory` (`REG_D` or `REG_CF`), `filingDate`, `filingUrl`, `companyName`, `entityType`, `industry`, `yearOfInc`, `city`, `state`, `phone`, `website` (populated on Form C; `null` on Form D)
-- Capital & traction: `totalOfferingUsd`, `amountSoldUsd`, `amountRemainingUsd`, `maxOfferingUsd`, `investorCount`, `dateOfFirstSale`, `revenueRange` (Form D), `currentEmployees` / `revenueMostRecentUsd` / `cashEquivalentsUsd` (Form C)
+- Capital & traction: `totalOfferingUsd` (target offering size), `amountSoldUsd` (populated on Form D raises; typically empty on Form C open offerings filed at launch), `amountRemainingUsd`, `maxOfferingUsd`, `investorCount`, `dateOfFirstSale`, `revenueRange` (Form D), `currentEmployees` / `revenueMostRecentUsd` / `cashEquivalentsUsd` (Form C)
 - People & scoring: `primarySignerName`, `primarySignerTitle`, `executives[]`, `isOperatingStartup`, `isPooledFund`, `isRealEstate`, `leadScore` (`0-100`), `leadSignals[]`, `dedupKey`, `llmMarkdown` (when `outputFormat: "llm_markdown"`)
 
 ### Step 2 (`shashwatbindal/b2b-website-contact-email-verifier`, Mode 2 domain enrichment)
