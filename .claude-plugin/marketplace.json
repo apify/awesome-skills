@@ -344,6 +344,22 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-commercial-permit-review",
+      "source": "./skills/apify-commercial-permit-review",
+      "skills": "./",
+      "description": "Check non-residential building permits in Calgary and Winnipeg for a building supplier. Use for 'which permits actually name a contractor?', 'separate applicants from contractors before a CRM import' or 'what changed on my Canadian fit-out watchlist?'. Review an existing export or prepare a capped search. Return a role-based shortlist with the next question for each project.",
+      "keywords": [
+        "building permits",
+        "Calgary",
+        "Winnipeg",
+        "construction sales",
+        "supplier research",
+        "CRM",
+        "account matching"
+      ],
+      "category": "lead-generation"
+    },
+    {
       "name": "apify-company-data-api",
       "source": "./skills/apify-company-data-api",
       "skills": "./",
@@ -1509,6 +1525,23 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-ted-bid-triage",
+      "source": "./skills/apify-ted-bid-triage",
+      "skills": "./",
+      "description": "Which TED tenders are worth a bid review? Route one to three EU procurement notices to a supplier team, catch misleading keyword matches, and separate question deadlines from bid deadlines. Use for 'triage these TED references', 'do we need an installer?' or 'what could change our bid decision?'",
+      "keywords": [
+        "public procurement",
+        "TED",
+        "EU tenders",
+        "CPV",
+        "bid triage",
+        "tender notices",
+        "supplier fit",
+        "deadline"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-telegram-channel-scraper",
       "source": "./skills/apify-telegram-channel-scraper",
       "skills": "./",
@@ -1554,6 +1587,30 @@
         "public-data"
       ],
       "category": "data-extraction"
+    },
+    {
+      "name": "apify-tiktok-shop-sales-rankings",
+      "source": "./skills/apify-tiktok-shop-sales-rankings",
+      "skills": "./",
+      "description": "Rank what sells on TikTok Shop and who sells it in 15 markets, by estimated revenue and units sold: best-selling products, the videos and live streams that drive the sales, affiliate creators, and top shops, for the last 1, 7 or 30 days or a past calendar month. Use when the user says \"best-selling air fryers on TikTok Shop\", \"TikTok Shop revenue or GMV by product\", \"what sells on TikTok Shop in Thailand\", \"find creators who sell skincare\", \"which videos sell this product\", \"top TikTok Shop shops or lives\", or \"compare October with November\". Out of scope: today's shelf price, stock or reviews of one listing, ordinary TikTok videos with no shop link, other marketplaces, placing orders or messaging creators.",
+      "keywords": [
+        "tiktok-shop",
+        "tiktok",
+        "best-sellers",
+        "winning-products",
+        "product-research",
+        "gmv",
+        "revenue-estimates",
+        "units-sold",
+        "affiliate-creators",
+        "creator-sourcing",
+        "live-commerce",
+        "shoppable-videos",
+        "top-shops",
+        "southeast-asia",
+        "market-research"
+      ],
+      "category": "ecommerce"
     },
     {
       "name": "apify-tradeindia-supplier-leads-scraper",
