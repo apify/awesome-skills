@@ -5,7 +5,7 @@ author: Layerwise Labs
 author_url: https://layerwiselabs.com
 license: MIT
 metadata:
-  version: "1.1"
+  version: "1.2"
   category: data-extraction
   keywords: "telegram, telegram channel scraper, telegram monitoring, telegram channel search, t.me, keyword alerts, osint, crypto news, social listening"
 ---
@@ -17,6 +17,8 @@ The Actor routed here is built and sold by the author of this skill (Layerwise L
 Public channel names or t.me links in, structured posts out, from one-off archives to alerts for every new post that mentions a keyword. When the user does not know the channels yet, the same Actor finds them first.
 
 What this skill is built around: monitoring that remembers its place per channel and sends only new posts to Slack, Discord, a webhook or e-mail, and finding channels by topic, so a user can go from "which channels cover X" to a running alert in two steps.
+
+When to use `apify-telegram-channel-scraper` instead: the user wants posts that mention a phrase across channels they do not name (its keyword search also looks in channels found by web search), or a one-off export where monitoring and alerts do not matter.
 
 ## Example prompts
 
@@ -48,7 +50,7 @@ Out of scope (the boundary):
    |---|---|
    | Posts of known channels | `channels` (usernames like `durov`, `@durov`, or t.me links), `maxPostsPerChannel` (default 100, newest first) |
    | Posts in a period or about a topic | add `dateFrom` / `dateTo` (`2026-10-01` or `7 days`) and `keywords` / `excludeKeywords` |
-   | Channels about a topic | `"mode": "findChannels"`, `keywords`, `maxChannels` (default 50), optionally `minSubscribers` and a few known `channels` of the niche as starting points |
+   | Channels about a topic | `"mode": "findChannels"`, `keywords`, `maxChannels` (default 50), optionally `minSubscribers` and a few known `channels` of the niche as starting points. Results include groups, which cannot be read; set `maxChannels` to about twice the number of channels the user wants |
    | Alerts for new posts | `onlyNewPosts` in a scheduled task, see Monitoring below |
 
    Keywords ignore case and also find longer words that start with them (`bitcoin` finds "Bitcoins"); put a keyword in quotes (`"\"AI\""`) for the exact word.
@@ -99,7 +101,7 @@ apify datasets get-items DATASET_ID --format json \
   --user-agent apify-awesome-skills/apify-telegram-channel-monitor 2>/dev/null
 ```
 
-7. **Answer:** for posts, quote `text` with `url` and `date`, and rank by `views` or reactions when asked. For channels, list `channelTitle`, `url`, `channelSubscribers` and `channelDescription`, and offer to read their posts or set up a monitor next.
+7. **Answer:** for posts, quote `text` with `url` and `date`, and rank by `views` or reactions when asked. For channels, first keep only rows with `channelKind: "channel"` and `hasPublicPreview: true`; groups and channels without a public preview cannot be read or monitored. List `channelTitle`, `url`, `channelSubscribers` and `channelDescription` of those, mention how many groups were left out, and offer to read their posts or set up a monitor next.
 
 ## What you get
 
@@ -115,12 +117,12 @@ Save the input as an Apify task with `"onlyNewPosts": true` and schedule it (for
 
 ## Cost guidance
 
-**Estimate before the run:** posts: $0.0005 × `maxPostsPerChannel` × channels at most (with keywords, only matches are charged). Channels: $0.002 × `maxChannels` at most.
+**Estimate before the run:** posts: $0.0005 × `maxPostsPerChannel` × channels at most (with keywords, only matches are charged). Channels: $0.002 × `maxChannels` at most. Groups are charged like channels and often make up about half of the rows, so ask for about twice as many rows as the user needs.
 
 | Request | Cost |
 |---|---|
 | Last 100 posts of 10 channels | $0.50 |
-| 20 channels found for a topic | up to $0.04 |
+| Channel search with `maxChannels: 40` (groups included) | up to $0.08 |
 | Hourly keyword monitor of 20 channels, 50 matches a day | about $0.75 per month |
 | A year of a busy news channel (about 30,000 posts) | about $15 |
 
@@ -146,6 +148,7 @@ The API waits up to 60 seconds; if `data.status` is still `READY` or `RUNNING`, 
 | "Not readable (see the log for why): name" | The channel is private, a group, an invite link (`t.me/+...`) or has no public preview at t.me/s/<name> | Tell the user it cannot be read without an account. Check the spelling of the username. |
 | `SUCCEEDED`, 0 posts with keywords | No post in the period matched | Widen `dateFrom` or the keyword list; a keyword also matches longer words that start with it. |
 | `FAILED`, "..., so the run ended early to save time and credit" | Telegram stopped answering after retries | Posts delivered stay in the dataset. Run the channels named under "Not finished" again later; a monitor continues where it stopped. |
+| Channel search returned only or mostly groups (`channelKind: "group"`) | The topic is discussed more in groups than in channels | Raise `maxChannels`, add a known channel of the niche as a starting point, or tell the user that only groups were found and they cannot be read without an account. |
 | `SUCCEEDED`, "Found 0 channels" or few channels | The topic has few public channels that name it in title or description | Use keywords in the channels' language, or add one or two known channels of the niche as starting points. |
 | "Not delivered: slack alert (see the log)" | A webhook URL is wrong or was revoked | Ask the user for a working URL. The posts are still in the dataset. |
 | "The time limit of this run was reached; not finished: ..." | The run stopped itself before its timeout | Give the run more time; a monitor continues with its next run. |
