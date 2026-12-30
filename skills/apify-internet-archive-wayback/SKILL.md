@@ -65,7 +65,8 @@ Cost traps before you run:
 1. **`maxItems` caps billed rows** across all queries. Prefer `1`–`5` for a first pass.
 2. **`includeFiles: true`** can multiply rows (one item → many `file` rows). Same for search + `includeFiles` / `enrichMetadata` (extra metadata fetch per hit).
 3. **`matchType: "domain"`** on a busy site can produce huge CDX sets — keep `maxItems` low and prefer `filterStatus: "200"` + date window.
-4. Proxy UI is ignored; the Actor uses direct egress to Archive/Wayback public APIs (no Residential burn).
+4. **CDX captures come oldest first.** A small `maxItems` on a multi-year window stays at the start of `dateFrom`. For `https://www.google.com/robots.txt` from 2010 to 2015, five rows were all from the first five hours of 1 January 2010. With `collapseSnapshots: true` the same five rows reached March 2010. To see how a page changed over the years, run once per year with a small `maxItems`.
+5. Proxy UI is ignored; the Actor uses direct egress to Archive/Wayback public APIs (no Residential burn).
 
 Free-plan list prices at skill authoring time (confirm live before a large batch): **Actor start $0.005** + **$0.00149 per dataset row**. Worked smoke: 1 item row ≈ **$0.0065**. 50 CDX rows ≈ **$0.08**. Silver/Gold Store discounts reduce the result event; always re-check with `actors info` below.
 
@@ -150,7 +151,7 @@ If the Apify MCP server is connected (`https://mcp.apify.com`), use `call-actor`
 
 1. Report row count, each distinct `kind` (`item` / `file` / `snapshot` / `availability`), and whether `maxItems` truncated the set.
 2. For availability: say whether a snapshot was found and quote `snapshotUrl` / `timestamp`. Compare that capture date with the date the user asked for, and say how far apart they are (hours or days). A closest copy from 29 May 2015 is not the same as 1 June 2015.
-3. For CDX: summarize date range covered and point at `snapshotUrl` / `originalUrl` / `timestamp`. If the user named a window, say how many captures landed inside it.
+3. For CDX: summarize the date range **actually returned** and point at `snapshotUrl` / `originalUrl` / `timestamp`. If the user named a window, say how many captures landed inside it. If those timestamps sit at the start of the window, say so — `maxItems` kept the oldest captures, not a sample across the years.
 4. For library items: title, `identifier`, `archiveUrl`; for files: `downloadUrl` + size — do not download bulk binaries unless the user asks.
 5. Link the Console dataset/run when ids are available.
 6. If zero rows: follow [references/gotchas.md](references/gotchas.md) before retrying with a wider `matchType` or different mode.

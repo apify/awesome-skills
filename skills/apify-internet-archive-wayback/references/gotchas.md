@@ -30,12 +30,14 @@ Platform compute is included in Store PPE for this Actor; there is **no** Reside
 - `includeFiles: true` turns one item into 1 item row + N file rows (or file-only when `mode: files`).
 - Search + `enrichMetadata` / `includeFiles` adds one metadata HTTP call per hit and can add file rows.
 - `matchType: "domain"` on popular hosts can fill `maxItems` instantly — set a small cap and prefer `filterStatus: "200"` plus `dateFrom`/`dateTo`.
+- CDX returns captures oldest first. A multi-year `dateFrom`/`dateTo` plus a small `maxItems` stays at the beginning of the start date. Use `collapseSnapshots: true` to skip identical consecutive captures, or one run per year, when the user wants change over time.
 
 ## Common errors
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | 0 snapshot rows | URL never archived, or filters too tight | Drop `filterStatus`; widen dates; try `matchType: "prefix"` or `"host"`; or use `snapshotOf:` for a single closest hit |
+| History rows all from the first hours/days of `dateFrom` | CDX is oldest-first; `maxItems` filled before later years | Report the returned timestamp span. For change over years, one run per year with a small `maxItems`, optionally `collapseSnapshots: true` |
 | HTTP 503 / Archive timeout | archive.org or web.archive.org briefly offline | Wait a few minutes and retry the same input once. A later success is the real answer; do not report “no capture” from the first 503 |
 | `availability` with no snapshot | Wayback has no capture near that timestamp | Retry without `@date`, or try a different URL/host. When a capture is found, compare its date with the asked date and state the gap |
 | `Unknown identifier` / metadata error | Typo in details id | Run a `search` first; copy `identifier` from an `item` row |
