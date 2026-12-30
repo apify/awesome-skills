@@ -31,6 +31,7 @@ Out of scope (the boundary):
 - Downloading multi‑GB media binaries into the agent workspace. Prefer dataset `downloadUrl` / `snapshotUrl` links; do not stream huge files through the agent.
 - Semantic “find pages about X on the old web.” Library search and CDX are literal (keywords, Lucene, URL match types) — not topic embeddings.
 - Private / dark-web / login-walled material. Public Archive APIs only.
+- A competitive-intel battlecard that only needs one old homepage capture. That job can use another Wayback Actor; this skill is archive.org library search plus CDX history and closest-snapshot lookups.
 
 ## Prerequisites
 
@@ -46,7 +47,7 @@ Leave `mode` at `"auto"` unless every line must force the same handler. Auto cla
 | Closest archived copy of a URL on/near a date | `snapshotOf:https://example.com/@20150601` | availability | `availability` |
 | Snapshot **history** (CDX) for a URL or domain | bare URL, host, or `web.archive.org/web/...` URL | snapshots | `snapshot` |
 | Known archive.org item | `https://archive.org/details/<id>` or `item:<id>` | item metadata | `item` (+ optional `file`) |
-| Library keyword / Lucene search | plain words, or `collection:nasa`, or `title:…` | search | `item` |
+| Library keyword / Lucene search | plain words, or `collection:nasa`, or `title:…`. English books: `mediaType: "texts"`, `language: "eng"` | search | `item` |
 | Force one handler for mixed lines | any of the above | set `mode` explicitly | see below |
 
 Force modes when auto would mis-route:
@@ -59,6 +60,8 @@ Force modes when auto would mis-route:
 | `files` | Every line is an item; emit **file** rows (and skip the summary item row). |
 | `snapshots` | Every line is a Wayback/CDX target (force even for odd strings). |
 | `available` | Every line is a closest-snapshot lookup (same as `snapshotOf:` without the prefix). |
+
+English library asks use `language: "eng"` (the Archive code), not the word `English`. Newest first is `sort: "publicdate desc"`. Books use `mediaType: "texts"`.
 
 Cost traps before you run:
 
