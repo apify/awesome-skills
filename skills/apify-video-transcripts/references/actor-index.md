@@ -4,10 +4,11 @@ The full routing table. Read this after `SKILL.md` when the source or the input 
 Every Actor listed is public on the Apify Store.
 
 **Disclosure:** the `steadyfetch/*` Actors are paid, pay-per-event Actors built and published by this
-skill's author. Third-party Actors are listed only so you can route away from this skill when they
+skill's author. `aemon/instagram-reels-transcript-scraper` is a paid, pay-per-event Actor built and
+published by Aemon, who contributed its route. Third-party Actors are listed only so you can route away from this skill when they
 are the better answer.
 
-## The four routing targets
+## The five routing targets
 
 | Source | User intent | Actor | Tier | Notes |
 |---|---|---|---|---|
@@ -15,6 +16,7 @@ are the better answer.
 | YouTube — a whole channel | Every video on a channel as text, de-duplicated, in one run | `steadyfetch/youtube-channel-transcripts` | community | `channels` takes `@handle`, channel URL or `UC…` ID; enumeration is free |
 | Instagram | A creator's reels as text, with the opening hook | `steadyfetch/instagram-reel-transcript-scraper` | community | `handles` for a creator, `reelUrls` for specific reels; watchlist mode for scheduled runs |
 | Anything else with audio | A podcast episode, a Loom, a Twitch VOD, an Archive.org item or a direct media file | `steadyfetch/media-transcriber` | community | Priced per audio minute, not per item. Not for YouTube or Instagram links |
+| Instagram, beyond the transcript | On-screen text of a reel with music and no speech, an AI hook/CTA summary, or a translation | `aemon/instagram-reels-transcript-scraper` | community | `urls` takes reel or profile links; add-ons are charged only when switched on |
 
 ## Input fields by Actor
 
@@ -24,6 +26,7 @@ are the better answer.
 | `steadyfetch/youtube-channel-transcripts` | `channels` (required) | — | `maxVideos`, `maxItems`, `maxSpeechMinutes` | `format`, `language`, `enableSpeechFallback` |
 | `steadyfetch/instagram-reel-transcript-scraper` | `handles` + `maxReelsPerHandle`, `reelUrls`, `videoUrls` | `datasetId`, `datasetItems` | `maxItems`, `maxRunSeconds` | `includeOnScreenText`, `watchlistId`, `newReelsOnly` |
 | `steadyfetch/media-transcriber` | `urls` (required) | `datasetId`, `datasetItems` | `maxMinutesPerItem`, `maxTotalMinutes` | `outputFormats`, `language` |
+| `aemon/instagram-reels-transcript-scraper` | `urls` + `maxVideosPerUrl` | `datasetId`, `datasetUrlField`, `maxDatasetItems` | `maxDatasetItems`, `maxDurationMinutes` | `extractOnScreenText`, `aiAnalysis`, `translateTo`, `subtitleFormat`, `language` |
 
 `format` on the YouTube Actors is one of `json` (default, keeps `segments`), `text`, `srt`, `vtt`.
 `outputFormats` on `steadyfetch/media-transcriber` is an array and accepts several of `text`,
