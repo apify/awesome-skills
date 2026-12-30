@@ -589,6 +589,27 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-google-ads-negative-keywords",
+      "source": "./skills/apify-google-ads-negative-keywords",
+      "skills": "./",
+      "description": "Build a negative keyword list for Google Ads before paying for the clicks. Collects the real searches Google suggests around what the user advertises (jobs, salaries, courses, DIY, free, templates, parts, meanings, other services), decides which words to exclude for that business, and checks every word against the searches of real buyers so it does not block them (\"free\" also blocks \"free estimate\"). Use when the user asks for \"negative keywords\", \"which searches should I exclude\", \"stop my ads showing for jobs or DIY searches\", \"clean up my Google Ads traffic\", \"irrelevant clicks\", or is about to launch a Search or Performance Max campaign and wants an exclusion list. Works for any country, language and trade. Not for search volume, CPC, or finding wasted spend in an existing account's search terms report.",
+      "keywords": [
+        "negative-keywords",
+        "google-ads",
+        "ppc",
+        "sem",
+        "search-campaign",
+        "performance-max",
+        "keyword-exclusion",
+        "search-terms",
+        "google-autocomplete",
+        "ad-spend",
+        "lead-quality",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-google-maps-leads",
       "source": "./skills/apify-google-maps-leads",
       "skills": "./",
@@ -1051,6 +1072,29 @@
         "list of digital marketing agencies",
         "b2b directory",
         "agency list"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-new-business-registrations",
+      "source": "./skills/apify-new-business-registrations",
+      "skills": "./",
+      "description": "Build a list of businesses that were just registered or just licensed in a US state or city, from official open data, and add contact details where a website is known. Use when the user asks for \"new businesses in Denver this week\", \"newly registered LLCs in Texas\", \"new restaurant licences in Chicago\", \"new business leads for insurance, payroll, signage or web design\", \"who just opened in Seattle\", \"a weekly feed of new companies\", or wants to check whether a named company is on a state register. Picks the right register for the place (7 state registries, 8 city licence lists), says plainly when a state is not covered, estimates cost before running, reads partial failures from the run summary, and explains what a registration record can and cannot tell you (no website, no email, no owner name). Optional second step reads the published email, phone and social links from company websites the user supplies or confirms.",
+      "keywords": [
+        "new-businesses",
+        "business-registrations",
+        "business-licenses",
+        "new-business-leads",
+        "secretary-of-state",
+        "open-data",
+        "llc-filings",
+        "local-leads",
+        "lead-generation",
+        "b2b",
+        "company-lookup",
+        "contact-details",
+        "small-business",
+        "apify"
       ],
       "category": "data-extraction"
     },
@@ -1805,6 +1849,25 @@
         "json",
         "mcp",
         "claude"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-youtube-quote-finder",
+      "source": "./skills/apify-youtube-quote-finder",
+      "skills": "./",
+      "description": "Find where something is said in YouTube videos and answer with quotes and links that open at that second. Searches the captions of specific videos, a playlist, a channel's latest uploads or the top results of a YouTube search, and can follow a channel without paying again for videos already read. Use when the user asks \"where does she talk about X\", \"find the moment he says Y\", \"which of these videos mention Z\", wants a sourced answer or fact check based on YouTube talks, interviews, lectures or podcasts, needs timestamps they can click and verify, or wants to be told when a channel mentions a brand or topic. Not for making subtitles or transcribing videos that have no captions.",
+      "keywords": [
+        "youtube",
+        "youtube-search",
+        "quote-finder",
+        "timestamps",
+        "citations",
+        "video-research",
+        "fact-checking",
+        "channel-monitoring",
+        "mention-tracking",
+        "transcript-search"
       ],
       "category": "data-extraction"
     },
