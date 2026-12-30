@@ -1,6 +1,6 @@
 ---
 name: apify-video-transcripts
-description: Turn video and audio into text — full transcripts, timestamped segments, SRT and VTT subtitles, and the first-3-seconds hook — from one YouTube video, Short or live VOD, a whole YouTube channel in a single run, a creator's Instagram reels, a podcast episode, a Loom or a Twitch VOD, or any direct media file link. Captions are used where they exist and speech-to-text runs where they do not, in ~90 languages, with no third-party API key and no charge when a video has nothing to say. Use when the user asks to transcribe a video or a podcast, wants a YouTube transcript, captions or subtitles, an SRT or VTT file, a channel's whole back catalogue as text, the script of an Instagram reel, the hook a creator opens with, video-to-text or audio-to-text at scale, a searchable archive of everything someone has said on camera, or a scheduled run that only transcribes what is new since last time.
+description: Turn video and audio into text — full transcripts, timestamped segments, SRT and VTT subtitles, and the first-3-seconds hook, plus on-screen text, an AI hook and call-to-action summary and translation for Instagram reels — from one YouTube video, Short or live VOD, a whole YouTube channel in a single run, a creator's Instagram reels, a podcast episode, a Loom or a Twitch VOD, or any direct media file link. Captions are used where they exist and speech-to-text runs where they do not, in ~90 languages, with no third-party API key and, on the four steadyfetch Actors, no charge when a video has nothing to say. Use when the user asks to transcribe a video or a podcast, wants a YouTube transcript, captions or subtitles, an SRT or VTT file, a channel's whole back catalogue as text, the script of an Instagram reel, the hook a creator opens with, video-to-text or audio-to-text at scale, a searchable archive of everything someone has said on camera, or a scheduled run that only transcribes what is new since last time.
 author: Steadyfetch
 author_url: https://github.com/steadyfetch
 metadata:
@@ -16,7 +16,9 @@ or any podcast, Loom, Twitch VOD or direct media file.
 
 **Author:** Steadyfetch. **Disclosure:** the `steadyfetch/*` Actors this skill routes to are paid,
 pay-per-event Apify Actors built and published by the author. No affiliate or referral parameters
-appear anywhere in this skill — every link is a plain Apify Store URL.
+appear anywhere in this skill — every link is a plain Apify Store URL. The `aemon/instagram-reels-transcript-scraper`
+route (Recipe F) was contributed by Aemon, who built and publishes that Actor; it is also a paid,
+pay-per-event Actor, linked the same way.
 
 **CLI rules:** every `apify` command below carries `--user-agent apify-awesome-skills/apify-video-transcripts`,
 `--json` (or `--format json` on `datasets get-items`) and `2>/dev/null`. Never drop the user-agent.
@@ -31,12 +33,14 @@ appear anywhere in this skill — every link is a plain Apify Store URL.
 | A **whole channel** — Shorts and live VODs included — as one de-duplicated run | this skill |
 | A **creator's reels** transcribed, with the hook and the second speech starts | this skill |
 | A podcast episode, a Loom, a Twitch VOD or a direct media file | this skill |
+| A reel with **music and no speech** (read its on-screen text), an **AI read** of a reel's hook, call to action, key points and topics, or a **translated** reel transcript | this skill, Recipe F |
 
 The line is captions versus speech. A caption-only tool answers a video that has captions and returns
 nothing for one that does not — roughly every re-upload, most live VODs, and a large share of Shorts
 and reels. These Actors read captions first *and* fall back to speech-to-text, so the answer does not
-depend on whether the uploader turned captions on, and a video with genuinely nothing spoken comes
-back as an honest uncharged row rather than as invented text.
+depend on whether the uploader turned captions on. On the four steadyfetch Actors a video with genuinely
+nothing spoken comes back as an honest uncharged row rather than as invented text; `aemon/instagram-reels-transcript-scraper`
+returns it as `hasSpeech: false` with an empty `text`, at the normal price (Recipe F).
 
 ## Example prompts
 
@@ -88,10 +92,16 @@ Task Progress:
 | A whole YouTube channel — handle, URL or channel ID | `steadyfetch/youtube-channel-transcripts` | `channels` | $0.005 free plan → $0.0024 top plans, per transcript |
 | A creator's Instagram reels, or reel links | `steadyfetch/instagram-reel-transcript-scraper` | `handles`, or `reelUrls` | $0.015 free plan → $0.0075 top plans, per reel |
 | A podcast episode, a Loom, a Twitch VOD, an Archive.org item, or a direct media file link | `steadyfetch/media-transcriber` | `urls` | $0.003 per transcribed audio minute, every plan |
+| Instagram reels that need on-screen text, an AI hook/CTA summary or a translation | `aemon/instagram-reels-transcript-scraper` | `urls` (reel or profile links) or `datasetId` | $0.008 free plan → $0.0064 top plans per reel from a link; $0.005 → $0.004 per reel from a profile or a dataset |
 
-All four are `PAY_PER_EVENT` and charge **only on delivery** — a video with no speech, a dead link or
-a blocked fetch returns a row that costs nothing. Platform usage is included in the event price: no
-start fee, no separate compute bill, no third-party speech API key to bring.
+The four steadyfetch Actors are `PAY_PER_EVENT` and charge **only on delivery** — a video with no speech,
+a dead link or a blocked fetch returns a row that costs nothing. Platform usage is included in the event
+price: no start fee, no separate compute bill, no third-party speech API key to bring.
+
+`aemon/instagram-reels-transcript-scraper` is also `PAY_PER_EVENT` with platform usage included and no API key to bring,
+but it charges a reel with music and no speech at the normal price (`hasSpeech: false`, empty `text`).
+A failed, private or removed reel, or one with no audio track, costs nothing. Each run also carries
+Apify's start event, $0.00005.
 
 Prices read live from each Actor's pricing record on **2026-09-11**. Re-read before quoting them to a
 user (`apify actors info "<actor-id>" --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '.pricingInfos[-1]'`); the reel Actor
@@ -104,10 +114,15 @@ Two surcharges, both per started minute and both easy to predict:
 - The reel Actor includes the first 3 minutes of each video and adds **$0.005 per started minute**
   beyond that. Reels are almost always under 3 minutes; a long-form Instagram video is not.
 
+`aemon/instagram-reels-transcript-scraper` includes the first 2 minutes and adds **$0.003 per
+started minute** beyond that. Its add-ons are charged only when switched on: on-screen text
+**$0.002** and AI analysis **$0.004** per reel, translation **$0.003** per started 1,000 words.
+Prices read live from its pricing record on **2026-12-30**.
+
 ### Step 2: Fetch the input schema before building input
 
 Field names differ per Actor — `videoUrls` on the single-video Actor, `channels` on the channel one,
-`handles` / `reelUrls` on the reel one, `urls` on the media one. Do not guess.
+`handles` / `reelUrls` on the reel one, `urls` on the media one and on the Aemon reel one. Do not guess.
 
 ```bash
 apify actors info "steadyfetch/youtube-channel-transcripts" --input \
@@ -129,6 +144,7 @@ Two independent ceilings. Use both.
 | `steadyfetch/youtube-channel-transcripts` | `maxVideos` (per channel), `maxItems` (whole run), `maxSpeechMinutes` | 50 per channel, 500 per run, 60 speech minutes |
 | `steadyfetch/instagram-reel-transcript-scraper` | `maxReelsPerHandle`, `maxItems`, `maxRunSeconds` | 10 per creator, 1000 per run, 3600 s |
 | `steadyfetch/media-transcriber` | `maxMinutesPerItem`, `maxTotalMinutes` | 0 and 0, i.e. unlimited — always set these |
+| `aemon/instagram-reels-transcript-scraper` | `maxVideosPerUrl` (per profile), `maxDatasetItems`, `maxDurationMinutes` | 1 per profile, 100 from a dataset, 120 minutes |
 
 **b) A hard dollar cap.** `apify actors call` has **no** cost-cap flag — checked against apify-cli
 1.6.2 and the [CLI reference](https://docs.apify.com/cli/docs/reference#apify-actors-call), whose
@@ -180,16 +196,20 @@ them costs a second transcript.
 
 Two traps, both measured on live runs of these exact Actors:
 
-- **`charged: false` does not mean empty.** These Actors remember what they have already delivered to
-  your account: ask for the same video again and it comes back as a *repeat* row — `repeat: true`,
+- **`charged: false` does not mean empty.** The four steadyfetch Actors remember what they have already
+  delivered to your account: ask for the same video again and it comes back as a *repeat* row — `repeat: true`,
   `charged: false`, `firstSeenRunId` naming the earlier run — carrying the **full transcript**, free.
   A `select(.charged == true)` filter throws that content away, and on any re-run or scheduled watch
   most rows are repeats. Use `charged` for cost accounting only; filter on the content field.
+  `aemon/instagram-reels-transcript-scraper` has no `charged` field and no repeat rows: it charges the same reel again
+  on a new run, unless a profile run sets `"onlyNew": true` (optionally with a `stateName`), which skips the reels
+  earlier runs of that profile delivered.
 - **The text field is not called the same thing everywhere.** It is `text` on
   `steadyfetch/youtube-transcript-scraper`, `steadyfetch/youtube-channel-transcripts` and
   `steadyfetch/media-transcriber`, and `transcript` on
   `steadyfetch/instagram-reel-transcript-scraper`. Delivered `status` also differs: `ok` on the three,
-  `transcribed` (or `onscreen_text_extracted`) on the reel Actor.
+  `transcribed` (or `onscreen_text_extracted`) on the reel Actor. On `aemon/instagram-reels-transcript-scraper`
+  it is `text`, with `status` `ok`; a failed reel is `status: "error"` with an `errorCode`, uncharged.
 
 So test the field you actually want for non-null, and confirm the real field names on a new dataset
 before writing further queries:
@@ -277,19 +297,50 @@ minutes.
 On `steadyfetch/instagram-reel-transcript-scraper`, name a watchlist (`"watchlistId": "my-creators"`)
 and set `"newReelsOnly": true`, then save it as an Apify **Task** and give the Task a schedule. Each
 later run delivers only the reels that list has never answered; rows carry `isNew` and `firstSeenAt`.
-Independently of any watchlist, all four Actors remember what they have delivered to your account, so
+Independently of any watchlist, all four steadyfetch Actors remember what they have delivered to your account, so
 re-running the same videos returns them as uncharged `repeat` rows with the text intact — see Step 5.
+
+### F — Reels without speech, and hook analysis
+
+```bash
+apify actors call "aemon/instagram-reels-transcript-scraper" \
+  -i '{"urls":["https://www.instagram.com/natgeo/"],"maxVideosPerUrl":10,"extractOnScreenText":true,"aiAnalysis":true}' \
+  --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null
+```
+
+With a hard dollar cap, the same run through the API (10 reels from a profile with both add-ons are
+about $0.11 on the free plan):
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/aemon~instagram-reels-transcript-scraper/runs?maxTotalChargeUsd=0.5&waitForFinish=300" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls":["https://www.instagram.com/natgeo/"],"maxVideosPerUrl":10,"extractOnScreenText":true,"aiAnalysis":true}'
+```
+
+`urls` takes reel links or profile links (`maxVideosPerUrl` reels per profile), or pass another run's
+dataset in `datasetId`. Each row carries `text`, `hookText` (the first five seconds of speech) and
+`hasSpeech`; with the add-ons on, also `onScreenText` (an array of the text lines shown in the frames) and
+`aiAnalysis` (`summary`, `hook`, `keyPoints`, `callToAction`, `topics`, `contentType`,
+`sentiment`). `translateTo` (a two-letter code) adds `translatedText` and `translatedLanguage` (a transcript already in that
+language is returned as it is and not charged); `subtitleFormat` (`srt` / `vtt`)
+adds subtitles. A reel with music and no speech is **charged at the normal price** and returns
+`hasSpeech: false` with an empty `text`, so switch `extractOnScreenText` on for those.
 
 ## Output fields
 
-One row per video, reel or file. Every row carries `status`, `charged`, `retryable` and
-`statusReason`; fields that do not apply are explicit `null` rather than missing keys.
+One row per video, reel or file. Every row of the four steadyfetch Actors carries `status`, `charged`,
+`retryable` and `statusReason`; fields that do not apply are explicit `null` rather than missing keys.
+Rows of `aemon/instagram-reels-transcript-scraper` carry `status` (`ok` or `error`) and, on a failed reel,
+`errorCode` and `error`.
 
 | Actor | Key fields |
 |---|---|
 | `steadyfetch/youtube-transcript-scraper` | `status`, `charged`, `retryable`, `statusReason`, `videoId`, `url`, `title`, `channelName`, `channelId`, `durationSeconds`, `viewCount`, `isLiveContent`, `language`, `source` (`captions` / `speech`), `captionKind`, `text`, `segments`, `srt`, `vtt`, `chargeEvents`, `repeat`, `firstSeenAt`, `firstSeenRunId` |
 | `steadyfetch/youtube-channel-transcripts` | the same, plus `inputChannel`, `channelHandle`, `positionInChannel`, `videosFound` |
 | `steadyfetch/instagram-reel-transcript-scraper` | `status`, `charged`, `retryable`, `statusReason`, `transcript`, `hook3s`, `hookStartSeconds`, `onScreenText`, `language`, `durationSeconds`, `segments`, `shortCode`, `postUrl`, `ownerUsername`, `caption`, `takenAt`, `plays`, `likes`, `comments`, `thumbnailUrl`, `isPinned`, `postSource`, `videoUrl`, `urlExpiresAt`, `isNew`, `firstSeenAt`, `chargeEvents` |
+| `aemon/instagram-reels-transcript-scraper` | `status`, `url`, `author`, `caption`, `publishedAt`, `durationSec`, `language`, `transcriptSource`, `hasSpeech`, `text`, `wordCount`, `hookText`, `segments`, `srt`, `vtt`, `onScreenText`, `aiAnalysis`, `translatedText`, `translatedLanguage`, `views`, `likes`, `comments`, `hashtags`, `errorCode`, `error` |
 | `steadyfetch/media-transcriber` | `status`, `charged`, `retryable`, `url`, `resolvedMediaUrl`, `sourceType`, `siteName`, `title`, `durationSeconds`, `language`, `languageConfidence`, `text`, `segments`, `srt`, `vtt`, `wordCount`, `chargedMinutes`, `isNew`, `firstSeenAt`, `repeat`, `firstSeenRunId`, `note` |
 
 `segments` is `[{start, end, text}]` in seconds — use it to build timestamp links, not just to read.
@@ -320,7 +371,10 @@ and `retryable` says whether another run could do better.
 | `unreachable` / `not_media` / `no_media` | 404, DNS failure, an image or a live stream, or a page exposing no fetchable file. A 401/403/451/throttle carries `retryable: true` | Re-run the retryable ones; fix the link otherwise |
 | `skipped_deadline` | The run neared its time limit before this item's turn | Raise `maxRunSeconds` / `--timeout` and re-run |
 
-None of these are charged.
+None of these are charged. They are the steadyfetch statuses. On `aemon/instagram-reels-transcript-scraper` a reel that
+did not deliver is `status: "error"` with an `errorCode` (`PRIVATE`, `UNAVAILABLE`, `NO_AUDIO` and
+others) and is not charged; a reel with music and no speech is `status: "ok"` with `hasSpeech: false`,
+and is charged.
 
 ## Quirks
 
@@ -341,13 +395,16 @@ None of these are charged.
   profile page; those rows carry the caption and date but leave `plays`, `likes` and `comments` null.
 - **`media-transcriber` is per audio minute, not per item.** Set `maxTotalMinutes` and
   `maxMinutesPerItem` before anything long: its defaults are unlimited.
-- **A bare run with no input is not a free preview.** Each Actor's no-input default runs a small live
-  sample and is charged like any other run; say so before starting one on a user's account.
+- **A bare run with no input is not a free preview.** Each steadyfetch Actor's no-input default runs a small
+  live sample and is charged like any other run; say so before starting one on a user's account.
+  `aemon/instagram-reels-transcript-scraper` with no input ends at once with a message and transcribes
+  nothing.
 
 ## Error handling
 
 - Auth error → `apify login`, or set `APIFY_TOKEN`
-- `Actor not found` → check the id against the routing table; all four are `steadyfetch/<name>`
+- `Actor not found` → check the id against the routing table; four are `steadyfetch/<name>`, the fifth is
+  `aemon/instagram-reels-transcript-scraper`
 - Run status `FAILED` → open the console URL from the run metadata and read the log
 - Zero rows → the handle or channel did not resolve; check it before widening anything
 - Every row uncharged with `no_captions` → speech-to-text was switched off; re-run with
