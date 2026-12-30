@@ -224,6 +224,29 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-b2b-company-lists",
+      "source": "./skills/apify-b2b-company-lists",
+      "skills": "./",
+      "description": "Build B2B company lists and firmographic cards with three Apify Actors by the same author: filter 115M+ companies by country, industry, HQ city, founding year, headcount and last funding round with a free count first (b2bsearch/company-database-search), turn a list of website domains into company cards (b2bsearch/domain-to-company), and find lookalikes of seed customers by industry, country and size (b2bsearch/lookalike-company-finder). Use when the user says build a target account list, find SaaS companies in Germany with 50-200 employees, list companies that raised a seed round this year, enrich these domains with headcount and industry, find companies like our best customers, or size a market before buying. Company records only, no people, emails or phone numbers. All three routed Actors are built by this skill's author (see Disclosure).",
+      "keywords": [
+        "company-search",
+        "firmographics",
+        "target-accounts",
+        "account-list",
+        "abm",
+        "b2b",
+        "funding",
+        "startups",
+        "lookalike-companies",
+        "domain-enrichment",
+        "crm-enrichment",
+        "market-sizing",
+        "headcount",
+        "industry"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-blocked-scrape-triage",
       "source": "./skills/apify-blocked-scrape-triage",
       "skills": "./",
@@ -650,6 +673,29 @@
         "hotel-rates",
         "revenue-management",
         "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-idealo-price-lookup",
+      "source": "./skills/apify-idealo-price-lookup",
+      "skills": "./",
+      "description": "Look up idealo shop offers by EAN/GTIN, product name, idealo product ID or idealo link on idealo.de, idealo.at, idealo.fr, idealo.it, idealo.es and idealo.co.uk with the public Apify Actor stippled_starfish/idealo-de (Idealo Scraper, latest build 2.0.5). Returns total price including shipping, shipping cost, delivery time, shop rating, payment methods and click-out links, as one row per product or one flat row per shop offer. Supports price watch (only products whose lowest total price changed) and cross-country comparison on the six markets. Use when the user asks for idealo prices, an idealo scraper, EAN or barcode price lookup on idealo, idealo shop offers, an idealo price watch or price-drop alert, or where a product is cheapest in Germany, Austria, France, Italy, Spain or the UK.",
+      "keywords": [
+        "idealo",
+        "price-comparison",
+        "ean",
+        "gtin",
+        "barcode",
+        "price-watch",
+        "shop-offers",
+        "ecommerce",
+        "germany",
+        "france",
+        "spain",
+        "italy",
+        "austria",
+        "uk"
       ],
       "category": "data-extraction"
     },
@@ -1424,6 +1470,29 @@
         "creator-research",
         "date-range",
         "public-data"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-tradeindia-supplier-leads-scraper",
+      "source": "./skills/apify-tradeindia-supplier-leads-scraper",
+      "skills": "./",
+      "description": "Find Indian B2B suppliers, products, published prices and MOQs on TradeIndia with the Apify Actor redomic/tradeindia-supplier-leads-scraper. Search product keywords to get one row per listing (company, product, city/state, price and currency, unit, MOQ, badges, URL), switch to suppliers mode for one row per company with price/MOQ ranges and profile URL, use detail mode for GSTIN, business address, website, year established and turnover band, or monitor a keyword for price, currency, MOQ, stock and badge changes. Search mode also supports onlyNewSinceLastRun. Returns flat rows with productScore, trustStamp, tiVerified, isManufacturer/isExporter, paymentTerms, supplyAbility, deliveryTime and changeType. Use when the user asks for TradeIndia suppliers/leads, Indian manufacturer prices, MOQ research, sourcing lists or supplier price alerts. Pay $3 per 1,000 rows ($0.003/result), monitor charges only new/changed rows, unchanged/removed/status rows free.",
+      "keywords": [
+        "tradeindia",
+        "indian suppliers",
+        "supplier leads",
+        "b2b sourcing",
+        "manufacturers india",
+        "exporters",
+        "product prices",
+        "moq",
+        "wholesale prices",
+        "procurement",
+        "supplier list",
+        "price monitor",
+        "gstin",
+        "india sourcing"
       ],
       "category": "data-extraction"
     },
