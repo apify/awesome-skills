@@ -533,6 +533,19 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-electrical-tender-intelligence",
+      "source": "./skills/apify-electrical-tender-intelligence",
+      "skills": "./",
+      "description": "Energy-sector procurement feed for EU TED and UK Find a Tender: find electrical substation, transformer, HV cable, solar PV, BESS, EV charging, and EPC utility bids. Use when asked to shortlist energy tenders, monitor deadlines, or export electrical procurement notices; does not cover non-EU/UK portals.",
+      "keywords": [
+        "electrical substation tenders",
+        "transformer procurement",
+        "EPC utility bids",
+        "solar PV BESS tenders"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-find-similar-jobs",
       "source": "./skills/apify-find-similar-jobs",
       "skills": "./",
@@ -761,6 +774,31 @@
         "shares",
         "benchmarks",
         "short-form video"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-internet-archive-wayback",
+      "source": "./skills/apify-internet-archive-wayback",
+      "skills": "./",
+      "description": "Search archive.org and the Wayback Machine for OSINT, journalism, and research with one Apify Actor (bakos_bence/internet-archive). Route plain-language asks into library search, item metadata, per-file download lists, CDX snapshot history, or closest-snapshot lookups — including collection: filters, mediaType, date windows, matchType, and snapshotOf:url@YYYYMMDD. Use when the user says Wayback Machine, Internet Archive, archive.org, find a historical snapshot of this URL, what did this page look like in 2015, OSINT robots.txt history, CDX for a domain, list files in an archive.org item, search NASA collection on archive.org, get the closest archived copy, or scrape Wayback captures. Official public Archive/Wayback APIs, no login. The routed Actor is built by this skill's author (see Disclosure).",
+      "keywords": [
+        "internet-archive",
+        "archive.org",
+        "wayback-machine",
+        "wayback",
+        "cdx",
+        "osint",
+        "journalism",
+        "historical-snapshot",
+        "snapshot-history",
+        "robots.txt",
+        "collection-search",
+        "metadata",
+        "file-list",
+        "closest-snapshot",
+        "web-archive",
+        "research"
       ],
       "category": "data-extraction"
     },
@@ -1512,6 +1550,19 @@
         "newsjacking",
         "trend brief",
         "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-us-power-fleet-monitor",
+      "source": "./skills/apify-us-power-fleet-monitor",
+      "skills": "./",
+      "description": "Analyze EIA-860M US power plant capacity changes and utility-scale generator retirements. Use when asked to monitor Texas generator additions, compare monthly fleet capacity, or export power plant changes; does not retrieve grid interconnection queue records.",
+      "keywords": [
+        "EIA-860M",
+        "US power plant capacity",
+        "utility-scale generator retirements",
+        "capacity changes"
       ],
       "category": "data-extraction"
     },
