@@ -49,7 +49,7 @@ Out of scope (the boundary):
 2. Read `balance_check` on every row: `ok` means the amount and the previous balance add up to this balance, `mismatch` means they do not, and `null` means the row could not be checked.
 3. Check the whole statement too: opening balance plus all transactions must equal the closing balance.
 4. List every `mismatch` with `file_name`, `page` and `row`, and ask the user to compare it with the PDF. Never correct an amount yourself.
-5. Columns without a readable header are named `col_1`, `col_2` and so on. Ask the user what they contain if it is not obvious.
+5. Columns without a readable header are named `col_1`, `col_2` and so on. Ask the user what they contain if it is not obvious. Column names over two lines are joined when the second line clearly names the columns. Check the first row before you use the names: if it holds words where the other rows hold numbers, it is a second header line, not data.
 
 ## Actor routing
 
