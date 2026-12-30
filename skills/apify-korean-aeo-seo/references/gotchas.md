@@ -2,10 +2,10 @@
 
 ## Live Pricing & Cost Control
 
-Check the Actor's **Pricing** tab on Apify Store (<https://apify.com/ydududu/naver-seo-aeo-tracker>) or live metadata from `apify actors info` before quoting exact totals, as tier pricing can change with notice.
+As of December 2026, `keyword-tracked` is billed at `$0.004` per verified `status == "ok"` keyword on the Free plan (`$0.0036` Bronze, `$0.0032` Silver, `$0.0028` Gold+; e.g., 50 keywords = `$0.20` on Free). Check the Actor's **Pricing** tab on Apify Store (<https://apify.com/ydududu/naver-seo-aeo-tracker>) or live metadata from `apify actors info` before quoting exact totals, as tier pricing can change with notice.
 
 - Billed event is `keyword-tracked`, once per verified `status == "ok"` keyword.
-- `apify-actor-start` and blocked/CAPTCHA/HTTP-error rows are unbilled.
+- `apify-actor-start` and blocked/CAPTCHA/HTTP-error rows are unbilled (`$0`).
 - Expected count equals `len(keywords)`. Setting `includeAiSummaryText: false` trims output size for tight LLM contexts, **but does not reduce event count or unit price**.
 - Default `proxyConfiguration: {"useApifyProxy": false}` runs on Apify Cloud AWS with zero proxy bandwidth cost. Enabling a Korean proxy (`apifyProxyCountry: "KR"`) adds Apify Proxy bandwidth charges on top of PPE.
 
