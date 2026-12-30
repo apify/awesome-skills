@@ -138,9 +138,9 @@ Two independent ceilings. Use both.
 
 | Actor | Cap fields | Defaults |
 |---|---|---|
-| `steadyfetch/youtube-transcript-scraper` | `maxItems`, `maxSpeechMinutes` | 100 videos, 60 speech minutes |
+| `steadyfetch/youtube-transcript-scraper` | `maxItems`, `maxSpeechMinutes` | 500 videos, 240 speech minutes |
 | `steadyfetch/youtube-channel-transcripts` | `maxVideos` (per channel), `maxItems` (whole run), `maxSpeechMinutes` | 50 per channel, 500 per run, 60 speech minutes |
-| `steadyfetch/instagram-reel-transcript-scraper` | `maxReelsPerHandle`, `maxItems`, `maxRunSeconds` | 10 per creator, 1000 per run, 3600 s |
+| `steadyfetch/instagram-reel-transcript-scraper` | `maxReelsPerHandle`, `maxItems`, `maxRunSeconds` | 10 per creator, 1000 per run, 7200 s |
 | `steadyfetch/media-transcriber` | `maxMinutesPerItem`, `maxTotalMinutes` | 0 and 0, i.e. unlimited — always set these |
 
 **b) A hard dollar cap.** `apify actors call` has **no** cost-cap flag — checked against apify-cli
