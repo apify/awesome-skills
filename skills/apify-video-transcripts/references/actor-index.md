@@ -51,23 +51,26 @@ dedicated Actor and are pointed there rather than half-handled here.
 
 ## Prices
 
-This file quotes no prices, because they change. All four Actors are `PAY_PER_EVENT` and charge
-only on delivery; platform usage is included in the event price.
+These are the prices on **30 December 2026**. "Top plans" are Gold and above; Bronze and Silver prices are
+within the range shown. All four are `PAY_PER_EVENT` and charge only on delivery; platform usage is
+included in the event price.
 
-| Actor | Charged event |
-|---|---|
-| `steadyfetch/youtube-transcript-scraper` | per delivered transcript |
-| `steadyfetch/youtube-transcript-scraper` | per speech-to-text minute (only when a video has no captions) |
-| `steadyfetch/youtube-channel-transcripts` | per delivered transcript |
-| `steadyfetch/youtube-channel-transcripts` | per speech-to-text minute (only when a video has no captions) |
-| `steadyfetch/instagram-reel-transcript-scraper` | per delivered reel (first 3 minutes included) |
-| `steadyfetch/instagram-reel-transcript-scraper` | per started minute beyond 3 |
-| `steadyfetch/media-transcriber` | per transcribed audio minute |
+| Actor | Event | Free plan | Top plans |
+|---|---|---|---|
+| `steadyfetch/youtube-transcript-scraper` | per delivered transcript | $0.005 | $0.00225 |
+| `steadyfetch/youtube-transcript-scraper` | per speech-to-text minute (only when a video has no captions) | $0.008 | $0.008 |
+| `steadyfetch/youtube-channel-transcripts` | per delivered transcript | $0.005 | $0.0024 |
+| `steadyfetch/youtube-channel-transcripts` | per speech-to-text minute (only when a video has no captions) | $0.008 | $0.008 |
+| `steadyfetch/instagram-reel-transcript-scraper` | per delivered reel (first 3 minutes included) | $0.015 | $0.01 |
+| `steadyfetch/instagram-reel-transcript-scraper` | per started minute beyond 3 | $0.005 | $0.005 |
+| `steadyfetch/instagram-reel-transcript-scraper` | `image-text`, per photo post whose words are read (a photo post link in `reelUrls` turns it on) | $0.035 | $0.025 |
+| `steadyfetch/instagram-reel-transcript-scraper` | `video-description`, per reel described (only with `"describeVideo": true`) | $0.03 | $0.02 |
+| `steadyfetch/media-transcriber` | per transcribed audio minute | $0.012 | $0.012 |
 
-A run can be given a maximum total charge (`maxTotalChargeUsd`, Step 3 of `SKILL.md`). The live price
-is on each Actor's Pricing tab on the Apify Store and in the Actor's details, which you can read before
-a run. A record whose `startedAt` is still in the future is a published change that has not taken effect
-yet, so this command keeps only the records already in effect:
+`steadyfetch/media-transcriber` has cost **$0.012** per audio minute since **22 December 2026**; this file used to
+say $0.003. Prices change, and this command gives the live price, so run it before quoting one to a user.
+It keeps only the records already in effect: one whose `startedAt` is still in the future is a published
+change that has not taken effect yet.
 
 ```bash
 apify actors info "steadyfetch/instagram-reel-transcript-scraper" \
