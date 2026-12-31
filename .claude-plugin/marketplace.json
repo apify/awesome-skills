@@ -335,6 +335,35 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-career-site-job-search",
+      "source": "./skills/apify-career-site-job-search",
+      "skills": "./",
+      "description": "Search open jobs on employers' own career sites, across thousands of companies at once and without a company list. Filter by role, place, posting date, stated pay and remote, and get one row per job with the link to the employer's own posting, not a job-board copy. Uses one nightly index of Workday, Oracle, SAP SuccessFactors, ADP, Greenhouse, Lever, Ashby, Workable and other career systems, counts the matches for free before anything is paid, and can send only new jobs on a daily schedule. Use when the user wants a job search on company sites or direct from employers: 'find data engineer jobs in Germany on company career sites', 'search employers directly, not LinkedIn or Indeed', 'nurse jobs in Texas that state the pay, with the original posting link', 'new remote product designer jobs from company career pages every morning'. Not for jobs at employers the user names, a general search of LinkedIn, Indeed and other job boards, or applying to jobs.",
+      "keywords": [
+        "job-search",
+        "jobs",
+        "job-postings",
+        "career-sites",
+        "careers-pages",
+        "company-jobs",
+        "direct-employer-jobs",
+        "ats",
+        "workday",
+        "oracle-recruiting",
+        "successfactors",
+        "greenhouse",
+        "lever",
+        "ashby",
+        "remote-jobs",
+        "salary",
+        "new-jobs",
+        "job-alerts",
+        "recruiting",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-citation-verification",
       "source": "./skills/apify-citation-verification",
       "skills": "./",
@@ -1742,6 +1771,21 @@
         "creator-research",
         "date-range",
         "public-data"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-thumbtack-reviews",
+      "source": "./skills/apify-thumbtack-reviews",
+      "skills": "./",
+      "description": "Collect the public reviews of a Thumbtack pro through the Apify Actor carabain-digital/thumbtack-reviews: star rating, review text, date and the pro's reply, as JSON or CSV. Use when the user asks to export Thumbtack reviews, monitor a pro for new reviews, find low ratings without a reply, or compare named pros. Not for finding pros, prices or contact details, or for other review sites. Paid Actor, built and owned by the author of this skill.",
+      "keywords": [
+        "thumbtack reviews",
+        "thumbtack scraper",
+        "review monitoring",
+        "home services",
+        "local pros",
+        "reputation"
       ],
       "category": "data-extraction"
     },
