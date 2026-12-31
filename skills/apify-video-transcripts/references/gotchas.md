@@ -12,8 +12,8 @@ working run look broken.
 - **`steadyfetch/media-transcriber` defaults to unlimited minutes** (`maxTotalMinutes: 0`,
   `maxMinutesPerItem: 0`) and is priced per audio minute. Set both before running anything long; a
   60-minute podcast is 60 charged minutes.
-- **Speech-to-text is the variable cost on YouTube.** $0.008 per started minute, charged only when a
-  video has no usable captions. `maxSpeechMinutes` (default 60) is the cap; `enableSpeechFallback:
+- **Speech-to-text is the variable cost on YouTube.** $0.008 per started minute (30 December 2026), charged only when a
+  video has no usable captions. `maxSpeechMinutes` (default 240 on the single-video Actor, 60 on the channel one) is the cap; `enableSpeechFallback:
   false` removes the cost entirely at the price of returning nothing for uncaptioned videos.
 - **A bare run with no input is not a free preview.** Each Actor's default input runs a small live
   sample and is charged like any other run.

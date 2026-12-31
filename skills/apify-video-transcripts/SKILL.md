@@ -86,16 +86,22 @@ Task Progress:
 |---|---|---|---|
 | One or more YouTube videos, Shorts or finished live VODs | `steadyfetch/youtube-transcript-scraper` | `videoUrls` (URLs or bare video IDs) | $0.005 free plan → $0.00225 top plans, per transcript |
 | A whole YouTube channel — handle, URL or channel ID | `steadyfetch/youtube-channel-transcripts` | `channels` | $0.005 free plan → $0.0024 top plans, per transcript |
-| A creator's Instagram reels, or reel links | `steadyfetch/instagram-reel-transcript-scraper` | `handles`, or `reelUrls` | $0.015 free plan → $0.0075 top plans, per reel |
-| A podcast episode, a Loom, a Twitch VOD, an Archive.org item, or a direct media file link | `steadyfetch/media-transcriber` | `urls` | $0.003 per transcribed audio minute, every plan |
+| A creator's Instagram reels, or reel links | `steadyfetch/instagram-reel-transcript-scraper` | `handles`, or `reelUrls` | $0.015 free plan → $0.01 top plans, per reel |
+| A podcast episode, a Loom, a Twitch VOD, an Archive.org item, or a direct media file link | `steadyfetch/media-transcriber` | `urls` | $0.012 per transcribed audio minute, every plan |
 
 All four are `PAY_PER_EVENT` and charge **only on delivery** — a video with no speech, a dead link or
 a blocked fetch returns a row that costs nothing. Platform usage is included in the event price: no
 start fee, no separate compute bill, no third-party speech API key to bring.
 
-Prices read live from each Actor's pricing record on **2026-09-11**. Re-read before quoting them to a
-user (`apify actors info "<actor-id>" --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '.pricingInfos[-1]'`); the reel Actor
-has carried $0.0075 on its paid plans since **2026-09-15**.
+These are the prices on **30 December 2026**. "Top plans" are Gold and above; Bronze and Silver prices are
+within the range shown. Prices change, and this command gives the live price, so run it before quoting one
+to a user (`apify actors info "<actor-id>" --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '[.pricingInfos[] | select(.startedAt <= (now | todate))] | last'`).
+A record whose `startedAt` is still in the future is a published change that has not taken effect yet —
+never quote it as today's price.
+
+**One price is four times what this file used to say:** `steadyfetch/media-transcriber` has cost
+$0.012 per audio minute since 22 December 2026, not $0.003. A 60-minute podcast is
+$0.72, not $0.18.
 
 Two surcharges, both per started minute and both easy to predict:
 
@@ -103,6 +109,13 @@ Two surcharges, both per started minute and both easy to predict:
   captions. A captioned video never triggers it — check `source` on the row (`captions` or `speech`).
 - The reel Actor includes the first 3 minutes of each video and adds **$0.005 per started minute**
   beyond that. Reels are almost always under 3 minutes; a long-form Instagram video is not.
+
+The reel Actor has two more charged events. A plain run over a creator's reels meets neither:
+
+- `image-text` — $0.035 free plan → $0.025 top plans, once per photo post whose words are read. There is
+  no switch: a link in `reelUrls` to a photo post or an all-photo carousel turns it on.
+- `video-description` — $0.03 free plan → $0.02 top plans, per reel described, on top of its transcript.
+  Only `"describeVideo": true` turns it on; the default is `false`.
 
 ### Step 2: Fetch the input schema before building input
 
@@ -125,9 +138,9 @@ Two independent ceilings. Use both.
 
 | Actor | Cap fields | Defaults |
 |---|---|---|
-| `steadyfetch/youtube-transcript-scraper` | `maxItems`, `maxSpeechMinutes` | 100 videos, 60 speech minutes |
+| `steadyfetch/youtube-transcript-scraper` | `maxItems`, `maxSpeechMinutes` | 500 videos, 240 speech minutes |
 | `steadyfetch/youtube-channel-transcripts` | `maxVideos` (per channel), `maxItems` (whole run), `maxSpeechMinutes` | 50 per channel, 500 per run, 60 speech minutes |
-| `steadyfetch/instagram-reel-transcript-scraper` | `maxReelsPerHandle`, `maxItems`, `maxRunSeconds` | 10 per creator, 1000 per run, 3600 s |
+| `steadyfetch/instagram-reel-transcript-scraper` | `maxReelsPerHandle`, `maxItems`, `maxRunSeconds` | 10 per creator, 1000 per run, 7200 s |
 | `steadyfetch/media-transcriber` | `maxMinutesPerItem`, `maxTotalMinutes` | 0 and 0, i.e. unlimited — always set these |
 
 **b) A hard dollar cap.** `apify actors call` has **no** cost-cap flag — checked against apify-cli
@@ -147,8 +160,8 @@ curl -sS -X POST \
 
 Thresholds to apply on the user's behalf: estimate before running, warn above **$5**, ask for explicit
 confirmation above **$20**, and always present the number as an estimate. A 500-video channel is
-~$0.60–$2.50 depending on plan if the videos are captioned, and materially more if they are not —
-which is why `maxSpeechMinutes` exists.
+~$1.20–$2.50 depending on plan if the videos are captioned, and materially more if they are not —
+which is why `maxSpeechMinutes` exists. 20 reels of up to 3 minutes are ~$0.20–$0.30.
 
 ### Step 4: Run, then fetch the dataset
 

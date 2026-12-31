@@ -51,8 +51,9 @@ dedicated Actor and are pointed there rather than half-handled here.
 
 ## Prices
 
-Read live from each Actor's pricing record on **2026-09-11**. All four are `PAY_PER_EVENT` and charge
-only on delivery; platform usage is included in the event price.
+These are the prices on **30 December 2026**. "Top plans" are Gold and above; Bronze and Silver prices are
+within the range shown. All four are `PAY_PER_EVENT` and charge only on delivery; platform usage is
+included in the event price.
 
 | Actor | Event | Free plan | Top plans |
 |---|---|---|---|
@@ -60,14 +61,18 @@ only on delivery; platform usage is included in the event price.
 | `steadyfetch/youtube-transcript-scraper` | per speech-to-text minute (only when a video has no captions) | $0.008 | $0.008 |
 | `steadyfetch/youtube-channel-transcripts` | per delivered transcript | $0.005 | $0.0024 |
 | `steadyfetch/youtube-channel-transcripts` | per speech-to-text minute (only when a video has no captions) | $0.008 | $0.008 |
-| `steadyfetch/instagram-reel-transcript-scraper` | per delivered reel (first 3 minutes included) | $0.015 | $0.0075 |
+| `steadyfetch/instagram-reel-transcript-scraper` | per delivered reel (first 3 minutes included) | $0.015 | $0.01 |
 | `steadyfetch/instagram-reel-transcript-scraper` | per started minute beyond 3 | $0.005 | $0.005 |
-| `steadyfetch/media-transcriber` | per transcribed audio minute | $0.003 | $0.003 |
+| `steadyfetch/instagram-reel-transcript-scraper` | `image-text`, per photo post whose words are read (a photo post link in `reelUrls` turns it on) | $0.035 | $0.025 |
+| `steadyfetch/instagram-reel-transcript-scraper` | `video-description`, per reel described (only with `"describeVideo": true`) | $0.03 | $0.02 |
+| `steadyfetch/media-transcriber` | per transcribed audio minute | $0.012 | $0.012 |
 
-The reel Actor's paid-plan price has been **$0.0075** since **2026-09-15**.
-Re-read before quoting any of these to a user:
+`steadyfetch/media-transcriber` has cost **$0.012** per audio minute since **22 December 2026**; this file used to
+say $0.003. Prices change, and this command gives the live price, so run it before quoting one to a user.
+It keeps only the records already in effect: one whose `startedAt` is still in the future is a published
+change that has not taken effect yet.
 
 ```bash
 apify actors info "steadyfetch/instagram-reel-transcript-scraper" \
-  --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '.pricingInfos[-1]'
+  --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null | jq '[.pricingInfos[] | select(.startedAt <= (now | todate))] | last'
 ```
