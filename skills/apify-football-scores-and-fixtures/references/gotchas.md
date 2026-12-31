@@ -32,7 +32,9 @@ agree.
 - **Plan for every query to be charged.** The README says each query is charged up front. It
   doesn't say whether queries are skipped once `maxItems` stops the run, so count them all.
 - **REST API:** also pass `maxTotalChargeUsd` as a hard stop. The README says the Actor checks every
-  query and item against the run's charge budget before spending it, and stops cleanly.
+  query and item against the run's charge budget before spending it, and stops cleanly. Set it at
+  least as high as the ceiling above: queries are charged before items are stored, so a tight cap can
+  be spent on queries alone and leave 0 items with the status `SUCCEEDED`.
 - **Apify CLI:** it has no charge-limit flag, so the days or teams in the input and `maxItems` are
   your caps.
 - **Memory:** leave it at the default, because the start event is charged per GB.
@@ -65,9 +67,9 @@ agree.
     documented. Use one of them, or check the result.
 11. **A run is a snapshot.** Live statuses and scores are as of the run. Run it again, or schedule
     it, to refresh them.
-12. **Undocumented keys.** The score fields, the in-progress `status` value and the fields of the
-    squad, results and upcoming views aren't named in the README or the dataset schema. Read them
-    off the first items.
+12. **Undocumented keys.** The in-progress `status` value and the fields of the squad, results and
+    upcoming views aren't named in the README or the dataset schema. Read them off the first items.
+    The score keys are in [output-fields.md](output-fields.md).
 13. **Time zones.** `startTime` is ISO 8601, and UTC in the samples. Which calendar day "today"
     means for `todayMatches` isn't documented; `inputSource` shows the date that was queried.
 14. **`customMapFunction` must not filter.** Filter the items after you fetch them.
@@ -86,4 +88,5 @@ agree.
 | HTTP 401 or 403 | The token is missing or wrong | Run `apify login`, or export `APIFY_TOKEN`. |
 | HTTP 408 from run-sync | The run took longer than 300 seconds | Run it asynchronously and poll. |
 | Run status `TIMED-OUT` | The Actor's default run timeout is 300 seconds (checked on 2026-12-10) | Split the days or teams over several runs, or pass a longer `timeout` to the REST call. |
+| 0 items, status SUCCEEDED, queries charged | `maxTotalChargeUsd` was below the cost ceiling | Raise it to at least the ceiling, with the user's consent. |
 | Run ended at the budget | It reached `maxTotalChargeUsd` | Raise the limit with the user's consent, or narrow the input. |

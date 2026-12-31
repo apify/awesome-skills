@@ -140,15 +140,16 @@ is 300 seconds (checked on 2026-12-10).
 Fetch the items. Answer the user's actual question before offering the raw data:
 
 - for today's matches or results: the matches grouped by `competitionName` and ordered by
-  `startTime`, each with both teams, its `status` and, once it has kicked off, its score;
+  `startTime`, each with both teams, its `status` and, once it has kicked off, its score
+  (`homeScore` and `awayScore`);
 - when the run happened, because live statuses and scores are a snapshot of that moment;
 - kickoff times in the user's time zone (`startTime` is ISO 8601, in UTC in the samples);
 - for a team: the upcoming fixtures (`team:upcoming`), the past results (`team:results`) or the
   squad (`team:squad`), whichever was asked;
 - each `noResults` item as "no data for that day or view", not as an error.
 
-The score keys and the fields of the squad, results and upcoming views aren't documented, so read
-them off the first items before you rely on them. If the run stored exactly `maxItems` items, say
+The fields of the squad, results and upcoming views aren't documented, so read them off the first
+items before you rely on them. If the run stored exactly `maxItems` items, say
 the data may be cut short.
 
 Then offer the full dataset as JSON or CSV. For field meanings and sample items, see
@@ -171,12 +172,13 @@ up a schedule or the Apify MCP server only when the user asks for it.
 
 ## Calling the Actor
 
-### Option A: Apify CLI 1.5.0 or later (`npm install -g apify-cli`)
+### Option A: Apify CLI 1.6.3 or later (`npm install -g apify-cli`)
 
     apify actors call batscrape/followscores-scraper --input-file input.json \
       --json --user-agent apify-awesome-skills/apify-football-scores-and-fixtures 2>/dev/null
 
-The JSON it prints describes the run. Check `status`, take `defaultDatasetId` and fetch the items:
+The JSON it prints describes the run. Check `run.status`, take the dataset ID from
+`storage.defaultDatasetId` and fetch the items:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-football-scores-and-fixtures 2>/dev/null
@@ -194,7 +196,8 @@ when the run may outlast the 300-second default. Then poll
       -H "User-Agent: apify-awesome-skills/apify-football-scores-and-fixtures" --data @input.json
 
 `maxTotalChargeUsd` stops the run once it reaches that cost, so set it to the estimate the user
-agreed to. The Actor checks each query and item against it before spending, and stops cleanly. The
+agreed to, and never below the formula in step 3: a tighter cap can pay for the queries and store
+nothing. The Actor checks each query and item against it before spending, and stops cleanly. The
 synchronous call waits up to 300 seconds. For a longer run:
 
 1. Start it with `POST https://api.apify.com/v2/actors/batscrape~followscores-scraper/runs?maxTotalChargeUsd=…&timeout=…`,
@@ -216,8 +219,12 @@ or the `Authorization: Bearer <APIFY_TOKEN>` header. The same input and caps app
   least one team in `teams`.
 - **The wrong club or league:** a league ID went into a team field, or the reverse.
 - **Fewer items than expected and no error:** the run reached `maxItems` or its charge budget.
+- **0 items, status `SUCCEEDED`, and the queries were charged:** `maxTotalChargeUsd` was too tight.
+  The queries are charged first, so they can use up the budget before anything is stored. Set the cap
+  at least as high as the formula in step 3 gives.
 - **The CLI prints nothing:** `2>/dev/null` hides its errors, so rerun the command without it to
-  see them. A CLI older than 1.5.0 rejects `--user-agent`: update it with
+  see them. A CLI older than 1.5.0 rejects `--user-agent`, and one older than 1.6.3 prints `status`
+  and `defaultDatasetId` without the `run` and `storage` levels. Update it with
   `npm install -g apify-cli@latest`.
 - For more symptoms and fixes, see [references/gotchas.md](references/gotchas.md).
 

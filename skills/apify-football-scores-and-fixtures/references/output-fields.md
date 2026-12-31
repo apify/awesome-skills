@@ -1,7 +1,8 @@
 # Output: one item per match, or a team's summary, squad, results and upcoming fixtures
 
 Field names come from the Actor's dataset schema and README in its default build, 0.0.26, checked
-on 2026-12-10. Every item carries `queryType` and `inputSource`. Everything else is the source data,
+on 2026-12-10. The score, red card, clock and TV fields were read off a date-range run of build
+0.0.27 on 2026-12-31. Every item carries `queryType` and `inputSource`. Everything else is the source data,
 unchanged, so the fields differ by query.
 
 | Field | Meaning |
@@ -14,7 +15,10 @@ unchanged, so the fields differ by query.
 | `homeTeamID`, `homeTeamName`, `awayTeamID`, `awayTeamName` | Both teams' IDs and names. |
 | `status` | `not_started`, in progress or `ended`. The value for a match in progress isn't documented. |
 | `startTime` | The kickoff time, in ISO 8601. |
-| Score fields | Present once a match has kicked off. Their keys aren't documented, so read them off the items. |
+| `homeScore`, `awayScore` | The goals of each side, as numbers. Read them together with `status`. |
+| `homeRedCards`, `awayRedCards` | The red cards of each side, as numbers. |
+| `displayClock` | The match clock flag. It was `false` on every ended match we read, so don't report it as a minute. |
+| `tvSchedules` | The TV channels per country: a `country` code and `tvChannels`, each with an `id` and a `name`. |
 | `teamID`, `teamFullName`, `teamName`, `countryName` | On `team:summary` items: the team's ID, full name, short name and country. |
 | Other team views | `team:squad`, `team:results` and `team:upcoming` items carry fields that vary by view and aren't documented. Inspect the first items. |
 
@@ -44,7 +48,7 @@ The README doesn't settle how many items one team produces, so don't promise a c
 }
 ```
 
-## Example: date-range result (made-up values, score fields left out)
+## Example: date-range result (made-up values, trimmed)
 
 ```json
 {
@@ -59,6 +63,11 @@ The README doesn't settle how many items one team produces, so don't promise a c
   "awayTeamName": "Example Athletic",
   "status": "ended",
   "startTime": "2026-12-05T20:00:00Z",
+  "homeScore": 2,
+  "awayScore": 1,
+  "homeRedCards": 0,
+  "awayRedCards": 0,
+  "displayClock": false,
   "queryType": "dateRangeResults",
   "inputSource": "2026-12-05"
 }
@@ -86,8 +95,8 @@ The README doesn't settle how many items one team produces, so don't promise a c
 ## Numbers worth deriving
 
 - **Scoreboard:** matches per `competitionName` and per `status`, and the kickoffs still to come.
-- **Results digest:** matches per day (`inputSource`) and per competition. Check the score keys on
-  the first items before you summarise scores.
+- **Results digest:** matches per day (`inputSource`) and per competition. Take the
+  scores from `homeScore` and `awayScore`.
 - **A team's next match:** the earliest kickoff among its `team:upcoming` items. Check which field
   holds the kickoff first.
 - **Coverage check:** the `noResults` items, which show the days or views that came back empty.
