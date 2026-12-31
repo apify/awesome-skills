@@ -42,6 +42,32 @@ depend on whether the uploader turned captions on. On the four steadyfetch Actor
 nothing spoken comes back as an honest uncharged row rather than as invented text; `aemon/instagram-reels-transcript-scraper`
 returns it as `hasSpeech: false` with an empty `text`, at the normal price (Recipe F).
 
+## Apify's own YouTube Actors
+
+Apify maintains two Actors that also return YouTube text. For YouTube, tell the user about both options
+and let them choose:
+
+| The user has… | Actor | Tier | Price (31 December 2026) |
+|---|---|---|---|
+| A list of YouTube videos or Shorts | `streamers/youtube-transcript-extractor` | apify | $0.004 per video on the free plan, $0.0024 on Gold and above |
+| A YouTube playlist, channel or search, with video details and subtitles in the same row | `streamers/youtube-scraper` | apify | the same |
+
+- **Take Apify's Actors** for existing captions, for playlists, or when views, likes and descriptions are needed too.
+- **Take the `steadyfetch/*` Actors** when many videos have no captions. Speech-to-text costs $0.008 per
+  minute there and $0.048 per minute here ($0.027 on Gold and above). They also return SRT, VTT and plain text in one row.
+
+`transcriptionAndSubtitle` decides what you get. Always set it: `streamers/youtube-scraper` returns no text
+without it. `ALWAYS_SUBTITLES` reads captions only, and `TRANSCRIPTION_AS_FALLBACK` adds speech-to-text when there are none:
+
+```bash
+apify actors call "streamers/youtube-scraper" \
+  -i '{"startUrls":[{"url":"PLAYLIST_URL"}],"maxResults":10,"transcriptionAndSubtitle":"ALWAYS_SUBTITLES","subtitlesLanguage":"en","subtitlesFormat":"plaintext"}' \
+  --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null
+```
+
+Read `subtitles[]` on each row: `language`, `type` (`auto_generated` or made by a person) and the text under
+the name of the format, here `plaintext`. The rest of this skill describes the `steadyfetch/*` Actors.
+
 ## Example prompts
 
 Prompts this skill handles:

@@ -269,6 +269,30 @@
       "category": "actor-development"
     },
     {
+      "name": "apify-bluesky-monitoring",
+      "source": "./skills/apify-bluesky-monitoring",
+      "skills": "./",
+      "description": "Follow a brand, person or topic on Bluesky: search public posts by keyword, hashtag or linked domain inside a real date window, read the replies and quotes under a post, see who engages with it, and get only new posts on a schedule. Use when the user says \"what are people saying about X on Bluesky\", \"Bluesky posts that link to our site\", \"replies under this bsky.app post\", \"who liked or reposted this Bluesky post\", \"find Bluesky accounts about X\", \"export the members of this starter pack\", or \"watch Bluesky for our brand every day\". No Bluesky login, app password or API key. Out of scope: posting, following or messaging, accounts that hide from logged-out visitors, and other networks such as X, Threads or Mastodon.",
+      "keywords": [
+        "bluesky",
+        "bsky",
+        "at-protocol",
+        "bluesky-search",
+        "bluesky-replies",
+        "bluesky-followers",
+        "starter-packs",
+        "social-listening",
+        "brand-monitoring",
+        "sentiment",
+        "hashtag",
+        "community-research",
+        "audience-research",
+        "domain-mentions",
+        "public-data"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-booking-host-leads",
       "source": "./skills/apify-booking-host-leads",
       "skills": "./",
@@ -307,6 +331,35 @@
         "icp",
         "scheduled-pipeline",
         "b2b"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-career-site-job-search",
+      "source": "./skills/apify-career-site-job-search",
+      "skills": "./",
+      "description": "Search open jobs on employers' own career sites, across thousands of companies at once and without a company list. Filter by role, place, posting date, stated pay and remote, and get one row per job with the link to the employer's own posting, not a job-board copy. Uses one nightly index of Workday, Oracle, SAP SuccessFactors, ADP, Greenhouse, Lever, Ashby, Workable and other career systems, counts the matches for free before anything is paid, and can send only new jobs on a daily schedule. Use when the user wants a job search on company sites or direct from employers: 'find data engineer jobs in Germany on company career sites', 'search employers directly, not LinkedIn or Indeed', 'nurse jobs in Texas that state the pay, with the original posting link', 'new remote product designer jobs from company career pages every morning'. Not for jobs at employers the user names, a general search of LinkedIn, Indeed and other job boards, or applying to jobs.",
+      "keywords": [
+        "job-search",
+        "jobs",
+        "job-postings",
+        "career-sites",
+        "careers-pages",
+        "company-jobs",
+        "direct-employer-jobs",
+        "ats",
+        "workday",
+        "oracle-recruiting",
+        "successfactors",
+        "greenhouse",
+        "lever",
+        "ashby",
+        "remote-jobs",
+        "salary",
+        "new-jobs",
+        "job-alerts",
+        "recruiting",
+        "apify"
       ],
       "category": "data-extraction"
     },
@@ -360,6 +413,28 @@
       "category": "lead-generation"
     },
     {
+      "name": "apify-companies-hiring-now",
+      "source": "./skills/apify-companies-hiring-now",
+      "skills": "./",
+      "description": "Find companies that are hiring for a role or in a place right now, without a company list, and turn them into a short call list with a reason to write to each one. One run of spiliosdimakopoulos/companies-hiring-now returns one row per company from about 9,000 Greenhouse, Ashby and Workable career boards: matching open jobs, all open jobs, how many were posted, opened and closed in 7 and 30 days, places, functions and the newest postings with links. Use when the user asks which companies are hiring security engineers, who is building a sales team in London, for startups hiring remote engineers, for hiring signals or hiring intent for outbound, for prospects that recruit for a role this week, or for a weekly list of companies not seen before. Not for a list of accounts the user already has on other systems, and not for job seekers who want postings.",
+      "keywords": [
+        "hiring-signals",
+        "companies-hiring",
+        "hiring-intent",
+        "b2b-sales",
+        "lead-generation",
+        "prospecting",
+        "recruiting",
+        "greenhouse",
+        "ashby",
+        "workable",
+        "ats",
+        "outbound",
+        "sales-triggers"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-company-data-api",
       "source": "./skills/apify-company-data-api",
       "skills": "./",
@@ -399,6 +474,25 @@
         "apify"
       ],
       "category": "data-extraction"
+    },
+    {
+      "name": "apify-competitor-site-profile",
+      "source": "./skills/apify-competitor-site-profile",
+      "skills": "./",
+      "description": "Sizes up a competitor's website from the outside: how much Google traffic it gets, which pages bring that traffic, which keywords it ranks for, how strong the domain is and who links to it. For total visits from all sources it uses the Similarweb Actor that Apify maintains. Gives one short profile, or a side-by-side table for several sites. Use when the user says \"size up this competitor\", \"how much traffic does X get\", \"what are the top pages of X\", \"where does X get its traffic from\", \"who links to X\", \"compare our site with these competitors\", or wants a quick SEO check of a site before a pitch, a partnership or an acquisition. Not for content plans from a keyword gap, volume lookups for a keyword list, or audits of the user's own pages. Top pages and keywords need a paid Apify plan.",
+      "keywords": [
+        "competitor analysis",
+        "website traffic checker",
+        "competitor traffic",
+        "top pages",
+        "organic keywords",
+        "domain authority",
+        "backlinks",
+        "referring domains",
+        "site comparison",
+        "seo due diligence"
+      ],
+      "category": "seo"
     },
     {
       "name": "apify-creator-emails",
@@ -476,6 +570,31 @@
         "slopsquatting"
       ],
       "category": "developer-tools"
+    },
+    {
+      "name": "apify-docs-to-rag",
+      "source": "./skills/apify-docs-to-rag",
+      "skills": "./",
+      "description": "Turn a documentation site, help center, knowledge base or blog into clean Markdown — one document per page — ready to chunk and embed for RAG, a support bot or LLM context. Use when the user asks to crawl or scrape docs into Markdown, load a docs site or a docs section into a vector database, build a knowledge base for a chatbot from a website, convert a list of web pages or PDFs to Markdown for an LLM, refresh a RAG index after the docs changed, or asks why a docs crawl returned too few pages or empty text. Routes between two HTTP crawling choices for server-rendered docs (Apify-maintained Website Content Crawler and a community pay-per-page crawler), Apify's Markdown-file and browser modes, and a URL-list converter; chunks at headings without cutting code blocks. Two routed Actors, librevlad/website-crawler-markdown and librevlad/website-to-markdown, are built by this skill's author; apify/website-content-crawler is Apify's own (see Disclosure).",
+      "keywords": [
+        "rag",
+        "markdown",
+        "documentation",
+        "docs",
+        "knowledge-base",
+        "help-center",
+        "vector-database",
+        "embeddings",
+        "chunking",
+        "llm-context",
+        "website-crawler",
+        "web-to-markdown",
+        "pdf-to-markdown",
+        "sitemap",
+        "support-bot",
+        "chatbot-knowledge"
+      ],
+      "category": "data-extraction"
     },
     {
       "name": "apify-doesaiknow-seo-suite",
@@ -556,7 +675,7 @@
       "name": "apify-ecommerce",
       "source": "./skills/apify-ecommerce",
       "skills": "./",
-      "description": "Scrape e-commerce data for pricing, reviews, bestsellers, and seller discovery across 30+ platforms including Amazon, Walmart, eBay, Shopify, WooCommerce, and more. Use when user asks about product prices, competitor analysis, store scraping, tech stack detection, food delivery, real estate, or marketplace intelligence.",
+      "description": "Scrape e-commerce data for pricing, reviews, bestsellers, and seller discovery across 30+ platforms including Amazon, Walmart, eBay, Temu, Shopify, WooCommerce, and more. Use when user asks about product prices, competitor analysis, store scraping, tech stack detection, food delivery, real estate, or marketplace intelligence.",
       "keywords": [
         "ecommerce",
         "pricing",
@@ -567,6 +686,7 @@
         "amazon",
         "walmart",
         "ebay",
+        "temu",
         "MAP",
         "competitor",
         "research",
@@ -866,6 +986,27 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-job-board-changes",
+      "source": "./skills/apify-job-board-changes",
+      "skills": "./",
+      "description": "Track what changed on companies' job boards: new roles, edited postings and removed jobs across Lever, Greenhouse and Ashby. Routes each company to the right Apify Actor, runs monitor mode on a schedule, and returns flat rows with changeType (new, changed, removed), title, company, team, location, workplace, salary min/max/currency/period, posting date, apply URL and full description when requested. Use when the user asks 'what changed on these companies' job boards', 'new jobs at Ripple/OpenAI/Stripe since yesterday', 'watch competitor hiring', 'monitor Lever/Greenhouse/Ashby careers pages', 'alert me when roles are added or removed', or wants a weekly changelog of a company's open roles. Pay per new or changed job, no start fee, quiet days cost nothing.",
+      "keywords": [
+        "job board monitor",
+        "hiring monitor",
+        "job changes",
+        "new jobs",
+        "removed jobs",
+        "lever jobs",
+        "greenhouse jobs",
+        "ashby jobs",
+        "careers page monitor",
+        "competitor hiring",
+        "recruiting alerts",
+        "talent intelligence"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-job-boards",
       "source": "./skills/apify-job-boards",
       "skills": "./",
@@ -953,6 +1094,26 @@
         "seo",
         "ppc",
         "content ideas"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-korean-aeo-seo",
+      "source": "./skills/apify-korean-aeo-seo",
+      "skills": "./",
+      "description": "Audit Naver AI Overview (네이버 AI 브리핑) visibility, cited sources, brand mentions, follow-up questions, media, and section-tagged mobile organic SERP ranks for Korean or English queries. Turns raw SERP snapshots into a classified gap table and content rewrite brief with untrusted-content safeguards and live pricing checks. Use when the user asks to check Naver SEO/AEO/GEO performance, verify whether a brand or domain is cited inside Naver AI answers, compare competitors on Naver mobile search, or extract Naver briefing markdown. Does not scrape Naver Shopping catalogs, Naver Maps reviews, or historical SERP archives.",
+      "keywords": [
+        "naver",
+        "korean seo",
+        "aeo",
+        "geo",
+        "ai overview",
+        "ai briefing",
+        "citation audit",
+        "serp tracking",
+        "brand visibility",
+        "네이버",
+        "AI 브리핑"
       ],
       "category": "data-extraction"
     },
@@ -1213,6 +1374,38 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-parcel-tracking",
+      "source": "./skills/apify-parcel-tracking",
+      "skills": "./",
+      "description": "Track parcels and shipments by tracking number and report what needs attention: status, last scan, delivery date, delays, failed attempts and returns. Use when the user asks \"where is my package\", \"track this number\", \"has my order been delivered\", \"why is my parcel stuck\", \"which of these orders are late\", pastes one or many tracking numbers, or shares an order export with a tracking column. Recognizes the carrier from the number and routes it: FedEx, UPS, international post, cross-border and unknown carriers through 17TRACK; DHL, Amazon Shipping (TBA), GOFO, SPX Express (Shopee), Aramex and Maersk containers through their own trackers. Estimates the cost first and accounts for every number, including those with no result. Not for USPS numbers (automated lookups are refused), Amazon retail orders, shipping labels, rates or pickup booking.",
+      "keywords": [
+        "package tracking",
+        "parcel tracking",
+        "track package",
+        "tracking number",
+        "where is my order",
+        "shipment tracking",
+        "bulk tracking",
+        "delivery status",
+        "delivery exceptions",
+        "fedex",
+        "ups",
+        "dhl",
+        "17track",
+        "amazon shipping",
+        "gofo",
+        "spx express",
+        "shopee",
+        "aramex",
+        "maersk",
+        "container tracking",
+        "ecommerce",
+        "customer support",
+        "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-plan-travel",
       "source": "./skills/apify-plan-travel",
       "skills": "./",
@@ -1251,6 +1444,20 @@
         "aliexpress",
         "ecommerce",
         "apify"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-pricing-page-compare",
+      "source": "./skills/apify-pricing-page-compare",
+      "skills": "./",
+      "description": "Check whether prices in JSON-LD offers agree with the plans buyers see on public pricing pages. Use for requests like 'audit the structured prices on these URLs' or 'which of these monthly prices require a year upfront?'",
+      "keywords": [
+        "pricing pages",
+        "schema offers",
+        "JSON-LD",
+        "billing period",
+        "price comparison"
       ],
       "category": "data-extraction"
     },
@@ -1615,6 +1822,21 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-thumbtack-reviews",
+      "source": "./skills/apify-thumbtack-reviews",
+      "skills": "./",
+      "description": "Collect the public reviews of a Thumbtack pro through the Apify Actor carabain-digital/thumbtack-reviews: star rating, review text, date and the pro's reply, as JSON or CSV. Use when the user asks to export Thumbtack reviews, monitor a pro for new reviews, find low ratings without a reply, or compare named pros. Not for finding pros, prices or contact details, or for other review sites. Paid Actor, built and owned by the author of this skill.",
+      "keywords": [
+        "thumbtack reviews",
+        "thumbtack scraper",
+        "review monitoring",
+        "home services",
+        "local pros",
+        "reputation"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-tiktok-shop-sales-rankings",
       "source": "./skills/apify-tiktok-shop-sales-rankings",
       "skills": "./",
@@ -1757,6 +1979,29 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-website-launch-check",
+      "source": "./skills/apify-website-launch-check",
+      "skills": "./",
+      "description": "Crawl a website before launch, client handover or after a redesign, and turn the results into one short, ordered fix list. Finds broken internal and external links with the pages they appear on, pages left on noindex, missing or duplicate titles, missing descriptions, H1 and alt text, mixed content, missing HTTPS and SSL certificates close to expiry. Separates template problems (fix once) from single-page problems. Use when the user says \"check my site before launch\", \"find broken links on my website\", \"what should I fix before I hand this site over\", \"did the redesign break anything\", or asks for a pre-launch or basic on-page SEO check of a live site. Not for sitemap-only checks, redirect maps, keyword research or Core Web Vitals. The routed Actor, smart_tool/website-health-check, is built by this skill's author (see Disclosure).",
+      "keywords": [
+        "website launch checklist",
+        "pre-launch check",
+        "broken links",
+        "dead links",
+        "404",
+        "site audit",
+        "seo audit",
+        "on-page seo",
+        "noindex",
+        "mixed content",
+        "ssl expiry",
+        "website qa",
+        "client handover",
+        "redesign"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-website-lead-enrichment",
       "source": "./skills/apify-website-lead-enrichment",
       "skills": "./",
@@ -1858,7 +2103,7 @@
       "name": "apify-workday-careers-feed",
       "source": "./skills/apify-workday-careers-feed",
       "skills": "./",
-      "description": "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper and the rest to heyitsgautham/career-site-jobs-scraper, whose rows share one field set. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, no start fee, and companies with no jobs cost nothing.",
+      "description": "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper, Personio, Teamtailor, Breezy, Rippling and Oracle boards and watch lists with a free first run to isissa01/career-page-jobs-api, and the rest to heyitsgautham/career-site-jobs-scraper. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, and companies with no jobs cost nothing.",
       "keywords": [
         "workday",
         "workday-jobs",
@@ -1869,6 +2114,12 @@
         "lever",
         "ashby",
         "workable",
+        "personio",
+        "teamtailor",
+        "breezy",
+        "rippling",
+        "oracle-recruiting",
+        "watch-list",
         "internships",
         "new-grad",
         "salary",
@@ -1932,6 +2183,24 @@
         "json",
         "mcp",
         "claude"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-youtube-data",
+      "source": "./skills/apify-youtube-data",
+      "skills": "./",
+      "description": "YouTube data with pay-per-use Apify Actors: video transcripts and subtitles (timestamps optional), YouTube search results with views, channel and position, and video comments. Use when the user says \"youtube transcript\", \"get the subtitles of\", \"summarize this youtube video\", \"search youtube for\", \"youtube rank\", \"top youtube videos for\", or \"download youtube comments\".",
+      "keywords": [
+        "youtube",
+        "youtube transcript",
+        "subtitles",
+        "captions",
+        "youtube search",
+        "youtube rank tracker",
+        "youtube comments",
+        "video summary",
+        "rag"
       ],
       "category": "data-extraction"
     },

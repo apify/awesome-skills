@@ -14,39 +14,43 @@ costs nothing. Platform usage is included in the event price: no start fee, no s
 
 | Actor | Charged event | Free plan | Top plans | Extra |
 |---|---|---|---|---|
-| `steadyfetch/facebook-ads-transcript-scraper` | one delivered ad | $0.020 | $0.010 | $0.005 per started video minute past 3 |
+| `steadyfetch/facebook-ads-transcript-scraper` | one delivered ad | $0.030 | $0.020 | $0.005 per started video minute past 3 |
+| `steadyfetch/facebook-ads-transcript-scraper` | the Ad fee (`ad-row`): one delivered ad that comes with its Ad Library row | $0.004 | $0.002 | on ads found by a search or an Ad Library link; none on ads from `videoUrls` or a chained dataset |
 | `steadyfetch/tiktok-ads-transcript-scraper` | one delivered ad | $0.020 | $0.008 | $0.005 per started minute past 3 |
 | `steadyfetch/linkedin-ads-transcript-scraper` | one delivered creative | $0.020 | $0.008 | $0.005 per started minute past 3 |
 | `steadyfetch/google-ads-video-transcript-scraper` | one delivered video ad | $0.020 | $0.008 | $0.005 per started minute past 3 |
-| `steadyfetch/google-ads-creative-text-scraper` | one extracted creative | $0.015 | read live — a price change lands 2026-09-15 | — |
-| `steadyfetch/media-transcriber` | one transcribed audio minute (rounded up) | $0.003 | $0.003 | — |
+| `steadyfetch/google-ads-creative-text-scraper` | one extracted creative | $0.015 | $0.006 | — |
+| `steadyfetch/media-transcriber` | one transcribed audio minute (rounded up) | $0.012 | $0.012 | — |
 
-Prices read from the live Store pricing tabs on 2026-09-07. They change; re-read them before quoting
-a number to a user:
+These are the prices on **30 December 2026**. "Top plans" are Gold and above; Bronze and Silver prices are
+within the range shown. Prices change, and this command gives the live price, so run it before quoting a
+number to a user:
 
 ```bash
 apify actors info "steadyfetch/facebook-ads-transcript-scraper" \
-  --user-agent apify-awesome-skills/apify-ad-creative-transcripts --json 2>/dev/null
+  --user-agent apify-awesome-skills/apify-ad-creative-transcripts --json 2>/dev/null | jq '[.pricingInfos[] | select(.startedAt <= (now | todate))] | last'
 ```
 
-The pricing lives under `pricingInfos` — the entry with the most recent `startedAt` is the live one;
-earlier entries are superseded history, and reading the wrong one quotes a stale price.
+The pricing lives under `pricingInfos` — the entry with the most recent `startedAt` that is not in the
+future is the live one. Earlier entries are superseded history, and a later-dated entry is a published
+change that has not taken effect yet; reading the wrong one quotes the wrong price.
 
 ### Estimating before you run
 
 ```
 estimate ≈ (ads you will deliver × per-result price)
          + ($0.005 × started minutes beyond the first 3, per video ad)
+         + (Meta only: ads that come with their Ad Library row × the Ad fee)
 ```
 
-Worked examples, free plan:
+Worked examples, free plan, at the 30 December 2026 prices (Meta ads found by a search, so with the Ad fee):
 
 | Job | Estimate |
 |---|---|
-| 25 short Meta video ads | ≈ $0.50 |
-| 100 Meta ads, half of them 5-minute VSLs | ≈ $2.00 + 50 × 2 × $0.005 = ≈ $2.50 |
-| 20 competitors watched daily, ~15 new ads a day | ≈ $0.30 a day — ads already on the watchlist are never billed again |
-| One 45-minute podcast through `media-transcriber` | ≈ $0.14 |
+| 25 short Meta video ads | 25 × ($0.030 + $0.004) = up to $0.85 |
+| 100 Meta ads, half of them 5-minute VSLs | 100 × ($0.030 + $0.004) + 50 × 2 × $0.005 = up to $3.90 |
+| 20 competitors watched daily on Meta, ~15 new ads a day | 15 × ($0.030 + $0.004) = up to $0.51 a day — ads already on the watchlist are never billed again |
+| One 45-minute podcast through `media-transcriber` | 45 × $0.012 = up to $0.54 |
 
 Thresholds: warn above **$5**, get explicit confirmation above **$20**, and always present the number
 as an estimate rather than a guarantee.
