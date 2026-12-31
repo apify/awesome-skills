@@ -54,7 +54,7 @@ The Profile Scraper is not needed either: its posts carry no view or play counts
 ### Option A: Apify CLI (recommended)
 
 Every call carries the three standard flags. `apify actors call` waits for the run and returns
-run metadata; take `defaultDatasetId` from it and save the items to a file:
+run metadata; take `storage.defaultDatasetId` from it (`defaultDatasetId` before CLI 1.6.3) and save the items to a file:
 
 ```bash
 apify actors call "apify/instagram-hashtag-scraper" \

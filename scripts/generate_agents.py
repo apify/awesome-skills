@@ -60,8 +60,12 @@ MARKETPLACE_METADATA = {
 DEFAULT_CATEGORY = "data-extraction"
 
 def _strip_quotes(value: str) -> str:
+    """Return the text of a quoted YAML scalar; plain values pass through."""
     if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
-        return value[1:-1]
+        inner = value[1:-1]
+        if value[0] == '"':
+            return re.sub(r'\\(["\\])', r"\1", inner)
+        return inner.replace("''", "'")
     return value
 
 
@@ -112,7 +116,7 @@ def parse_frontmatter(text: str) -> dict:
             data[key] = nested
             continue
 
-        data[key] = value
+        data[key] = _strip_quotes(value)
         i += 1
     return data
 
