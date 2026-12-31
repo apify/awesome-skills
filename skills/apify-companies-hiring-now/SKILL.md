@@ -34,6 +34,7 @@ Out of scope:
 |---|---|
 | A role or a place, and wants to discover companies | this skill |
 | The postings themselves, from LinkedIn, Indeed and other boards | `apify-job-boards` |
+| A list of accounts, and wants to know which of them are hiring | `apify-company-hiring-check` |
 | Jobs at named employers on Workday, Lever or other systems | `apify-workday-careers-feed` |
 | A scheduled pipeline over many kinds of buying signals | `apify-buying-signal-detection` |
 
@@ -104,6 +105,7 @@ One table, or a CSV, in the Actor's order:
 | Matching open jobs, all open jobs | `openJobs`, `allOpenJobs` |
 | Posted in 7 and 30 days | `postedLast7Days`, `postedLast30Days` |
 | Newest matching job, link | `newestJobs[0].title`, `newestJobs[0].url` |
+| Different titles among the newest jobs, such as "1 of 5" | `newestJobs[].title`, five jobs at most. It is not a count over all matching jobs |
 | Places | `locations[].name` |
 | Reason to write | One sentence made only from the fields above |
 
