@@ -269,6 +269,30 @@
       "category": "actor-development"
     },
     {
+      "name": "apify-bluesky-monitoring",
+      "source": "./skills/apify-bluesky-monitoring",
+      "skills": "./",
+      "description": "Follow a brand, person or topic on Bluesky: search public posts by keyword, hashtag or linked domain inside a real date window, read the replies and quotes under a post, see who engages with it, and get only new posts on a schedule. Use when the user says \"what are people saying about X on Bluesky\", \"Bluesky posts that link to our site\", \"replies under this bsky.app post\", \"who liked or reposted this Bluesky post\", \"find Bluesky accounts about X\", \"export the members of this starter pack\", or \"watch Bluesky for our brand every day\". No Bluesky login, app password or API key. Out of scope: posting, following or messaging, accounts that hide from logged-out visitors, and other networks such as X, Threads or Mastodon.",
+      "keywords": [
+        "bluesky",
+        "bsky",
+        "at-protocol",
+        "bluesky-search",
+        "bluesky-replies",
+        "bluesky-followers",
+        "starter-packs",
+        "social-listening",
+        "brand-monitoring",
+        "sentiment",
+        "hashtag",
+        "community-research",
+        "audience-research",
+        "domain-mentions",
+        "public-data"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-booking-host-leads",
       "source": "./skills/apify-booking-host-leads",
       "skills": "./",
@@ -972,6 +996,26 @@
         "seo",
         "ppc",
         "content ideas"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-korean-aeo-seo",
+      "source": "./skills/apify-korean-aeo-seo",
+      "skills": "./",
+      "description": "Audit Naver AI Overview (네이버 AI 브리핑) visibility, cited sources, brand mentions, follow-up questions, media, and section-tagged mobile organic SERP ranks for Korean or English queries. Turns raw SERP snapshots into a classified gap table and content rewrite brief with untrusted-content safeguards and live pricing checks. Use when the user asks to check Naver SEO/AEO/GEO performance, verify whether a brand or domain is cited inside Naver AI answers, compare competitors on Naver mobile search, or extract Naver briefing markdown. Does not scrape Naver Shopping catalogs, Naver Maps reviews, or historical SERP archives.",
+      "keywords": [
+        "naver",
+        "korean seo",
+        "aeo",
+        "geo",
+        "ai overview",
+        "ai briefing",
+        "citation audit",
+        "serp tracking",
+        "brand visibility",
+        "네이버",
+        "AI 브리핑"
       ],
       "category": "data-extraction"
     },
