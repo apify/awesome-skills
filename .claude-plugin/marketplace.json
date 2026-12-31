@@ -384,6 +384,28 @@
       "category": "lead-generation"
     },
     {
+      "name": "apify-companies-hiring-now",
+      "source": "./skills/apify-companies-hiring-now",
+      "skills": "./",
+      "description": "Find companies that are hiring for a role or in a place right now, without a company list, and turn them into a short call list with a reason to write to each one. One run of spiliosdimakopoulos/companies-hiring-now returns one row per company from about 9,000 Greenhouse, Ashby and Workable career boards: matching open jobs, all open jobs, how many were posted, opened and closed in 7 and 30 days, places, functions and the newest postings with links. Use when the user asks which companies are hiring security engineers, who is building a sales team in London, for startups hiring remote engineers, for hiring signals or hiring intent for outbound, for prospects that recruit for a role this week, or for a weekly list of companies not seen before. Not for a list of accounts the user already has on other systems, and not for job seekers who want postings.",
+      "keywords": [
+        "hiring-signals",
+        "companies-hiring",
+        "hiring-intent",
+        "b2b-sales",
+        "lead-generation",
+        "prospecting",
+        "recruiting",
+        "greenhouse",
+        "ashby",
+        "workable",
+        "ats",
+        "outbound",
+        "sales-triggers"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-company-data-api",
       "source": "./skills/apify-company-data-api",
       "skills": "./",
@@ -1272,6 +1294,38 @@
         "threat-actor",
         "cisa",
         "mitre-attack"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-parcel-tracking",
+      "source": "./skills/apify-parcel-tracking",
+      "skills": "./",
+      "description": "Track parcels and shipments by tracking number and report what needs attention: status, last scan, delivery date, delays, failed attempts and returns. Use when the user asks \"where is my package\", \"track this number\", \"has my order been delivered\", \"why is my parcel stuck\", \"which of these orders are late\", pastes one or many tracking numbers, or shares an order export with a tracking column. Recognizes the carrier from the number and routes it: FedEx, UPS, international post, cross-border and unknown carriers through 17TRACK; DHL, Amazon Shipping (TBA), GOFO, SPX Express (Shopee), Aramex and Maersk containers through their own trackers. Estimates the cost first and accounts for every number, including those with no result. Not for USPS numbers (automated lookups are refused), Amazon retail orders, shipping labels, rates or pickup booking.",
+      "keywords": [
+        "package tracking",
+        "parcel tracking",
+        "track package",
+        "tracking number",
+        "where is my order",
+        "shipment tracking",
+        "bulk tracking",
+        "delivery status",
+        "delivery exceptions",
+        "fedex",
+        "ups",
+        "dhl",
+        "17track",
+        "amazon shipping",
+        "gofo",
+        "spx express",
+        "shopee",
+        "aramex",
+        "maersk",
+        "container tracking",
+        "ecommerce",
+        "customer support",
+        "apify"
       ],
       "category": "data-extraction"
     },
