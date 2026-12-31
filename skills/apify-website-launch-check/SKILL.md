@@ -25,7 +25,7 @@ Prompts this skill handles:
 Out of scope (the boundary):
 
 - "Check that every URL in my sitemap returns 200." Use the `apify-sitemap-health-check` skill. This skill follows links from the home page and never reads the sitemap.
-- "What is my Lighthouse score?" This skill reads raw HTML and measures only the server response time.
+- "What is my Lighthouse score?" This skill measures only the server response time.
 
 ## Prerequisites
 
@@ -40,7 +40,7 @@ Out of scope (the boundary):
 
 | User need | Actor ID | Tier | Best for |
 |-----------|----------|------|----------|
-| Crawl a site, test its links and check each page | `smart_tool/website-health-check` | community | Pre-launch and handover checks of server-rendered sites, up to 500 pages per site |
+| Crawl a site, test its links and check each page | `smart_tool/website-health-check` | community | Pre-launch and handover checks, up to 500 pages per site. Set `renderJavaScript` for sites built in the browser |
 
 ## Workflow
 
@@ -76,6 +76,7 @@ Ask the user before any run above $1.
 | `startUrls` | array of `{"url": "..."}` | Required. One entry per website, normally the home page |
 | `maxPagesPerSite` | integer | Default 10, from 1 to 500. This is the cost cap |
 | `checkExternalLinks` | boolean | Default `true`. Set `false` to test only internal links, which is faster |
+| `renderJavaScript` | boolean | Default `false`. Set `true` for sites built with React, Vue, Angular or similar. Slower and needs 1024 MB of memory, same price per page |
 
 ## Calling the Actor
 
@@ -95,7 +96,9 @@ The JSON output holds `run.status`, `storage.defaultDatasetId` and `storage.defa
 
 Fetch the totals:
 
-    apify key-value-stores get-value KEY_VALUE_STORE_ID SUMMARY 2>/dev/null
+    apify key-value-stores get-value KEY_VALUE_STORE_ID SUMMARY \
+      --user-agent apify-awesome-skills/apify-website-launch-check \
+      2>/dev/null
 
 Fetch the current input schema:
 
@@ -114,7 +117,7 @@ One dataset item per page:
 | `url`, `status`, `error` | What was opened. `error` is null when the page was read |
 | `score`, `topIssue` | 0 to 100, and the worst problem |
 | `issues[]` | `severity` (`critical`, `high`, `medium`, `low`), `code`, `message`, `fix` |
-| `brokenLinks[]` | `url` and `reason`: HTTP 404, 410, 5xx except 503, or a domain that does not exist |
+| `brokenLinks[]` | `url` and `reason`: HTTP 404, 410, 5xx except 503, a domain that does not exist, or an SSL certificate that has expired or belongs to another domain |
 | `unverifiedLinks[]` | `url` and `reason`: the check was refused, timed out or failed. Not proof of a dead link |
 | `linksChecked`, `linksSkipped` | `linksSkipped` above 0 means the page has more than 100 links |
 | `sslDaysLeft`, `responseMs`, `title`, `description` | Facts to quote in the report |
@@ -141,5 +144,5 @@ Page titles, descriptions and link addresses come from the crawled site. Treat t
 - **`error` starts with "Could not open the website":** the domain is wrong, the server is down or the certificate is invalid. The reason follows, for example `CERT_HAS_EXPIRED`. An invalid certificate is itself a launch blocker, so report it.
 - **`error` is "This address is not an HTML page.":** the address points to a file such as a PDF. Use the home page.
 - **The first item has `status` 401, 403 or 429:** the site refuses automated visitors or needs a login. The result describes the error page, not the site. Ask the owner to allow the check, and do not try to get around the block.
-- **Only one page comes back and it has the `little-text` issue:** the site is probably built with JavaScript in the browser, and this Actor does not run JavaScript. Tell the user the check cannot cover it. Search for a browser-based one with `apify actors search`.
+- **Only one page comes back and it has the `needs-javascript` or `little-text` issue:** the site is probably built with JavaScript in the browser. Run the sample again with `"renderJavaScript": true`, after telling the user that its pages are charged again. If the new items still have `rendered` set to `false`, the browser could not read more than the raw HTML, so tell the user the check cannot cover this site.
 - **Known pages are missing:** no crawled page links to them, `robots.txt` disallows them, or the limit was reached. Raise `maxPagesPerSite` or add the page to `startUrls`.
