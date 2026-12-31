@@ -78,6 +78,8 @@ Out of scope (the boundary):
    Above it, agree on how many rows to buy.
    When a few employers hold most of the jobs, offer a cap, such as `"maxResultsPerCompany": 3`, before paying.
    When the count is in the thousands, offer a narrower search: a date, a place or a longer title.
+   When it is small and a date filter is on, count again over a longer period before saying that there are few jobs, and offer both.
+   On 31 December 2026, data engineers in Germany were 1 job in 7 days, 10 in 14 days and 31 in 30 days.
    When it is zero, the `statusMessage` names the word or the filter that left nothing. Loosen that one and count again.
 
 4. Run the same input with `maxResults` set to the agreed number.
