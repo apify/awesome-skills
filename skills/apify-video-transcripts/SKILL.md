@@ -66,7 +66,7 @@ apify actors call "streamers/youtube-scraper" \
 ```
 
 Read `subtitles[]` on each row: `language`, `type` (`auto_generated` or made by a person) and the text under
-the name of the format, here `plaintext`. The rest of this skill describes the `steadyfetch/*` Actors.
+the name of the format, here `plaintext`. The rest of this skill describes the `steadyfetch/*` Actors, and `aemon/instagram-reels-transcript-scraper` where it is named.
 
 ## Example prompts
 
@@ -118,7 +118,7 @@ Task Progress:
 | A whole YouTube channel — handle, URL or channel ID | `steadyfetch/youtube-channel-transcripts` | `channels` | $0.005 free plan → $0.0024 top plans, per transcript |
 | A creator's Instagram reels, or reel links | `steadyfetch/instagram-reel-transcript-scraper` | `handles`, or `reelUrls` | $0.015 free plan → $0.0075 top plans, per reel |
 | A podcast episode, a Loom, a Twitch VOD, an Archive.org item, or a direct media file link | `steadyfetch/media-transcriber` | `urls` | $0.003 per transcribed audio minute, every plan |
-| Instagram reels that need on-screen text, an AI hook/CTA summary or a translation | `aemon/instagram-reels-transcript-scraper` | `urls` (reel or profile links) or `datasetId` | $0.008 free plan → $0.0064 top plans per reel from a link; $0.005 → $0.004 per reel from a profile or a dataset |
+| Instagram reels that need on-screen text, an AI hook/CTA summary or a translation | `aemon/instagram-reels-transcript-scraper` | `urls` (reel or profile links) or `datasetId` | $0.008 free plan → $0.0064 top plans per reel from a link; $0.005 → $0.004 per reel from a profile or a dataset. A profile link adds a separate listing charge, see below |
 
 The four steadyfetch Actors are `PAY_PER_EVENT` and charge **only on delivery** — a video with no speech,
 a dead link or a blocked fetch returns a row that costs nothing. Platform usage is included in the event
@@ -144,6 +144,11 @@ Two surcharges, both per started minute and both easy to predict:
 started minute** beyond that. Its add-ons are charged only when switched on: on-screen text
 **$0.002** and AI analysis **$0.004** per reel, translation **$0.003** per started 1,000 words.
 Prices read live from its pricing record on **2026-12-30**.
+
+**A profile link costs more than these prices.** The Actor first lists the profile's reels with
+`apify/instagram-reel-scraper` in the user's own account, and Apify bills that run separately:
+**$0.0026** per listed reel on the free plan ($0.001 on Gold), plus $0.001 per run (read on
+**2026-12-31**). Reel links and a `datasetId` avoid this charge. Tell the user about it before a profile run.
 
 ### Step 2: Fetch the input schema before building input
 
@@ -334,8 +339,10 @@ apify actors call "aemon/instagram-reels-transcript-scraper" \
   --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null
 ```
 
-With a hard dollar cap, the same run through the API (10 reels from a profile with both add-ons are
-about $0.11 on the free plan):
+On the free plan, 10 reels from a profile with both add-ons are about $0.14: $0.11 for this Actor and about
+$0.03 for the separate listing run (Step 1). The same 10 reels as reel links have no listing run, but cost
+$0.008 each instead of $0.005, so they also come to about $0.14. With a hard dollar cap, the same run
+through the API:
 
 ```bash
 curl -sS -X POST \
