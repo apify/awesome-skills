@@ -1,19 +1,19 @@
 ---
 name: apify-youtube-data
 description: >-
-  YouTube data with pay-per-use Apify Actors: video transcripts and subtitles (timestamps optional), YouTube search results with views, channel and position, and video comments. Use when the user says "youtube transcript", "get the subtitles of", "summarize this youtube video", "search youtube for", "youtube rank", "top youtube videos for", or "download youtube comments".
+  YouTube data with pay-per-use Apify Actors: transcripts and subtitles of videos, whole channels and playlists (timestamps and translation optional), YouTube search results with views, channel and position, a channel's most viewed or newest videos, and video comments. Use when the user says "youtube transcript", "get the subtitles of", "summarize this youtube video", "transcripts of this whole channel", "translate this youtube video", "search youtube for", "youtube rank", "top youtube videos for", "most viewed videos of this channel", or "download youtube comments".
 author: Rowfeed
 author_url: https://apify.com/rowfeed
 metadata:
   category: data-extraction
-  keywords: "youtube, youtube transcript, subtitles, captions, youtube search, youtube rank tracker, youtube comments, video summary, rag"
+  keywords: "youtube, youtube transcript, subtitles, captions, youtube search, youtube rank tracker, youtube comments, youtube channel, youtube playlist, subtitle translation, video summary, rag"
 ---
 
-# YouTube data (transcripts, search results, comments)
+# YouTube data (transcripts, search results, channels, comments)
 
-YouTube data with pay-per-use Apify Actors: video transcripts and subtitles (timestamps optional), YouTube search results with views, channel and position, and video comments.
+YouTube data with pay-per-use Apify Actors: transcripts and subtitles of videos, whole channels and playlists (timestamps and translation optional), YouTube search results with views, channel and position, a channel's videos, and video comments.
 
-Disclosure: the `rowfeed/` Actors are built and sold by the skill author (Rowfeed). The `streamers/` Actors are maintained by Apify, and Rowfeed earns nothing from them. You pay per result on Apify, no subscription.
+Disclosure: the `rowfeed/` Actors are built and sold by the skill author (Rowfeed). The `streamers/` Actors are maintained by Apify, and Rowfeed earns nothing from them. The `stonebridgeapi/` Actors are built and sold by [Stonebridge API](https://stonebridgeapi.com), who added those routes. You pay per result on Apify, no subscription.
 
 ## Example prompts
 
@@ -22,6 +22,8 @@ Prompts this skill handles:
 - "Get the transcripts of these 20 YouTube videos with timestamps"
 - "Which videos rank in the top 20 on YouTube for "best running shoes" in the US?"
 - "Download the comments of this video and summarize the main complaints"
+- "Get the transcripts of the last 50 videos on this channel, in English"
+- "What are this channel's 10 most viewed videos, and when did they go up?"
 
 Out of scope (the boundary):
 
@@ -29,7 +31,7 @@ Out of scope (the boundary):
 
 ## Prerequisites
 
-- Apify account ([sign up](https://apify.com)). The `rowfeed/` Actors need a paid Apify plan (any plan) for live lookups. On the free plan each returns its pre-filled example, and any other input ends with one row: `error: paid_plan_required`. On the free plan, use the `streamers/` Actors: they have free-plan prices, paid from the monthly credits.
+- Apify account ([sign up](https://apify.com)). The `rowfeed/` Actors need a paid Apify plan (any plan) for live lookups. On the free plan each returns its pre-filled example, and any other input ends with one row: `error: paid_plan_required`. On the free plan, use the `streamers/` or `stonebridgeapi/` Actors: they have free-plan prices, paid from the monthly credits.
 - Authentication via one of:
   - `apify login` (OAuth, if using the Apify CLI)
   - `APIFY_TOKEN` environment variable
@@ -51,6 +53,8 @@ Out of scope (the boundary):
 
 Cost of steps 1 to 3 with 5 videos: search $0.024 plus comments $0.107, about $0.13.
 
+On the free plan the same steps run with `stonebridgeapi/youtube-search-scraper` (`queries`, `maxResultsPerQuery: 20`) and `stonebridgeapi/youtube-comments-scraper` (`videos`, `maxComments: 100`, `includeAuthors: false`). The rows have no `row_type`: pick the videos by `viewCount`, sort the comments by `likeCount`, and link each quote with its `commentUrl`. Pass the same `url` values to `stonebridgeapi/youtube-transcript-api` for step 4. Search $0.03 plus comments $0.10, also about $0.13.
+
 ## Actor routing
 
 | User need | Actor ID | Tier | Best for |
@@ -61,6 +65,10 @@ Cost of steps 1 to 3 with 5 videos: search $0.024 plus comments $0.107, about $0
 | Transcripts and subtitles of videos | `rowfeed/youtube-transcript-api` | community | Many videos per run, timestamps optional, plain text for LLMs |
 | YouTube search results and rank tracking | `rowfeed/youtube-search-api` | community | Views, channel, publish date and position per keyword and country |
 | Comments of videos | `rowfeed/youtube-comments-scraper` | community | Comment text, likes and replies; author names off by default |
+| Transcripts of a whole channel or playlist, or translated | `stonebridgeapi/youtube-transcript-api` | community | Channel, playlist and video links in one list; SRT, VTT and plain text; translation included |
+| A channel's most viewed, oldest or newest videos | `stonebridgeapi/youtube-video-details-scraper` | community | Exact likes, upload time to the second, tags, channel totals; a date limit works with every order |
+| Search results with exact likes and upload times, or a steadier rank | `stonebridgeapi/youtube-search-scraper` | community | The same details on every result; rank as the middle of several checks |
+| Comments from a period, or more than 700 on a video | `stonebridgeapi/youtube-comments-scraper` | community | `publishedAfter` and `publishedBefore`; names on or off; replies; up to 100,000 per video |
 
 `Tier` = `apify` (Apify-maintained, prefer) or `community` (third-party).
 
@@ -70,18 +78,31 @@ When the `rowfeed/` route is the better fit:
 - **Comments:** many comments are needed. 1,000 comments cost about $0.20 there and $2.00 with `streamers/youtube-comments-scraper` on the free plan's price.
 - **Transcripts:** the text goes straight into an LLM. Each row has the whole text in one `text` field. The price per video is about the same.
 
+When the `stonebridgeapi/` route is the better fit:
+
+- **The free plan:** all four work there with any input, at the prices below.
+- **Whole channels and playlists:** put the link in `videos` and set `maxVideosPerSource`. The transcripts come back in one run with the exact upload time of each video, and videos without captions cost nothing. If many of the videos have no captions, use the `apify-video-transcripts` skill, which adds speech-to-text in the same run.
+- **Translation:** `translateTo: "en"` returns the text and the subtitles in that language for the price of the transcript. It is machine translation, and the video needs captions in some language: `availableLanguages` on each row lists them. For a video without captions, or a translation that has to read well, use the `apify-video-transcript-translation` skill.
+- **When and how well:** `includeDetails: true` puts the exact likes and upload time, the comment count, tags and the channel's subscribers on every search result, at no extra charge. For a channel, `sortBy: "popular"` gives its most viewed videos and `publishedAfter: "30 days"` its recent ones.
+- **Comments from a period:** `publishedAfter: "7 days"`, or `publishedAfter` and `publishedBefore` with two dates, reads only that part, also years back. Older comments are not charged. For more than about 1,000 comments of one video, set `sortBy: "newest"`.
+- **Rank that does not jump:** two identical YouTube searches usually share only about 7 of their first 10 videos. `track` with `onlyPositions: true` checks each keyword 3 times and returns the middle position and all three readings, for $0.0015 per keyword and tracked channel. It searches from the US, so for another country use `rowfeed/youtube-search-api`.
+
 ## Cost and output fields
 
-List prices, checked 30 December 2026. For the `streamers/` Actors the first price is for the free plan; it falls on higher plans.
+List prices, checked 31 December 2026. For the `streamers/` and `stonebridgeapi/` Actors the first price is for the free plan; it falls on higher plans.
 
 | Actor | Price | Minimum cap | Main output fields |
 |---|---|---|---|
 | `streamers/youtube-scraper` | $0.004 per video, down to $0.0024 | none set | `title`, `url`, `viewCount`, `likes`, `commentsCount`, `date`, `duration`, `channelName`, `numberOfSubscribers`, `text`, `subtitles`, `order` |
 | `streamers/youtube-transcript-extractor` | $0.004 per video, down to $0.0024. Speech-to-text costs $0.048 per minute more, down to $0.027 | none set | `subtitles`, plus video and channel details |
-| `streamers/youtube-comments-scraper` | $0.002 per comment, down to $0.0009 | none set | `comment`, `author`, `voteCount`, `replyCount`, `type`, `pageUrl`, `title` |
+| `streamers/youtube-comments-scraper` | $0.002 per comment, down to $0.0009 | $0.50 | `comment`, `author`, `voteCount`, `replyCount`, `type`, `pageUrl`, `title` |
 | `rowfeed/youtube-transcript-api` | $0.001 per run, $0.004 per transcript, $0.0025 per video that has no transcript | $0.10 | `video_id`, `title`, `language`, `text`, `word_count`, `duration_seconds` |
 | `rowfeed/youtube-search-api` | $0.001 per run, $0.003 per keyword for every 20 videos asked for, $0.001 per video | $0.05 | `keyword`, `position`, `title`, `url`, `channel_name`, `views`, `published_at`, `is_shorts` |
 | `rowfeed/youtube-comments-scraper` | $0.002 per run, $0.001 per video, $0.0002 per comment | $0.10 | `video_url`, `video_title`, `text`, `likes`, `replies`, `published`, `video_comments_total` |
+| `stonebridgeapi/youtube-transcript-api` | $0.002 per transcript, down to $0.0016. Nothing for videos without captions | none set | `status`, `title`, `url`, `publishedAt`, `language`, `availableLanguages`, `text`, `segments`, `srt`, `vtt` |
+| `stonebridgeapi/youtube-video-details-scraper` | $0.0015 per video, down to $0.0012 | none set | `title`, `url`, `viewCount`, `likeCount`, `commentCount`, `publishedAt`, `durationSeconds`, `tags`, `channelSubscriberCount`, `channelCountry` |
+| `stonebridgeapi/youtube-search-scraper` | $0.0015 per video, down to $0.0012. With `onlyPositions`, $0.0015 per keyword and tracked channel | none set | `query`, `rank`, `title`, `url`, `channelName`, `viewCount`; with `includeDetails` the fields above; with `track` also `position`, `positions` |
+| `stonebridgeapi/youtube-comments-scraper` | $0.0002 per comment, down to $0.00016 | none set | `videoTitle`, `text`, `likeCount`, `replyCount`, `publishedDateEstimate`, `isReply`, `commentUrl` |
 
 ## Calling Actors — choose your interface
 
@@ -108,13 +129,33 @@ List prices, checked 30 December 2026. For the `streamers/` Actors the first pri
       --user-agent apify-awesome-skills/apify-youtube-data \
       2>/dev/null
 
+    # Stonebridge: a channel's 50 newest videos as English text
+    apify actors call "stonebridgeapi/youtube-transcript-api" \
+      -i '{"videos":["https://www.youtube.com/@Apify/videos"],"maxVideosPerSource":50,"translateTo":"en","outputFormat":"text"}' \
+      --json --user-agent apify-awesome-skills/apify-youtube-data 2>/dev/null
+
+    # A channel's 10 most viewed videos
+    apify actors call "stonebridgeapi/youtube-video-details-scraper" \
+      -i '{"videos":["https://www.youtube.com/@Apify/videos"],"sortBy":"popular","maxVideosPerSource":10}' \
+      --json --user-agent apify-awesome-skills/apify-youtube-data 2>/dev/null
+
+    # Where a channel ranks, 3 checks per keyword
+    apify actors call "stonebridgeapi/youtube-search-scraper" \
+      -i '{"queries":["web scraping tutorial"],"track":["@Apify"],"onlyPositions":true,"maxResultsPerQuery":50}' \
+      --json --user-agent apify-awesome-skills/apify-youtube-data 2>/dev/null
+
+    # Comments of the last 7 days, without author names
+    apify actors call "stonebridgeapi/youtube-comments-scraper" \
+      -i '{"videos":["https://www.youtube.com/watch?v=dQw4w9WgXcQ"],"maxComments":100,"publishedAfter":"7 days","includeAuthors":false}' \
+      --json --user-agent apify-awesome-skills/apify-youtube-data 2>/dev/null
+
     # Fetch results
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-youtube-data 2>/dev/null
 
 ### Option B: Apify MCP connector
 
-Hosted MCP server at <https://mcp.apify.com>, for example `https://mcp.apify.com?tools=streamers/youtube-scraper,streamers/youtube-transcript-extractor,streamers/youtube-comments-scraper,rowfeed/youtube-transcript-api,rowfeed/youtube-search-api,rowfeed/youtube-comments-scraper`.
+Hosted MCP server at <https://mcp.apify.com>, for example `https://mcp.apify.com?tools=streamers/youtube-scraper,streamers/youtube-transcript-extractor,streamers/youtube-comments-scraper,rowfeed/youtube-transcript-api,rowfeed/youtube-search-api,rowfeed/youtube-comments-scraper,stonebridgeapi/youtube-transcript-api,stonebridgeapi/youtube-video-details-scraper,stonebridgeapi/youtube-search-scraper,stonebridgeapi/youtube-comments-scraper`.
 Documented at <https://docs.apify.com/platform/integrations/mcp>.
 
 ### Option C: MCP client of your choice (e.g. `mcpc`)
@@ -127,3 +168,5 @@ Standalone CLI client. See <https://github.com/apify/mcpc>.
 - With `rowfeed/youtube-transcript-api`, a real video without captions returns a row with an error message and costs $0.0025, because the lookup still had to be made. Links that are not YouTube videos are not charged.
 - Pass video URLs or IDs as a list to batch many videos in one run.
 - `errorMessage` says what to fix, and whether the row was charged.
+- With the `stonebridgeapi/` Actors, skip rows that have an `error`: a video that is private or has no captions, for example. They are free.
+- A plain channel link lists Shorts and past streams too. With `sortBy` set to `popular` or `oldest` it means long videos only. Add `/videos`, `/shorts` or `/streams` to the link for one kind.
