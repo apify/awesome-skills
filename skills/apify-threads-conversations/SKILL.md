@@ -10,7 +10,7 @@ description: >
   only new Threads posts about X every day". No Threads login or Meta API key. Out of scope:
   one-off keyword or hashtag search (use apify-threads-search), private accounts, likers and
   follower lists, posting or any account action, other networks.
-author: lergassy - routes to Actors built by the author; no affiliate or referral parameters
+author: lergassy - routes mostly to Actors built by the author; no affiliate or referral parameters
 author_url: https://github.com/lergassy
 metadata:
   category: data-extraction
@@ -23,8 +23,9 @@ Start from a post link or an account and answer "what did people say back, and w
 Three jobs: read the replies under a post, read what an account answers to others, and size up
 the people involved.
 
-Disclosure: every Actor routed to here is paid (pay per result) and was built by the skill author.
-Links carry no affiliate or referral parameters.
+Disclosure: every Actor routed to here is paid (pay per result). The `lergassy/` Actors were built by
+the skill author; `apify/threads-profile-api-scraper` is maintained by Apify. Links carry no
+affiliate or referral parameters.
 
 **How this differs from [`apify-threads-search`](../apify-threads-search/SKILL.md).** That skill
 starts from a keyword and returns posts; it names the reply tree under someone else's post as out
@@ -59,10 +60,17 @@ Out of scope (the boundary):
 |---|---|---|---|---|
 | Replies under one or more posts | `lergassy/threads-replies-scraper` | community | `mode: "thread"`, `postUrls`, `maxRepliesPerPost` | The post, then its replies and the replies to replies |
 | What an account answers to others | `lergassy/threads-replies-scraper` | community | `mode: "replies"`, `usernames`, `maxPosts` | The account's latest replies, plus the posts they answer |
-| Followers, bio, contacts for known handles | `lergassy/threads-profile-scraper` | community | `mode: "profile"`, `usernames` | One profile per handle |
+| Followers and bio for known handles, plus their latest posts | `apify/threads-profile-api-scraper` | apify | `usernames` | One profile per handle, with `latestPosts` for public accounts |
+| Followers and bio for known handles, plus emails and phone numbers from the bio | `lergassy/threads-profile-scraper` | community | `mode: "profile"`, `usernames` | One profile per handle |
 | New posts only, on a schedule | `lergassy/threads-scraper` | community | `keywords` or `usernames`, `monitoringStoreName` | Posts no earlier run of that watch delivered |
 
 `Tier` = `apify` (Apify-maintained) or `community` (third-party).
+
+**Which profile Actor.** Use `apify/threads-profile-api-scraper` when the user prefers an
+Apify-maintained Actor or wants each account's latest posts in the same row. Use
+`lergassy/threads-profile-scraper` when the user needs public contacts from the bio as separate
+`emails` and `phones` fields, or has a long list of handles and price matters. Do not run both on
+the same handles. No Apify-maintained Actor reads replies.
 
 ## Workflow
 
@@ -82,7 +90,8 @@ Prices on the Apify free plan, checked 2026-12-27; larger plans pay up to 30% le
 | Billed event | Price |
 |---|---|
 | Post or reply row | $0.002 |
-| Profile row | $0.004 |
+| Profile row, `lergassy/threads-profile-scraper` | $0.004 |
+| Profile row, `apify/threads-profile-api-scraper` | $0.005 (checked 2026-12-31) |
 | Monitoring run (`monitoringStoreName` set) | $0.005 per run, also when nothing is new |
 
 There is no start fee, and `error` and `notice` rows are free.
@@ -90,7 +99,7 @@ There is no start fee, and `error` and `notice` rows are free.
 ```
 replies under a post     ≤ posts × (1 + maxRepliesPerPost) × $0.002
 replies by an account    ≤ accounts × maxPosts × $0.002
-profiles                 ≈ handles × $0.004
+profiles                 ≈ handles × $0.004 (or $0.005 with Apify's Actor)
 ```
 
 One post with 100 replies is about $0.20. Start with 25 to 50 replies, show the user what came
@@ -114,7 +123,8 @@ apify actors call "lergassy/threads-replies-scraper" \
   --json --user-agent apify-awesome-skills/apify-threads-conversations 2>/dev/null
 ```
 
-**Who these people are**, for a shortlist of handles, not for every commenter:
+**Who these people are**, for a shortlist of handles, not for every commenter. This call also returns
+the bio contacts; for Apify's Actor send `{"usernames":["nasa","natgeo"]}` instead:
 
 ```bash
 apify actors call "lergassy/threads-profile-scraper" \
@@ -136,7 +146,8 @@ To put a hard ceiling on a run, start it with a charge cap instead; see
 
 ### Step 3: Read the rows
 
-The call prints a run object; take `defaultDatasetId`:
+The call prints a run object; take `storage.defaultDatasetId`
+(`defaultDatasetId` on CLI versions before 1.6.3):
 
 ```bash
 apify datasets get-items DATASET_ID --format json \
@@ -147,12 +158,13 @@ apify datasets get-items DATASET_ID --format json \
 |---|---|
 | Post or reply (`type: "post"`) | `url`, `text`, `createdAt`, `username`, `fullName`, `isVerified`, `likeCount`, `replyCount`, `repostCount`, `quoteCount`, `viewCount` |
 | Place in the conversation | `source`, `isReply`, `replyToUsername`, `parentPostUrl`, `parentPostText`, `rootPostUrl`, `replyDepth`, `isLikedByRootAuthor` |
-| Profile (`type: "profile"`) | `username`, `fullName`, `biography`, `followerCount`, `bioLinks`, `websiteUrl`, `emails`, `phones`, `isVerified`, `isPrivate`, `latestPostAt`, `latestPostUrl` |
+| Profile (`type: "profile"`, `lergassy/threads-profile-scraper`) | `username`, `fullName`, `biography`, `followerCount`, `bioLinks`, `websiteUrl`, `emails`, `phones`, `isVerified`, `isPrivate`, `latestPostAt`, `latestPostUrl` |
+| Profile (`apify/threads-profile-api-scraper`) | `username`, `full_name`, `biography`, `follower_count`, `bio_links`, `is_verified`, `latestPosts`; no `type` field |
 
 Handle these before counting anything:
 
-1. Set aside rows whose `type` is not `post` or `profile`. They are notes and errors; read them,
-   because a note says when replies are missing and why.
+1. In rows from the `lergassy/` Actors, set aside those whose `type` is not `post` or `profile`.
+   They are notes and errors; read them, because a note says when replies are missing and why.
 2. In `thread` mode, `source: "thread"` marks the post and the author's own continuation, and
    `source: "reply"` marks the replies. Count only the second kind.
 3. `parentPostUrl`, `parentPostText` and `replyDepth` are empty on some rows, most often in
