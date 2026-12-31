@@ -401,6 +401,25 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-competitor-site-profile",
+      "source": "./skills/apify-competitor-site-profile",
+      "skills": "./",
+      "description": "Sizes up a competitor's website from the outside: how much Google traffic it gets, which pages bring that traffic, which keywords it ranks for, how strong the domain is and who links to it. For total visits from all sources it uses the Similarweb Actor that Apify maintains. Gives one short profile, or a side-by-side table for several sites. Use when the user says \"size up this competitor\", \"how much traffic does X get\", \"what are the top pages of X\", \"where does X get its traffic from\", \"who links to X\", \"compare our site with these competitors\", or wants a quick SEO check of a site before a pitch, a partnership or an acquisition. Not for content plans from a keyword gap, volume lookups for a keyword list, or audits of the user's own pages. Top pages and keywords need a paid Apify plan.",
+      "keywords": [
+        "competitor analysis",
+        "website traffic checker",
+        "competitor traffic",
+        "top pages",
+        "organic keywords",
+        "domain authority",
+        "backlinks",
+        "referring domains",
+        "site comparison",
+        "seo due diligence"
+      ],
+      "category": "seo"
+    },
+    {
       "name": "apify-creator-emails",
       "source": "./skills/apify-creator-emails",
       "skills": "./",
@@ -1255,6 +1274,20 @@
       "category": "data-extraction"
     },
     {
+      "name": "apify-pricing-page-compare",
+      "source": "./skills/apify-pricing-page-compare",
+      "skills": "./",
+      "description": "Check whether prices in JSON-LD offers agree with the plans buyers see on public pricing pages. Use for requests like 'audit the structured prices on these URLs' or 'which of these monthly prices require a year upfront?'",
+      "keywords": [
+        "pricing pages",
+        "schema offers",
+        "JSON-LD",
+        "billing period",
+        "price comparison"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-product-data-setup",
       "source": "./skills/apify-product-data-setup",
       "skills": "./",
@@ -1932,6 +1965,24 @@
         "json",
         "mcp",
         "claude"
+      ],
+      "category": "data-extraction"
+    },
+    {
+      "name": "apify-youtube-data",
+      "source": "./skills/apify-youtube-data",
+      "skills": "./",
+      "description": "YouTube data with pay-per-use Apify Actors: video transcripts and subtitles (timestamps optional), YouTube search results with views, channel and position, and video comments. Use when the user says \"youtube transcript\", \"get the subtitles of\", \"summarize this youtube video\", \"search youtube for\", \"youtube rank\", \"top youtube videos for\", or \"download youtube comments\".",
+      "keywords": [
+        "youtube",
+        "youtube transcript",
+        "subtitles",
+        "captions",
+        "youtube search",
+        "youtube rank tracker",
+        "youtube comments",
+        "video summary",
+        "rag"
       ],
       "category": "data-extraction"
     },
