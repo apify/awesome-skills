@@ -1,0 +1,15 @@
+{
+  "previousCount": 2,
+  "currentCount": 3,
+  "previous": [
+    {"sku":"A42","price":25,"url":"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"},
+    {"sku":"B18","price":14,"url":"https://www.rfc-editor.org/rfc/rfc3986.txt"}
+  ],
+  "current": [
+    {"sku":"A42","price":20,"url":"https://www.python.org/robots.txt"},
+    {"sku":"C27","price":22,"url":"https://www.rfc-editor.org/rfc/rfc9110.txt"},
+    {"sku":"D35","price":18,"url":"https://www.python.org/robots.txt"}
+  ],
+  "knownHashes": [],
+  "recheckAll": false
+}
