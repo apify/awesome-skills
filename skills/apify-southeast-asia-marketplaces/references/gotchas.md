@@ -24,15 +24,23 @@ stops and keeps the rows already delivered. Set the cap to the estimate plus abo
 |---|---|---|---|
 | `enrichProducts` | Shopee, Lazada | Each product found is billed at the details price | The user needs variants or specifications for a short list. Lower `maxItems` first. |
 | `liveData` | Lazada | $0.0077 per product on top of details | The stock or variant price of this minute matters |
-| `fullCardDetails` | Shopee (Indonesia in this region) | $0.05 per card from 2026-12-29; paid Apify plans only | A handful of products need every variant and seller fact. `maxFullCards` is 10 by default. |
+| `fullCardDetails` | Shopee (Indonesia in this region) | $0.05 per card; paid Apify plans only | A handful of products need every variant and seller fact. `maxFullCards` is 10 by default. |
 
 ## Shopee
 
 - `sortBy: "sales"` ranks by recent sales (`soldRecent`), not by the total since listing
   (`soldTotal`). Name the one you rank by.
-- Indonesia and Thailand return one page of up to 60 products per keyword with units sold.
-  Singapore, Malaysia, the Philippines and Vietnam return up to 60 without units sold, on paid
-  Apify plans. When the main source is busy, a backup returns up to 20.
+- Since 25 November 2026 Shopee refuses its search to every visitor without a login, in all
+  countries. What a keyword returns depends on the source that answers:
+
+  | Country | Best case | When the main source is busy or closed (paid plans) | Free plan |
+  |---|---|---|---|
+  | Indonesia, Thailand | Up to 60 products with units sold | Usually up to 20 with a price, sometimes a rating, no units sold | Often only a `notice` |
+  | Singapore, Malaysia, Philippines, Vietnam | Up to 60 products without units sold, paid plans only | Up to 20 with a price, sometimes a rating | A `notice` |
+
+- Plan on 20 rows and check `soldRecent` before you rank by sales. If it is empty on most rows, say
+  that Shopee sales were not available, and use Tokopedia and Lazada in Indonesia or Lazada elsewhere.
+- A refused search is not charged as a product, but the $0.005 start fee of the run is.
 - More than 60 products means more keywords, not a larger `maxItems`.
 - A shop link lists products in Indonesia and Thailand. Elsewhere Shopee shows a shop's products only to
   signed-in visitors: search for the brand name.
