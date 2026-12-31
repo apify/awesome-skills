@@ -4,7 +4,7 @@ Cost guardrails, error recovery and the limits of each Actor. Read on demand whe
 
 ## Cost guardrails
 
-All five Actors are `PAY_PER_EVENT`, with no start fee. Every charge is per row returned, and failed rows are free.
+All routed Actors are `PAY_PER_EVENT`, with no start fee. On the five `stonebridgeapi/*` Actors every charge is per row returned, and failed rows are free.
 
 | Actor | Upper-bound estimate |
 |---|---|
@@ -13,6 +13,7 @@ All five Actors are `PAY_PER_EVENT`, with no start fee. Every charge is per row 
 | `stonebridgeapi/youtube-search-scraper` | queries × `maxResultsPerQuery` × $0.0015, plus × $0.002 more when `includeTranscripts` |
 | `stonebridgeapi/youtube-comments-scraper` | videos × `maxComments` × $0.001 (replies count toward `maxComments`) |
 | `stonebridgeapi/youtube-video-details-scraper` | (single videos + channel/playlist links × `maxVideosPerSource`) × $0.0015, plus × $0.002 more when `includeTranscripts` |
+| `streamers/youtube-scraper` | search terms or channels × (`maxResults` + `maxResultsShorts` + `maxResultStreams`) × $0.004, plus × $0.0013 more with a channel date range, plus minutes of video × $0.048 with speech-to-text |
 
 Worked numbers at list price:
 
@@ -33,7 +34,7 @@ Worked numbers at list price:
 ### Confirmation thresholds
 
 - Estimated cost up to about $5: state it in one line and run.
-- Estimated cost over about $5: show the estimate and the input, and wait for an explicit yes. Offer a smaller first pass.
+- Estimated cost over about $5, or any speech-to-text (per minute of video): show the estimate and the input, and wait for an explicit yes. Offer a smaller first pass.
 - Present cost as an upper bound ("up to about $X"). Videos without captions, short channels and videos with few comments come in under it.
 
 The cap fields are where large bills come from: `maxVideosPerSource` up to 20,000, `maxResultsPerQuery` up to 2,000, `maxComments` up to 100,000 per video (that is $100 per video). Never raise one to its maximum without an estimate.
@@ -67,7 +68,7 @@ A no-caption row looks like this (nothing is charged for it):
 
 ### Search
 
-Every result row is charged as a `search-result`. With `includeTranscripts`, `transcriptStatus` is `ok` (transcript charged), `no_transcript` (free) or `error` (free, `transcriptError` says why). A query that fails outright comes back as one free row with `query` and `error`. `onlyWithCaptions: true` avoids paying for result rows whose transcript you would not get.
+Every result row is charged as a `search-result`. With `includeTranscripts`, `transcriptStatus` is `ok` (transcript charged), `no_transcript` (free) or `error` (free, `transcriptError` says why). A query that fails outright comes back as one free row with `query` and `error`. `onlyWithCaptions: true` avoids paying for result rows whose transcript you would not get. With `includeDetails`, a row with `detailsStatus: "error"` is free.
 
 ### Video Details
 
@@ -80,43 +81,43 @@ Every result row is charged as a `search-result`. With `includeTranscripts`, `tr
 
 ### Comments
 
-Comment rows have no status field. Failures are separate free rows with `error`: comments turned off, video private or removed ("No comments: they are turned off, or the video is private or removed."), a link that is not a video ("Not a YouTube video link or 11-character video ID."), or a run that stopped early ("Stopped after N comments: …").
+Comment rows have no status field. Failures are separate free rows with `error`: comments turned off, video private or removed ("No comments: they are turned off, or the video is private or removed."), a video nobody has commented on yet ("This video has no comments yet."), a link that is not a video ("Not a YouTube video link or 11-character video ID."), or a run that stopped early ("Stopped after N comments: …").
 
 ## The traps
 
 1. **Language fallback is charged.** On the transcript Actors, `fallbackToDefault: true` (the default) returns the default track when the requested language is missing, and it costs the same. Check `requestedLanguageFound`. Set `fallbackToDefault: false` when only that language is useful. Search and Video Details always fall back and have no switch.
-2. **No translation.** The Actors return caption tracks that exist on the video, human-made or auto-generated. They do not translate. For a language the video lacks, translate the returned `text` yourself.
-3. **Plain channel links include Shorts and live replays.** `https://www.youtube.com/@name` lists every upload. Use `/videos` for long-form only, `/shorts` or `/streams` for those tabs.
+2. **Translation is on the Transcript API only.** Set `translateTo` (for example `"es"`) on `stonebridgeapi/youtube-transcript-api` to get the transcript in another language at no extra charge. If the video already has captions in that language, those come back (`translationStatus: "not_needed"`). Otherwise the text is machine-translated (`translated`, with the source kept in `originalText`), or you get the original transcript when translation fails (`failed`). The other `stonebridgeapi/*` Actors return only the caption tracks that exist on the video.
+3. **Plain channel links include Shorts and live replays.** `https://www.youtube.com/@name` lists every upload, newest first (`sortBy` changes this, see 6). Use `/videos` for long-form only, `/shorts` or `/streams` for those tabs.
 4. **`maxVideosPerSource` is per source and has different defaults.** 100 on the Transcript API and Video Details, 20 on Channel Transcripts. Two channel links with `maxVideosPerSource: 50` can return 100 videos.
 5. **Watch links with `&list=` are single videos.** `watch?v=ID&list=PL...` returns video `ID` only. Pass `https://www.youtube.com/playlist?list=PL...` to expand the playlist.
-6. **Channels go newest first; playlists keep playlist order.** "The first 50 videos ever" on a big channel is not reachable with a cap; it needs the full list and a sort on `publishDate` from Video Details.
+6. **Channels go newest first; playlists keep playlist order.** On Video Details, `sortBy` changes that for channels: `popular` or `oldest`. With those two, a plain channel link means its long videos; add `/shorts` or `/streams` for the others. The transcript Actors have no `sortBy`: get the links from Video Details first, or set `includeTranscripts` there.
 7. **Transcript `durationSeconds` is the end of the last caption**, not the video length. Use Video Details `durationSeconds` for the real length.
-8. **Video Details `durationSeconds` can be null.** Lengths are read in batches of 50 and a failed batch leaves them empty; the row is still charged. Re-run those `videoId`s if length matters.
+8. **Video Details `durationSeconds` can be null.** It is null while a stream is live, and in the rare case YouTube gives no length; the row is still charged.
 9. **Rounded counts.** `viewCount` and `likeCount` on Video Details are exact (the like count falls back to YouTube's short form, such as "19M", in the rare case the exact number is not shown). `commentCount`, `channelSubscriberCount`, comment `likeCount` over 1,000, and some search `viewCount`s (always on Shorts) are rounded the way YouTube displays them ("1.3M" becomes 1300000).
-10. **Live streams have no view count.** `viewCount` is null while `isLiveNow` (Video Details) or `isLive` (Search) is true.
+10. **Live streams have no view count**, and a channel can hide the count of a normal video. `viewCount` is null while `isLiveNow` (Video Details) or `isLive` (Search) is true, before a premiere, and when the count is hidden.
 11. **Hidden likes are null.** `likeCount` is null when the creator hides likes.
-12. **Shorts rows in search are thin.** `channelName`, `channelUrl`, `publishedTimeText` and `durationSeconds` are null on rows with `isShort: true`. Pass their URLs to Video Details for full data, or set `includeShorts: false`.
-13. **Search dates are relative.** `publishedTimeText` is "3 days ago". For a calendar date, run Video Details on the result URLs.
+12. **Shorts rows in search are thin.** `channelName`, `channelUrl`, `publishedTimeText` and `durationSeconds` are null on rows with `isShort: true`. `includeDetails: true` fills in the channel, the length, `publishedAt` and `publishDate`. Search returns Shorts only when `videoType` is `shorts` or `all`.
+13. **Search dates are relative.** `publishedTimeText` is "3 days ago". For the exact time, set `includeDetails: true` and read `publishedAt` (to the second, UTC). `publishDate` is the day YouTube shows, in US Pacific time, so the two can be a day apart. For streams and premieres `publishedAt` is the time they go live, which can be in the future. `publishedAt` is null on the rare video that YouTube only plays after sign-in.
 14. **Comments need video links.** Channel and playlist links are rejected row by row (free). List the channel's videos with Video Details first.
-15. **`hashtags` are only the ones shown above the title**, not every `#tag` in the description. Search `description` for the rest.
+15. **`publishedAfter` returns at most `maxVideosPerSource` videos per channel.** With the default of 100, a channel that published 300 videos in the period returns 100 of them: the newest, or the most viewed or oldest of the period with `sortBy`. The first day is included, so on a schedule a video can appear in two runs; match on `videoId`.
+16. **`hashtags` are the `#tags` written in the title and description**, each once. `tags` are the keywords the creator set for the video; many videos have none, and the list is then empty.
 
 ## What these Actors cannot do
 
 - Download video or audio files (MP4, MP3, thumbnails beyond the `thumbnailUrl` link). Out of scope for this skill.
 - Read private or members-only videos, or anything else behind a login.
-- Return video tags (keywords), category, exact upload time, dislike counts, or analytics only the channel owner sees (watch time, retention, impressions, revenue).
-- Return channel-level totals (total views, join date, video count). Video Details gives `channelSubscriberCount` per video row only.
+- Return dislike counts, or analytics only the channel owner sees (watch time, retention, impressions, revenue).
 - Live chat or live chat replay.
 - Search comments across YouTube. Comments are fetched per video.
-- Sort search by upload date. YouTube removed that option; use `uploadDate` as a filter instead.
-- Post, reply, like or subscribe. All five are read-only.
+- Sort search by upload date on the Search Actor; use `uploadDate` as a filter instead.
+- Post, reply, like or subscribe. All routed Actors are read-only.
 
 ## Common errors
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| 0 rows; status message "No videos to fetch: add YouTube video, channel or playlist links." | Wrong field name or empty `videos` | Use `videos` |
-| 0 rows; "Add at least one search query." | Wrong field name on Search | Use `queries` |
+| `400 invalid-input`: "Field input.queries is required" or "Field input.videos is required" | Wrong or missing field name | Use `queries` on Search, `videos` on the others |
+| 0 rows; status message "No videos to fetch: add YouTube video, channel or playlist links." | Empty `videos`, or a wrong field name on the Transcript API, which has no required field | Use `videos` |
 | Many `no_transcript` rows | Videos without captions | Not charged. For search, add `onlyWithCaptions: true` |
 | `invalid_input` "Could not list this channel" | Typo in the handle, or a deleted or terminated channel | Check the link in a browser |
 | Fewer channel videos than asked | Channel has fewer videos in that tab, or the cap default applied | Remove the tab suffix or raise `maxVideosPerSource` |
@@ -133,13 +134,7 @@ Comment rows have no status field. Failures are separate free rows with `error`:
 
 Cause: YouTube refuses most datacenter IP ranges (AWS, Google Cloud, Azure, Vercel, Render, Railway, Fly.io) on the watch page and player API these libraries use. The transcript Actor runs on Apify, so the user's server only talks to `api.apify.com`.
 
-Fixes, in order of how little code changes:
-
-1. Python: `pip install stonebridgeapi`, replace `from youtube_transcript_api import YouTubeTranscriptApi` with `from stonebridgeapi import YouTubeTranscriptApi`. `fetch()`, `to_raw_data()` and the error classes keep working; `list()` and `translate()` do not exist.
-2. JavaScript: `npm i stonebridgeapi`, replace `import { YoutubeTranscript } from 'youtube-transcript'` with `import { YoutubeTranscript } from 'stonebridgeapi'`. Same `[{ text, duration, offset, lang }]` output in milliseconds.
-3. Any language: `POST https://api.apify.com/v2/acts/stonebridgeapi~youtube-transcript-api/run-sync-get-dataset-items` with header `Authorization: Bearer <APIFY_TOKEN>` and body `{"videos": ["<id>"]}`, or the official `apify-client` package calling `stonebridgeapi/youtube-transcript-api`.
-
-The drop-in packages ask YouTube directly first and only use the Actor (and the token) when YouTube refuses; set `direct=False` / `{ direct: false }` or `STONEBRIDGE_DIRECT=0` to skip that first try on hosts that are always blocked. Both read the token from `APIFY_TOKEN`. Suggest the change and let the user install it; do not edit their dependencies unasked. yt-dlp used for media downloads has no replacement here.
+Fix: `POST https://api.apify.com/v2/acts/stonebridgeapi~youtube-transcript-api/run-sync-get-dataset-items` with header `Authorization: Bearer <APIFY_TOKEN>` and body `{"videos": ["<id>"]}`, or the official `apify-client` package calling `stonebridgeapi/youtube-transcript-api`. yt-dlp used for media downloads has no replacement here.
 
 ## Security notes for agents
 
