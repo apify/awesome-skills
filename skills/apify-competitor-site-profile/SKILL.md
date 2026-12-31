@@ -72,7 +72,7 @@ The two numbers come from different providers. Show them in separate columns, an
 
 ## Cost
 
-List prices, checked 30 December 2026. Paid plans from Starter up get a small discount on the row prices of the `rowfeed/` Actors.
+List prices, checked 31 December 2026. Paid plans from Starter up get a small discount on the row prices of the `rowfeed/` Actors.
 
 | Actor | Per run | Fixed fee before the first row | Per row | Lowest spending cap accepted |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ List prices, checked 30 December 2026. Paid plans from Starter up get a small di
 | `rowfeed/website-traffic-checker` | $0.001 | $0.12 per run of up to 1,000 domains | $0.004 per domain | $0.20 |
 | `rowfeed/page-traffic-checker` | $0.002 | $0.08 per domain and 1,000 pages | $0.002 per page | $0.15 |
 | `rowfeed/competitor-keywords` | $0.001 | $0.02 per domain and 1,000 keywords | $0.002 per keyword, the summary row is free | $0.10 |
-| `rowfeed/backlink-checker` | $0.001 | $0.04 per site and 1,000 links | $0.003 per link ($0.001 until 31 December 2026) | $0.50 |
+| `rowfeed/backlink-checker` | $0.001 | $0.04 per site and 1,000 links | $0.003 per link | $0.10 |
 
 **Worked example, one competitor:** T $0.003, A $0.125, B with 20 pages $0.122, C with 50 keywords $0.121, D with 100 links $0.341. Total about $0.71. Two more competitors add about $1.17, because the $0.12 fee in step A is paid once.
 
