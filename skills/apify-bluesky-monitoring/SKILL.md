@@ -138,7 +138,8 @@ apify actors call "blueskyscraper/bluesky-followers-scraper" \
 
 ### Step 4: Read and check the rows
 
-The call prints a run object; take `defaultDatasetId`:
+The call prints a run object; take `storage.defaultDatasetId`
+(`defaultDatasetId` on CLI versions before 1.6.3):
 
 ```bash
 apify datasets get-items DATASET_ID --format json \
@@ -176,7 +177,8 @@ Before answering:
 
 When the search returns what the user wants, add `monitoringStoreName` and attach the same input to
 an [Apify Schedule](https://docs.apify.com/platform/schedules). Every later run with that name
-returns only posts it has not delivered before:
+returns only posts it has not delivered before. **The first run of a new watch has nothing to compare
+with, so it returns and charges every post it finds**, up to `maxResultsPerInput` per keyword:
 
 ```bash
 apify actors call "blueskyscraper/bluesky-posts-scraper" \
