@@ -6,7 +6,7 @@ description: >-
   and amenity filters, and returns price, beds, baths, size, address, photo URLs, price and tax
   history, nearby schools, listing agents and value estimates as structured data for JSON or CSV
   export. Runs the batscrape/realtor-scraper Apify Actor, billed per property result; no
-  Realtor.com login. Use when the user asks to "find homes for sale in Austin under $500k" or "pull
+  Realtor.com login. For Zillow listings it routes to the Apify-maintained maxcopell/zillow-scraper. Use when the user asks to "find homes for sale in Austin under $500k" or "pull
   sold listings in 78701", wants sold comps or asking rents for an area, tracks inventory, new
   listings or price cuts in a market, or needs a property listing dataset. Not for listings outside
   the US, owner names, sale prices in states that don't disclose them (such as Texas), downloading
@@ -23,12 +23,13 @@ metadata:
 
 This skill turns a question about US homes for sale, for rent or recently sold into one bounded run
 of the [`batscrape/realtor-scraper`](https://apify.com/batscrape/realtor-scraper?fpr=2qb5eg) Actor,
-then answers it from the Realtor.com listings the run returns. One Actor covers place searches,
+then answers it from the Realtor.com listings the run returns. That Actor covers place searches,
 Realtor.com search URLs and single property pages, so the work is to pick the mode and filters, cap
-the run and read the dataset well.
+the run and read the dataset well. When the user wants Zillow data, the skill routes to the Actors
+that Apify maintains for it.
 
-Disclosure: the skill author, BatScrape, built the Actor this skill routes to, which is paid
-(pay per event). Apify links here carry the author's affiliate code (`fpr`).
+Disclosure: the skill author, BatScrape, built `batscrape/realtor-scraper`, which is paid (pay per
+event). The Zillow Actors below are not ours. Apify links here carry the author's affiliate code (`fpr`).
 
 ## Example prompts
 
@@ -61,7 +62,21 @@ When asked for one of these, say so and offer the closest thing this skill can d
 
 ## Workflow
 
-### 1. Choose the search
+### 1. Choose the source and the search
+
+Realtor.com and Zillow both answer "find homes for sale in Austin". If the user names a site, use
+it. Otherwise tell them both exist and pick by the job:
+
+| Use | When |
+|---|---|
+| Realtor.com, `batscrape/realtor-scraper` | The user gives a place and filters rather than a URL, or wants price history, tax history, schools and agents in the same row as the listing. |
+| Zillow, `maxcopell/zillow-scraper` | The user asks for Zillow or Zestimates, or already has a Zillow search URL. It takes `searchUrls` only, and each URL must contain `?searchQueryState=`. Cap each URL with `resultsLimit`. |
+| Zillow, `maxcopell/zillow-detail-scraper` | The user wants price and tax history or full details from Zillow. It takes property page `startUrls` or `addresses`, so it is a second run after a search. |
+
+For a Zillow run, read the live fields with
+`apify actors info "maxcopell/zillow-scraper" --input --user-agent apify-awesome-skills/apify-real-estate-market-research 2>/dev/null`,
+estimate it with the prices in [references/gotchas.md](references/gotchas.md), and call it as in
+"Calling the Actor" with the Actor ID changed. The rest of this workflow is about Realtor.com.
 
 | The user wants | Input | Notes |
 |---|---|---|
@@ -138,7 +153,9 @@ Fetch the items. Answer the user's actual question before offering the raw data:
 - for a comparison of places, a side-by-side table per `inputSource` of counts, median price and
   median price per square foot.
 
-Summary items (`includeDetails: false`) carry `price` and `location` instead. In rent mode, check a
+Summary items (`includeDetails: false`) carry `price` and `location` instead. In sold mode, `price`
+and `listPrice` are the listing price, not the sale price: only `soldPrice` and `lastSoldPrice` are
+sale prices, so never report `price` as what a home sold for. In rent mode, check a
 small sample before you summarise rents: the documented samples are a for-sale record and a
 community rental summary with `priceMin` and `priceMax`.
 
@@ -156,18 +173,21 @@ Set up a schedule or the Apify MCP server only when the user asks for it.
 
 | User need | Actor ID | Tier | Best for |
 |-----------|----------|------|----------|
-| US homes for sale, for rent and sold on Realtor.com | `batscrape/realtor-scraper` | community | Sold comps, asking rents, inventory and price tracking |
+| US homes for sale, for rent and sold on Realtor.com | `batscrape/realtor-scraper` | community | Place searches with filters; price and tax history in one row |
+| Zillow search results | `maxcopell/zillow-scraper` | apify | Zillow listings and Zestimates from a search URL |
+| Full details of Zillow properties | `maxcopell/zillow-detail-scraper` | apify | Zillow price and tax history per property |
 
-`Tier` = `community` (third-party, built by the skill author).
+`Tier` = `apify` (Apify-maintained) or `community` (third-party; here, built by the skill author).
 
 ## Calling the Actor
 
-### Option A: Apify CLI 1.5.0 or later (`npm install -g apify-cli`)
+### Option A: Apify CLI 1.6.3 or later (`npm install -g apify-cli`)
 
     apify actors call batscrape/realtor-scraper --input-file input.json \
       --json --user-agent apify-awesome-skills/apify-real-estate-market-research 2>/dev/null
 
-The JSON it prints describes the run. Check `status`, take `defaultDatasetId` and fetch the items:
+The JSON it prints describes the run. Check `run.status`, take the dataset ID from
+`storage.defaultDatasetId` and fetch the items:
 
     apify datasets get-items DATASET_ID --format json \
       --user-agent apify-awesome-skills/apify-real-estate-market-research 2>/dev/null
@@ -209,10 +229,12 @@ the `Authorization: Bearer <APIFY_TOKEN>` header. The same input and caps apply.
 - **Status `TIMED-OUT`:** the run reached its timeout, 300 seconds by default. The items it stored
   are in the dataset and are charged. A rerun with a longer timeout charges again for every
   property it finds, so estimate it like a new run.
-- **Sale prices are `null`:** the state doesn't disclose them, as in Texas. Say so, and fall back on
-  list prices and `estimates`, labelled as such.
+- **Sale prices are `null`:** the state doesn't disclose them, as in Texas. `price` and `listPrice`
+  still hold a figure, but it is the listing price. Say so, and fall back on list prices and
+  `estimates`, labelled as such.
 - **The CLI prints nothing:** `2>/dev/null` hides its errors, so rerun the command without it to
-  see them. A CLI older than 1.5.0 rejects `--user-agent`: update it with
+  see them. A CLI older than 1.5.0 rejects `--user-agent`, and one older than 1.6.3 prints `status`
+  and `defaultDatasetId` without the `run` and `storage` levels. Update it with
   `npm install -g apify-cli@latest`.
 - For more symptoms and fixes, see [references/gotchas.md](references/gotchas.md).
 

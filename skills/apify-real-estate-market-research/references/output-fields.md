@@ -50,7 +50,7 @@ aren't documented field by field, so check a small sample before relying on a fi
 |---|---|
 | `inputSource`, `url` | As on a full record. |
 | `propertyId` | The property ID, which a full record calls `id`. |
-| `price`, `soldPrice` | The price and the sale price. `soldPrice` is often `null`, like `lastSoldPrice`. |
+| `price`, `soldPrice` | The listing price and the sale price. `soldPrice` is often `null`, like `lastSoldPrice`, while `price` is still filled in: on a sold home, don't report `price` as the sale price. |
 | `beds`, `baths`, `sqft` | Bedrooms, bathrooms and interior size. |
 | `location` | `address`, `city`, `state` and `postalCode`. |
 | `photos` | Up to 3 photos. |

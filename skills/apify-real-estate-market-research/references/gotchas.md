@@ -32,11 +32,27 @@ Cost guardrails, limits and fixes. Read this when estimating a run or when a res
   location or search URL (up to 42 properties) free. The live pricing doesn't show it, so leave it
   out of estimates.
 
+### Zillow Actors
+
+Both are maintained by Apify and are pay per event. Prices checked on 2026-12-31, for the free plan;
+paid plans pay less:
+
+| Actor | Price per result |
+|---|---|
+| `maxcopell/zillow-scraper` | $0.0023 |
+| `maxcopell/zillow-detail-scraper` | $0.0036 |
+
+- `resultsLimit` on `maxcopell/zillow-scraper` counts per search URL, and without it all results are
+  returned. Set it, and estimate `search URLs × resultsLimit × $0.0023`.
+- The detail Actor returns one result per property, so estimate `properties × $0.0036` on top of the
+  search.
+
 ## The traps
 
 1. **Sale prices are often `null`.** Many states, such as Texas, don't disclose them, so
-   `lastSoldPrice` and `soldPrice` stay `null` even for sold homes. Say so, and don't fill the gap
-   with guesses. List prices and `estimates` can stand in if you label them.
+   `lastSoldPrice` and `soldPrice` stay `null` even for sold homes. `price` and `listPrice` are still
+   filled in, but they are the listing price, not the sale price. Say so, and don't fill the gap with
+   guesses. List prices and `estimates` can stand in if you label them.
 2. **Price filters depend on the mode.** In `RENT` mode they are monthly rent. In `SOLD` mode they
    filter on the listing price, not the sale price.
 3. **`mode` doesn't apply to `startUrls`.** A search URL keeps its own mode and filters, and input
