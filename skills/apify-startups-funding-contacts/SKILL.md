@@ -1,7 +1,7 @@
 ---
 name: apify-startups-funding-contacts
 description: >-
-  Find US operating startups from live SEC EDGAR Form D (Reg D raises with amountSoldUsd) and Form C (Reg CF open crowdfunding offerings raising now), then enrich them with verified business contact emails, decision-makers, E.164 phones, tech stack, and DNS MX/SPF/DMARC grades by chaining two Apify Actors. shashwatbindal/sec-startup-funding-leads parses SEC XML filings, filters out hedge funds and real-estate SPVs, and scores operating startups at $0.00195/filing ($0 start fee). shashwatbindal/b2b-website-contact-email-verifier reads the upstream datasetId directly or accepts resolved domains and founder names at $0.00075/domain ($0 start fee). Use when asked to find startups raising via Form C or funded via Form D and enrich them with verified B2B contacts. Both routed Actors are built by this skill's author (see Disclosure).
+  Find US operating startups from live SEC EDGAR Form D (Reg D raises with amountSoldUsd) and Form C (Reg CF open crowdfunding offerings raising now), then enrich them with verified business contact emails, decision-makers, E.164 phones, tech stack, and DNS MX/SPF/DMARC grades by chaining two Apify Actors. shashwatbindal/sec-startup-funding-leads parses SEC XML filings, filters out hedge funds and real-estate SPVs, and scores operating startups at $0.00195/filing ($0 start fee). shashwatbindal/b2b-website-contact-email-verifier reads the upstream datasetId directly or accepts resolved domains and founder names at $0.00075/domain ($0 start fee); vdrmota/contact-info-scraper is also routed as an Apify-maintained Step 2 alternative for URL lists. Use when asked to find startups raising via Form C or funded via Form D and enrich them with verified B2B contacts. The shashwatbindal/* Actors are built by this skill's author (see Disclosure).
 author: Shashwat Bindal
 author_url: https://github.com/shashwat282002
 license: MIT
@@ -16,7 +16,7 @@ Discover US operating startups from official SEC EDGAR **Form C** (Reg CF **open
 
 **Relation to `apify-public-record-signals`:** Unlike `apify-public-record-signals` in `main` (which starts from Form D filings), this skill adds Form C open offerings and chains directly from the SEC dataset into MX-verified B2B website contacts.
 
-**Disclosure:** Both routed Actors — [`shashwatbindal/sec-startup-funding-leads`](https://apify.com/shashwatbindal/sec-startup-funding-leads) and [`shashwatbindal/b2b-website-contact-email-verifier`](https://apify.com/shashwatbindal/b2b-website-contact-email-verifier) — are authored and maintained by Shashwat Bindal, the author of this skill. No affiliate or referral parameters are used on any link in this skill. Carry this disclosure into any reports or scheduled workflows built with these Actors.
+**Disclosure:** The default chained Actors — [`shashwatbindal/sec-startup-funding-leads`](https://apify.com/shashwatbindal/sec-startup-funding-leads) and [`shashwatbindal/b2b-website-contact-email-verifier`](https://apify.com/shashwatbindal/b2b-website-contact-email-verifier) — are authored and maintained by Shashwat Bindal, the author of this skill. The Step 2 alternative [`vdrmota/contact-info-scraper`](https://apify.com/vdrmota/contact-info-scraper) is maintained by Apify. No affiliate or referral parameters are used on any link in this skill. Carry this disclosure into any reports or scheduled workflows built with these Actors.
 
 ## Example prompts
 
@@ -44,9 +44,14 @@ Out of scope (the boundary):
 | Step | User need | Actor ID | Tier | Pay-per-event list price (Free tier) |
 |------|-----------|----------|------|--------------------------------------|
 | 1 | Pull recent US startup Form D (Reg D raises) and Form C (Reg CF open offerings currently raising) from SEC EDGAR XML, excluding pooled funds and real-estate SPVs | `shashwatbindal/sec-startup-funding-leads` | community | `filing-extracted`: `$0.00195` / filing (`$1.95 / 1k`), `$0` start fee |
-| 2 | Enrich startup websites from an upstream `datasetId`, domain list, or `{firstName, lastName, domain}` founder list with verified emails, phones, tech stack, and DNS MX/SPF/DMARC grades | `shashwatbindal/b2b-website-contact-email-verifier` | community | `domain-enriched`: `$0.00075` / domain or verified email (`$0.75 / 1k`), `$0` start fee |
+| 2 (default) | Enrich startup websites directly from Step 1's `datasetId`, a domain list, or `{firstName, lastName, domain}` founder list with verified emails, phones, tech stack, and DNS MX/SPF/DMARC grades | `shashwatbindal/b2b-website-contact-email-verifier` | community | `domain-enriched`: `$0.00075` / domain or verified email (`$0.75 / 1k`), `$0` start fee |
+| 2 (Apify alternative) | Crawl a manual list of startup URLs (`startUrls`) across multiple pages for emails, phone numbers, and social links (LinkedIn, X/Twitter, Facebook, Instagram) without DNS MX grading | `vdrmota/contact-info-scraper` | apify | `pages-scraped`: `$0.002` / page (`$2.00 / 1k`), `actor-start-gb`: `$0.001` / GB; smallest `maxTotalChargeUsd` cap `$0.50` (optional add-ons billed separately) |
 
-Tiered Store discounts apply automatically on both Actors (Bronze: 10% off — `$0.001755` / `$0.000675`; Silver: 20% off — `$0.00156` / `$0.0006`; Gold: 30% off — `$0.001365` / `$0.000525`). Filtered-out funds/SPVs on Step 1 and unreachable domains or `unknown_smtp_blocked` verdicts on Step 2 incur `$0` event charges. Confirm live rates before large batches using `apify actors info`.
+**Choosing a Step 2 Actor:**
+- **`shashwatbindal/b2b-website-contact-email-verifier` (default for this chain):** Best when chaining directly from Step 1's SEC dataset via `datasetId`, checking live MX mail servers and SPF/DMARC deliverability grades (`A`/`B`/`C`/`F`), or running small batches with zero start fee (`$0.00075` / domain).
+- **`vdrmota/contact-info-scraper` (Apify-maintained alternative):** Strong choice when you already have a manual list of URLs (`startUrls`) and want multi-page deep crawling for broad social links (LinkedIn, X/Twitter, Instagram, Facebook) and phone numbers without MX deliverability grading (pay-per-event, smallest `maxTotalChargeUsd` cap `$0.50`).
+
+Tiered Store discounts apply automatically (`shashwatbindal/*`: Bronze 10% off — `$0.001755` / `$0.000675`, Silver 20% off — `$0.00156` / `$0.0006`, Gold 30% off — `$0.001365` / `$0.000525`; `vdrmota/contact-info-scraper` `pages-scraped`: `$0.002` Free/Bronze, `$0.0015` Silver, `$0.00105` Gold). Filtered-out funds/SPVs on Step 1 and unreachable domains or `unknown_smtp_blocked` verdicts on Step 2 default incur `$0` event charges. Confirm live rates before large batches using `apify actors info`.
 
 ## Workflow: Form D vs. Form C chaining
 
