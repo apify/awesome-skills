@@ -1,11 +1,11 @@
 ---
 name: apify-video-transcripts
-description: Turn video and audio into text — full transcripts, timestamped segments, SRT and VTT subtitles, and the first-3-seconds hook — from one YouTube video, Short or live VOD, a whole YouTube channel in a single run, a creator's Instagram reels, a podcast episode, a Loom or a Twitch VOD, or any direct media file link. Captions are used where they exist and speech-to-text runs where they do not, in ~90 languages, with no third-party API key and no charge when a video has nothing to say. Use when the user asks to transcribe a video or a podcast, wants a YouTube transcript, captions or subtitles, an SRT or VTT file, a channel's whole back catalogue as text, the script of an Instagram reel, the hook a creator opens with, video-to-text or audio-to-text at scale, a searchable archive of everything someone has said on camera, or a scheduled run that only transcribes what is new since last time.
-author: Steadyfetch
+description: Turn video and audio into text — full transcripts, timestamped segments, SRT and VTT subtitles, and the first-3-seconds hook — from one YouTube video, Short or live VOD, a whole YouTube channel in a single run, a YouTube playlist, a creator's Instagram reels, a podcast episode, a Loom or a Twitch VOD, or any direct media file link. Captions are used where they exist and speech-to-text runs where they do not, in ~90 languages, with no third-party API key and no charge when a video has nothing to say. Use when the user asks to transcribe a video or a podcast, wants a YouTube transcript, captions or subtitles, captions in a chosen order of languages or only those written by people, an SRT or VTT file, a channel's whole back catalogue as text, the script of an Instagram reel, the hook a creator opens with, video-to-text or audio-to-text at scale, a searchable archive of everything someone has said on camera, or a scheduled run that only transcribes what is new since last time.
+author: Steadyfetch, with YouTube language and playlist routes by Sluicebox
 author_url: https://github.com/steadyfetch
 metadata:
   category: data-extraction
-  keywords: "youtube-transcript, channel-transcripts, instagram-reels, reel-transcript, speech-to-text, audio-transcription, podcast-transcript, srt, vtt, subtitles, video-to-text, any-url"
+  keywords: "youtube-transcript, channel-transcripts, youtube-playlist, caption-languages, instagram-reels, reel-transcript, speech-to-text, audio-transcription, podcast-transcript, srt, vtt, subtitles, video-to-text, any-url"
 ---
 
 # Video & Audio Transcripts
@@ -14,9 +14,10 @@ Get the **words** out of video and audio: full transcripts, timestamped segments
 VTT, and the first-3-seconds hook — one YouTube video, a whole channel, a creator's Instagram reels,
 or any podcast, Loom, Twitch VOD or direct media file.
 
-**Author:** Steadyfetch. **Disclosure:** the `steadyfetch/*` Actors this skill routes to are paid,
-pay-per-event Apify Actors built and published by the author. No affiliate or referral parameters
-appear anywhere in this skill — every link is a plain Apify Store URL.
+**Authors:** Steadyfetch; YouTube language and playlist routes by Sluicebox. **Disclosure:** every Actor
+this skill routes to is a paid, pay-per-event Apify Actor built and published by one of its authors:
+`steadyfetch/*` by Steadyfetch, `actorforgehq/youtube-transcript-scraper` by Sluicebox. No
+affiliate or referral parameters appear anywhere in this skill — every link is a plain Apify Store URL.
 
 **CLI rules:** every `apify` command below carries `--user-agent apify-awesome-skills/apify-video-transcripts`,
 `--json` (or `--format json` on `datasets get-items`) and `2>/dev/null`. Never drop the user-agent.
@@ -29,6 +30,7 @@ appear anywhere in this skill — every link is a plain Apify Store URL.
 | Instagram reel **metrics** — plays, likes, comments, hashtags — without the spoken words | `apify/instagram-reel-scraper` |
 | The video has **no captions**, or you need speech-to-text, or SRT/VTT, or a hook | this skill |
 | A **whole channel** — Shorts and live VODs included — as one de-duplicated run | this skill |
+| A YouTube **playlist**, captions by **language preference**, or only captions **written by people** | this skill, the language and playlist route in Step 1 |
 | A **creator's reels** transcribed, with the hook and the second speech starts | this skill |
 | A podcast episode, a Loom, a Twitch VOD or a direct media file | this skill |
 
@@ -45,6 +47,7 @@ Prompts this skill handles:
 - "Transcribe this YouTube video and give me an SRT file."
 - "Pull the transcript of every video on this channel from the last year and tell me which topics come up most."
 - "What hook does this Instagram creator open their reels with?"
+- "Get the Spanish captions of every video in this playlist, English where there are none."
 
 Out of scope (the boundary):
 
@@ -103,6 +106,21 @@ Two surcharges, both per started minute and both easy to predict:
   captions. A captioned video never triggers it — check `source` on the row (`captions` or `speech`).
 - The reel Actor includes the first 3 minutes of each video and adds **$0.005 per started minute**
   beyond that. Reels are almost always under 3 minutes; a long-form Instagram video is not.
+
+**YouTube by caption language, or a playlist.** The YouTube Actors above take one preferred `language`
+and no playlist links. Use `actorforgehq/youtube-transcript-scraper` when the user needs one of these:
+
+| The user wants… | Input |
+|---|---|
+| A playlist as text | the playlist link in `urls`, with `maxVideosPerSource` (default 50, max 500) |
+| Several languages in order of preference | `languages`, e.g. `["es", "en"]`; the first one the video has wins, and `en` also matches `en-GB` |
+| Only those languages, nothing else | `fallbackToAnyLanguage: false` (by default the video's original language is used) |
+| Only captions written by people | `includeAutoGenerated: false` |
+| To know which caption tracks exist | read `availableLanguages` on the row |
+
+It reads existing captions only: no speech-to-text, no SRT or VTT. For a video without captions go back
+to the table above. It charges per delivered transcript, $0.0019 on the free plan down to $0.00133 on
+the top plans (read live on **2026-12-28**), with no start fee; a row without a transcript is free.
 
 ### Step 2: Fetch the input schema before building input
 
@@ -280,9 +298,24 @@ later run delivers only the reels that list has never answered; rows carry `isNe
 Independently of any watchlist, all four Actors remember what they have delivered to your account, so
 re-running the same videos returns them as uncharged `repeat` rows with the text intact — see Step 5.
 
+### F — A playlist, in the languages the user prefers
+
+```bash
+apify actors call "actorforgehq/youtube-transcript-scraper" \
+  -i '{"urls":["PLAYLIST_URL"],"languages":["es","en"],"maxVideosPerSource":10}' \
+  --user-agent apify-awesome-skills/apify-video-transcripts --json 2>/dev/null
+```
+
+`urls` also takes videos, Shorts and channels, mixed in one run. A watch link that carries `&list=…` is
+read as that one video, so pass the `youtube.com/playlist?list=…` link. `maxVideosPerSource` applies to
+each playlist or channel separately and is the cost cap: at most links × `maxVideosPerSource`
+transcripts. Add `"includeAutoGenerated": false` for captions written by people only. Check `language`
+and `isAutoGenerated` on each row before quoting, and tell the user which videos fell back to another
+language.
+
 ## Output fields
 
-One row per video, reel or file. Every row carries `status`, `charged`, `retryable` and
+One row per video, reel or file. Every `steadyfetch/*` row carries `status`, `charged`, `retryable` and
 `statusReason`; fields that do not apply are explicit `null` rather than missing keys.
 
 | Actor | Key fields |
@@ -290,9 +323,14 @@ One row per video, reel or file. Every row carries `status`, `charged`, `retryab
 | `steadyfetch/youtube-transcript-scraper` | `status`, `charged`, `retryable`, `statusReason`, `videoId`, `url`, `title`, `channelName`, `channelId`, `durationSeconds`, `viewCount`, `isLiveContent`, `language`, `source` (`captions` / `speech`), `captionKind`, `text`, `segments`, `srt`, `vtt`, `chargeEvents`, `repeat`, `firstSeenAt`, `firstSeenRunId` |
 | `steadyfetch/youtube-channel-transcripts` | the same, plus `inputChannel`, `channelHandle`, `positionInChannel`, `videosFound` |
 | `steadyfetch/instagram-reel-transcript-scraper` | `status`, `charged`, `retryable`, `statusReason`, `transcript`, `hook3s`, `hookStartSeconds`, `onScreenText`, `language`, `durationSeconds`, `segments`, `shortCode`, `postUrl`, `ownerUsername`, `caption`, `takenAt`, `plays`, `likes`, `comments`, `thumbnailUrl`, `isPinned`, `postSource`, `videoUrl`, `urlExpiresAt`, `isNew`, `firstSeenAt`, `chargeEvents` |
+| `actorforgehq/youtube-transcript-scraper` | `transcriptAvailable`, `reason`, `videoId`, `url`, `title`, `channelName`, `channelId`, `durationSeconds`, `language`, `isAutoGenerated`, `availableLanguages` (`code`, `name`, `isAutoGenerated`), `transcriptText`, `segments` |
 | `steadyfetch/media-transcriber` | `status`, `charged`, `retryable`, `url`, `resolvedMediaUrl`, `sourceType`, `siteName`, `title`, `durationSeconds`, `language`, `languageConfidence`, `text`, `segments`, `srt`, `vtt`, `wordCount`, `chargedMinutes`, `isNew`, `firstSeenAt`, `repeat`, `firstSeenRunId`, `note` |
 
 `segments` is `[{start, end, text}]` in seconds — use it to build timestamp links, not just to read.
+
+`actorforgehq/youtube-transcript-scraper` has its own row shape: the text is in `transcriptText`,
+`segments` is `[{start, duration, text}]`, and a miss is `transcriptAvailable: false` with a plain-language `reason`
+instead of `status` and `charged`. It keeps no memory between runs, so a re-run bills again.
 
 **The reel Actor writes one extra last row:** an uncharged receipt marked `_summary: true` with
 `status: "run_summary"`, carrying `attempted`, `delivered`, `unchargedMisses`, `chargedRows`,
@@ -347,7 +385,7 @@ None of these are charged.
 ## Error handling
 
 - Auth error → `apify login`, or set `APIFY_TOKEN`
-- `Actor not found` → check the id against the routing table; all four are `steadyfetch/<name>`
+- `Actor not found` → check the id against the routing tables in Step 1
 - Run status `FAILED` → open the console URL from the run metadata and read the log
 - Zero rows → the handle or channel did not resolve; check it before widening anything
 - Every row uncharged with `no_captions` → speech-to-text was switched off; re-run with
