@@ -572,6 +572,31 @@
       "category": "developer-tools"
     },
     {
+      "name": "apify-docs-to-rag",
+      "source": "./skills/apify-docs-to-rag",
+      "skills": "./",
+      "description": "Turn a documentation site, help center, knowledge base or blog into clean Markdown — one document per page — ready to chunk and embed for RAG, a support bot or LLM context. Use when the user asks to crawl or scrape docs into Markdown, load a docs site or a docs section into a vector database, build a knowledge base for a chatbot from a website, convert a list of web pages or PDFs to Markdown for an LLM, refresh a RAG index after the docs changed, or asks why a docs crawl returned too few pages or empty text. Routes between two HTTP crawling choices for server-rendered docs (Apify-maintained Website Content Crawler and a community pay-per-page crawler), Apify's Markdown-file and browser modes, and a URL-list converter; chunks at headings without cutting code blocks. Two routed Actors, librevlad/website-crawler-markdown and librevlad/website-to-markdown, are built by this skill's author; apify/website-content-crawler is Apify's own (see Disclosure).",
+      "keywords": [
+        "rag",
+        "markdown",
+        "documentation",
+        "docs",
+        "knowledge-base",
+        "help-center",
+        "vector-database",
+        "embeddings",
+        "chunking",
+        "llm-context",
+        "website-crawler",
+        "web-to-markdown",
+        "pdf-to-markdown",
+        "sitemap",
+        "support-bot",
+        "chatbot-knowledge"
+      ],
+      "category": "data-extraction"
+    },
+    {
       "name": "apify-doesaiknow-seo-suite",
       "source": "./skills/apify-doesaiknow-seo-suite",
       "skills": "./",
