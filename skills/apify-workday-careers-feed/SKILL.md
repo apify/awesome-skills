@@ -1,17 +1,18 @@
 ---
 name: apify-workday-careers-feed
-description: "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper and the rest to heyitsgautham/career-site-jobs-scraper, whose rows share one field set. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, no start fee, and companies with no jobs cost nothing."
-author: Gautham Krishna (heyitsgautham)
+description: "Pull live open jobs from companies' own careers pages, including Workday sites (myworkdayjobs.com, myworkdaysite.com) and Personio boards (jobs.personio.de/.com), and keep a daily feed of only new postings. Takes company names, websites or careers URLs, finds the right Workday site or Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee board, and returns one row per job with title, department, locations, remote flag, posting date, apply link, salary when published, seniority (intern, entry and up) and the full description. Routes Workday companies to heyitsgautham/workday-jobs-scraper, Personio companies to redomic/personio-jobs, and the rest to heyitsgautham/career-site-jobs-scraper. Use when the user asks for jobs at named employers, a company's Workday careers page, internships or new grad roles at large companies, jobs with a stated salary, or a daily alert of new roles at a watch list of companies. Pay per job, no start fee, and companies with no jobs cost nothing."
+author: Gautham Krishna (heyitsgautham), with a Personio route by Redomic
 author_url: https://github.com/heyitsgautham
 metadata:
   category: data-extraction
-  keywords: "workday, workday-jobs, myworkdayjobs, careers-page, company-jobs, greenhouse, lever, ashby, workable, internships, new-grad, salary, job-alerts, ats, recruiting, apify"
+  keywords: "workday, workday-jobs, myworkdayjobs, personio, personio-jobs, careers-page, company-jobs, greenhouse, lever, ashby, workable, internships, new-grad, salary, job-alerts, ats, recruiting, apify"
 ---
 
 # Jobs from company careers pages, Workday included
 
-Disclosure: the author of this skill built and owns both Actors it routes to (`heyitsgautham/workday-jobs-scraper` and `heyitsgautham/career-site-jobs-scraper`).
-They are pay-per-result Actors on Apify Store.
+Disclosure: the author of this skill built and owns both of its original Actors (`heyitsgautham/workday-jobs-scraper` and `heyitsgautham/career-site-jobs-scraper`).
+The Personio route was contributed by Redomic, which builds and monetises `redomic/personio-jobs`.
+All routed Actors are pay-per-result Actors on Apify Store.
 No referral or tracking parameters are used in this skill.
 
 Most large employers post jobs on Workday, and each company's Workday site is its own tenant, so a user cannot search them all at once.
@@ -24,6 +25,7 @@ Prompts this skill handles:
 - "Get every open software engineering job at NVIDIA, Salesforce and Boeing, with salary where they list it."
 - "Find internships and new grad roles posted in the last 30 days at these 20 companies." (a pasted list of names or websites)
 - "Watch Stripe, Snap and Nike's careers pages and tell me only about new roles each morning."
+- "Get open jobs at Solactive and Vivid on their Personio career pages, with salary where stated."
 
 When to use this skill instead of `apify-job-boards`, which also watches named companies:
 
@@ -34,7 +36,7 @@ When to use this skill instead of `apify-job-boards`, which also watches named c
 Out of scope (the boundary):
 
 - "Search all jobs on LinkedIn or Indeed for 'data analyst in Berlin'." That is a job-board search across employers, not a careers-page read. Use the `apify-job-boards` skill.
-- Recruiter or hiring-manager contact details. Neither Actor has contact fields.
+- Recruiter or hiring-manager contact details. None of the routed Actors has personal contact fields.
 
 ## Prerequisites
 
@@ -47,10 +49,11 @@ Out of scope (the boundary):
 |-----------|----------|------|----------|
 | Companies on Workday, or any `myworkdayjobs.com` / `myworkdaysite.com` link | `heyitsgautham/workday-jobs-scraper` | community | Large employers. Finds the Workday site from a company name or website |
 | Companies on Greenhouse, Lever, Ashby, Workable, SmartRecruiters or Recruitee | `heyitsgautham/career-site-jobs-scraper` | community | Startups and mid-size companies. Finds the board from a name or website |
+| Companies on Personio (`<name>.jobs.personio.de` or `.com`) | `redomic/personio-jobs` | community | Personio career pages: subdomain or full career-page URL; multi-company board reads and monitor mode |
 | Not sure which system a company uses | Start with `heyitsgautham/career-site-jobs-scraper` | community | It answers with a free `unsupported_ats` row naming `workday` when the company uses Workday. Send that row's `input` to the Workday Actor |
 
-Both Actors return the same fields per job, so their rows go in one table.
-The Workday Actor adds `requisitionId`.
+The Workday and career-site Actors return the same fields per job, so those rows go in one table; the Workday Actor adds `requisitionId`.
+The Personio Actor returns its own fields (listed under Personio below) and also fits one job-per-row table; keep its extra columns separate when merging.
 
 ## Workflow
 
@@ -73,6 +76,12 @@ The Workday Actor adds `requisitionId`.
    - `ats_not_detected` or `not_found`: the company was not found on that system.
    - `unsupported_ats` with any other `ats`, such as iCIMS: neither Actor reads it. Give the user the `boardUrl`.
    - `error`: the site kept failing after retries. Run that company again later.
+For **Personio** companies (careers URL matches `*.jobs.personio.de` / `*.jobs.personio.com`, or the user names the Personio subdomain):
+   - Run `redomic/personio-jobs` with `companies: ["solactive"]` (subdomains, full board URLs, or even a single job URL). A real board such as `solactive` is a better example than `personio-gmbh`, which may return no jobs. For a first check use `mode: "jobs"`, `includeDescription: false` for lean rows, and a small `maxItems`.
+   - Remember `excludeEvergreen` is **on by default** (drops postings a year or older). Turn it off only if the user wants old/evergreen ads. `includeDescription` is on by default; turn it off or set `descriptionFormat` for smaller/faster rows.
+   - An empty board is not a failed run: the run succeeds and explains per company in the key-value store **`INPUT-REPORT`** (and `INPUT-REPORT.csv`), with `input`, `status`, `org`, `jobsFound`, `jobsEmitted`, `error`. Read that report before telling the user a company has no jobs.
+   - For a daily Personio feed, run `mode: "monitor"` with the same companies/filters on a schedule: the first run returns the baseline, later runs only `new`/`changed`/`removed` rows (unchanged rows are not charged). A quiet day returns no rows and costs nothing.
+
 4. Merge the `ok` rows from both calls into one table, deduplicated on `url`.
    Count each company once, by its Workday result if it went through the second call.
    Report how many companies returned jobs, how many had none (`no_jobs`) and which were not found, unsupported or failed, so no company on the list goes missing.
@@ -126,6 +135,23 @@ apify actors call "heyitsgautham/career-site-jobs-scraper" -i '{"companies":["st
   2>/dev/null
 ```
 
+Personio board read and monitor shape:
+
+```bash
+apify actors info "redomic/personio-jobs" --input --json \
+  --user-agent apify-awesome-skills/apify-workday-careers-feed 2>/dev/null
+
+apify actors call "redomic/personio-jobs" -i '{"companies":["solactive","https://vivid.jobs.personio.de"],"mode":"jobs","excludeEvergreen":true,"includeDescription":false,"maxItems":20}' \
+  --json \
+  --user-agent apify-awesome-skills/apify-workday-careers-feed \
+  2>/dev/null
+
+apify actors call "redomic/personio-jobs" -i '{"companies":["solactive"],"mode":"monitor"}' \
+  --json \
+  --user-agent apify-awesome-skills/apify-workday-careers-feed \
+  2>/dev/null
+```
+
 The handoff, for companies the career-site Actor reported as `workday` or as `no_jobs` matched by name only:
 
 ```bash
@@ -158,12 +184,15 @@ apify datasets get-items <DATASET_ID> --format json \
 The Workday Actor adds `requisitionId`.
 Resolved inputs also carry `boardUrl`, `resolvedBy` and `resolvedFrom`, so the user can see which site was used.
 
+**Personio rows (`redomic/personio-jobs`)** carry different fields: `id`, `globalId`, `company`, `companyOrder`, `rowInCompany`, `subcompany`, `title`, `department`, `recruitingCategory`, `office`, `additionalOffices`, `location`, `city`, `country`, `countryCode`, `workplaceType`, `isRemote`, `employmentType`, `schedule`, `seniority`, `yearsOfExperience`, `occupation`, `occupationCategory`, `salary`, `salaryMin`, `salaryMax`, `salaryCurrency`, `salaryPeriod`, `createdAt`, `daysOpen`, `ageDays`, `companyOpenRoles`, `companyNewRoles7d`, `companyNewRoles30d`, `isNewlyPosted`, `skills`, `responsibilities`, `requirements`, `benefits`, `keywords`, `descriptionText`, `descriptionHtml`, `descriptionMarkdown`, `extractedEmails`, `url`, `applyUrl`, `firstSeenAt`, `lastSeenAt`, `closedOn`, `scrapedAt`, `changeType`. Monitor rows add `changeType` (`new`/`changed`/`removed`/`unchanged`); changed rows add `changedFields` and `changes`. `nearMatch` appears when no posting matched all filters and the rows matched the keyword only. In `companies` mode rows carry `openRoles`, `newRoles7d`, `newRoles30d`, `newlyPosted`, `salaryCoverage`, `remoteCount`, `topDepartments`.
+
 ## Cost
 
 | Actor | Price per 1,000 jobs | Lowest tier (Gold) | Always free |
 |---|---|---|---|
 | `heyitsgautham/workday-jobs-scraper` | $1.00 | $0.70 | Sites not found, empty or failed, jobs your filters drop, and the name or website lookup |
 | `heyitsgautham/career-site-jobs-scraper` | $1.50 | $0.90 | Boards not found, empty or failed, jobs your filters drop, and the lookup |
+| `redomic/personio-jobs` | $1.50 | — | Empty/failed boards, jobs your filters drop; monitor bills only new/changed jobs and quiet days cost $0 |
 
 Check live prices with `apify actors info` before quoting them.
 
@@ -171,6 +200,7 @@ Cost traps:
 
 - A large employer can list tens of thousands of jobs. Set `maxJobsPerCompany` or `keywords` when the user wants a sample, and tell them the cap.
 - A seniority or salary filter on a very large Workday site reads most job pages, so it is slow. Add `keywords` first.
+- Personio: 100 jobs cost $0.15. `includeDescription` is on by default and returns HTML/text/Markdown descriptions; turn it off or set `descriptionFormat` when you only need metadata. A first `monitor` run pays for the baseline jobs; later runs pay only for new/changed jobs.
 
 ## Troubleshooting
 
@@ -181,3 +211,4 @@ Cost traps:
 - Fewer jobs than the careers page shows: a few very large Workday sites serve at most 2,000 jobs per query with no filter that splits them further. The run note and the summary row (`boardSummary: true`) say when a site was read only in part.
 - `salary` is empty: Workday has no pay field, so pay comes from the description, and many non-US jobs state none. The career-site Actor reads only the pay the board itself sends, and Workable boards send none.
 - Seniority is empty when the title and description give no clear level, which was 22% of 41,383 Workday jobs in the author's test run. `keepJobsWithoutSeniority: true` keeps those jobs in a filtered run.
+- Personio returns an empty board without failing: read `INPUT-REPORT` (`input`, `status`, `org`, `jobsFound`, `jobsEmitted`, `error`) from the run key-value store before reporting no jobs, and try a board known to have openings (`solactive`, `vivid`, `xempus`) when testing. `excludeEvergreen: true` (default) removes postings a year or older; if a board looks unexpectedly empty, try `excludeEvergreen: false`. `mode: "monitor"` first run is the baseline; a quiet later run returns no rows and costs nothing.
