@@ -7,7 +7,7 @@ Reference table of live public `LIMITED_PERMISSIONS` Actors routed by this skill
 ## 1. `structmint/google-sheets-dataset-sync`
 
 - **Best for:** Unattended scheduled dataset exports to Google Sheets (1-click Apps Script Webhook preferred, or dedicated single-sheet Service Account RS256 JWT), primary-key `upsert`, nested JSON flattening, and importing public Google Sheets back into Apify datasets.
-- **Key input fields:** `operationMode` (`"import_public"` | `"export_apps_script"` | `"export_service_account"` | `"import_service_account"`), `spreadsheetUrlOrId`, `sheetName`, `writeMode` (`"append"` | `"replace"` | `"upsert"`), `dryRun`, `sourceDatasetId`, `records`, `maxRows`, `appsScriptUrl`, `serviceAccountJson` *(hands a Google Service Account private key to a third-party Actor — scope strictly to one sheet and prefer `appsScriptUrl` first)*.
+- **Key input fields:** `operationMode` (`"import_public"` | `"export_apps_script"` | `"export_service_account"` | `"import_service_account"`), `spreadsheetUrlOrId`, `sheetName`, `writeMode` (`"append"` | `"replace"` | `"upsert"`), `primaryKeyColumn` *(required when `writeMode` is `"upsert"`)*, `dryRun`, `sourceDatasetId`, `records`, `maxRows`, `appsScriptUrl`, `serviceAccountJson` *(hands a Google Service Account private key to a third-party Actor — scope strictly to one sheet and prefer `appsScriptUrl` first)*.
 - **Key output fields:** Dataset summary item (`status`, `operationMode`, `spreadsheetId`, `sheetName`, `rowsWritten`, `rowsUpdated`, `rowsSkipped`, `columns`, `error`) + `OUTPUT.csv` in Key-Value Store on public imports / dry runs.
 - **Pricing (PPE):** `$0.00005` start + `$0.005`/sync + `$0.10` per `1,000` synced rows (`$0` on failed or dry-run writes; Bronze–Diamond discounts apply).
 

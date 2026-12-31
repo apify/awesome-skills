@@ -76,8 +76,9 @@ apify actors info "structmint/bulk-file-media-downloader" \
 
 ```bash
 # Example 1: Preview Google Sheets export via Apps Script route (dryRun=true first, zero writes, no key shared)
+# After reviewing the preview, set "appsScriptUrl" to your deployed Web App URL and "dryRun": false to write rows.
 apify actors call "structmint/google-sheets-dataset-sync" \
-  --input '{"operationMode":"export_apps_script","sheetName":"Sheet1","writeMode":"upsert","dryRun":true,"sourceDatasetId":"DATASET_ID","maxRows":100}' \
+  --input '{"operationMode":"export_apps_script","sheetName":"Sheet1","writeMode":"upsert","primaryKeyColumn":"url","dryRun":true,"sourceDatasetId":"DATASET_ID","maxRows":100}' \
   --user-agent apify-awesome-skills/apify-dataset-post-processing \
   --json 2>/dev/null
 ```
