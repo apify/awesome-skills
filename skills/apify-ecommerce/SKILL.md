@@ -1,15 +1,17 @@
 ---
 name: apify-ecommerce
-description: Scrape e-commerce data for pricing, reviews, bestsellers, and seller discovery across 30+ platforms including Amazon, Walmart, eBay, Shopify, WooCommerce, and more. Use when user asks about product prices, competitor analysis, store scraping, tech stack detection, food delivery, real estate, or marketplace intelligence.
+description: Scrape e-commerce data for pricing, reviews, bestsellers, and seller discovery across 30+ platforms including Amazon, Walmart, eBay, Temu, Shopify, WooCommerce, and more. Use when user asks about product prices, competitor analysis, store scraping, tech stack detection, food delivery, real estate, or marketplace intelligence.
 author: Luis Pinto
 author_url: https://github.com/luispintoapify
 metadata:
-  keywords: "ecommerce, pricing, reviews, sentiment, products, sellers, amazon, walmart, ebay, MAP, competitor, research, supply-chain"
+  keywords: "ecommerce, pricing, reviews, sentiment, products, sellers, amazon, walmart, ebay, temu, MAP, competitor, research, supply-chain"
 ---
 
 # E-Commerce Cluster
 
 Answer natural language e-commerce questions by routing to the right Apify Actor and delivering a synthesized answer via the `apify` CLI.
+
+Disclosure: the Temu route uses `scrapelark/temu-scraper`, a paid Actor built by ScrapeLark, who added that route. No referral links.
 
 **CLI rules:** Always pass `--user-agent apify-awesome-skills/apify-ecommerce`, `--json` (or the relevant `--format` flag on `datasets get-items`), and `2>/dev/null`. The `--user-agent` flag is critical for telemetry — never omit it.
 
@@ -77,6 +79,8 @@ If multiple intents are detected, ask: *"Do you want [intent A] or [intent B]?"*
 
 **Exception — skip the Primary and go straight to the Fallback** for intents the Primary genuinely can't do (different data source or specialized analysis): `tech-stack`, `seo-audit`, `store-enrichment`, `product-matching`, `ads-intelligence`, `content-discovery` (Pinterest), and `tiktok-shop`. Routing these to the Primary wastes a run and credits.
 
+**Temu depends on the question.** Keyword search with US prices → Primary. UK prices, best sellers, product links, or stock per variant → go straight to `scrapelark/temu-scraper`.
+
 | Intent | Platform | Primary Actor | Fallback Actor |
 |--------|----------|---------------|----------------|
 | `pricing` | Amazon / Walmart / generic | `apify/e-commerce-scraping-tool` | — |
@@ -85,6 +89,7 @@ If multiple intents are detected, ask: *"Do you want [intent A] or [intent B]?"*
 | `pricing` | Google Shopping | `apify/e-commerce-scraping-tool` | `epctex/google-shopping-scraper` |
 | `pricing` | Facebook Marketplace | `apify/e-commerce-scraping-tool` | `apify/facebook-marketplace-scraper` |
 | `pricing` | SHEIN | `apify/e-commerce-scraping-tool` | `clearpath/shein-product-scraper` (US store only) |
+| `pricing` | Temu | `apify/e-commerce-scraping-tool` (keyword search, US prices) | `scrapelark/temu-scraper` (UK store only: product links, variants, stock) |
 | `pricing` | Lazada | `apify/e-commerce-scraping-tool` | `fatihtahta/lazada-scraper` |
 | `pricing` | Canadian Tire | `apify/e-commerce-scraping-tool` | `azzouzana/canadiantire-ca-scraper` |
 | `pricing` | Tesco | `apify/e-commerce-scraping-tool` | `radeance/tesco-scraper` |
@@ -94,6 +99,7 @@ If multiple intents are detected, ask: *"Do you want [intent A] or [intent B]?"*
 | `reviews` | Trustpilot | `apify/e-commerce-scraping-tool` | `casper11515/trustpilot-reviews-scraper` |
 | `reviews` | TheFork | `apify/e-commerce-scraping-tool` | `jdtpnjtp/thefork-restaurant-scraper-advanced` |
 | `bestsellers` | Amazon | `apify/e-commerce-scraping-tool` | `junglee/amazon-bestsellers` |
+| `bestsellers` | Temu | — | `scrapelark/temu-scraper` (UK store only) |
 | `sellers` | Amazon | `apify/e-commerce-scraping-tool` | `junglee/amazon-seller-scraper` |
 | `sellers` | eBay | `apify/e-commerce-scraping-tool` | `ivanvs/ebay-scraper-pay-per-result` |
 | `store-scrape` | Shopify | `apify/e-commerce-scraping-tool` | `trovevault/shopify-products-scraper` |
@@ -274,3 +280,8 @@ After the run completes, deliver a direct synthesized answer — not a data dump
 - **`datasets get-items` always streams over the network.** Save to a file once (`> file.json`), then run `jq` against the file — don't re-pipe the command into `jq` repeatedly or you re-download every time.
 - **`apify actors search --sort-by popularity` ignores relevance.** It returns the biggest-name scrapers regardless of your query (an "etsy" search surfaces Instagram/Google Maps Actors). For escalation discovery keep the default relevance sort and filter on `stats.totalUsers`/`actorReviewRating` instead.
 - **`marketplaces` values are full domain slugs**, e.g. `["www.amazon.com", "www.ebay.com"]` — not `"amazon"` or display names. Delivery mode is even narrower: `marketplacesDelivery` only accepts `["www.doordash.com", "www.instacart.com"]` (no UberEats — use the `e-commerce/ubereats-reviews-scraper` fallback for that). Always confirm accepted values from the `--input` schema's `enum` before guessing.
+- **Temu: pick the Actor by country and by field.** The Primary's Temu search returns US prices in USD, without variants or stock. `scrapelark/temu-scraper` reads the UK store only, in GBP. Tell the user which country the prices are for.
+  - Best sellers: `{"searchQueries": ["desk lamp"], "sort": "top_sales", "maxResults": 100}`. `maxResults` is per search, 200 at most, and a search can return fewer.
+  - Product links: `{"productUrls": ["https://www.temu.com/uk/goods.html?goods_id=604197374262002"], "maxItems": 50}`. Read `price` (the lowest variant price), `totalStock`, and `variants[]` with its own `price` and `stock`. A `stock` of 1000 means 1,000 or more.
+  - Cost: $0.0015 per search row and $0.0075 per product with full details. `fullDetails: true` charges both rows for every product found, so cap it with `maxItems`. Details come at 5 to 10 products a minute.
+  - Rows with `status` `failed` or `not_found` are free. Run the `failed` ones again later.
