@@ -38,7 +38,8 @@ OPENER = urllib.request.build_opener(NoRedirect)
 
 def request(path, method="GET", body=None):
     token = os.environ.get("APIFY_TOKEN") or os.environ.get("APIFY_API_TOKEN")
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json",
+               "User-Agent": "apify-awesome-skills/apify-youtube-comment-inbox"}
     if token:
         headers["Authorization"] = "Bearer " + token
     if method == "POST" and not token:

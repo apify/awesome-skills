@@ -104,7 +104,7 @@ apify actors call "forge-data/youtube-comments-scraper" \
   --json --user-agent apify-awesome-skills/apify-youtube-comment-inbox 2>/dev/null
 ```
 
-Take `defaultDatasetId` from the returned run and read the rows:
+Take `storage.defaultDatasetId` from the returned run (`defaultDatasetId` on Apify CLI versions before 1.6.3) and read the rows:
 
 ```bash
 apify datasets get-items DATASET_ID --format json \
