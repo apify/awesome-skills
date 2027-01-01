@@ -159,7 +159,10 @@ Keep rows with `type: "job"`. Before answering:
 
 - **Pay.** Use only rows that state pay, and say how many of how many that is, for example "18 of
   50 ads". Keep `salaryPeriod` apart: never put hourly, monthly and annual pay into one median, and
-  give a range with it. Some employers write a number that includes superannuation or bonus; the
+  give a range with it. `salaryMin` can be filled while `salaryPeriod` is empty, as in "$125,000 -
+  $150,000 + Super": read the text in `salary`, and leave the row out of the median when the text does
+  not settle it. Group by `salaryCurrency` as well: an ad in Kuala Lumpur can state its pay in US
+  dollars. Some employers write a number that includes superannuation or bonus; the
   text in `salary` shows it. Do not convert currencies without a dated rate.
 - **Who is hiring.** Group by `companyName` and link the ads. An agency advertises for clients whose
   name is not shown; list agencies apart when you can tell.
@@ -179,7 +182,7 @@ changes the user's Apify account, so give the monthly cost and get a yes first.
 | What you see | Cause and next step |
 |---|---|
 | `notice`: the site refused every address on the free plan | SEEK and JobStreet close access from time to time. Nothing was charged. Try once more in about an hour; on a paid Apify plan the Actor also tries a backup route. |
-| Rows without company, work type or teaser | They came from the backup route. The full advert fills most of it. |
+| Rows without company, work type or teaser, or `workArrangementReported: false` on most JobStreet rows | They came from the backup route, which carries less. The full advert fills most of it. Give no share of remote jobs from such a run. |
 | `notice`: lists 0 jobs | Check the spelling of the place, then drop one filter. Tell the user which one. |
 | `error` or `notice` about the time limit | Too many adverts for the run's timeout. Lower `maxJobsPerSearch`, or allow more time. |
 | Rows for the wrong country | `country` was left out; the defaults are `AU` and `MY`. |
