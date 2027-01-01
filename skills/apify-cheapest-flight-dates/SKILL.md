@@ -108,7 +108,7 @@ apify actors call "lergassy/google-flights-scraper" \
 ```
 
 **Cheapest weekend.** Give one Friday and its Sunday; the trip length is kept for every departure
-date, so keep only the Fridays when you read the rows (61 rows, about $0.06):
+date, so keep only the Fridays (`weekday`) when you read the rows (61 rows, about $0.06):
 
 ```bash
 apify actors call "lergassy/google-flights-scraper" \
@@ -146,7 +146,7 @@ apify datasets get-items DATASET_ID --format json \
 
 | Row | Fields to use |
 |---|---|
-| `calendar_day` | `date`, `returnDate`, `tripLengthDays`, `price`, `currency`, `isCheapest` (the five cheapest dates of the calendar), `googleFlightsUrl` |
+| `calendar_day` | `date`, `weekday`, `returnDate`, `tripLengthDays`, `price`, `priceRank` (1 = cheapest, equal prices share a place), `currency`, `isCheapest` (marks five dates only), `googleFlightsUrl` |
 | `destination` | `city`, `country`, `destination`, `price`, `currency`, `departureDate`, `returnDate`, `airline`, `stops`, `durationMinutes` |
 | `flight` | `price`, `airline`, `flightNumbers`, `stops`, `departAt`, `arriveAt`, `totalDurationMinutes`, `googleFlightsUrl` |
 | `search` | `lowestPrice`, `priceLevel` (`low`, `typical`, `high`), `typicalPriceLow`, `typicalPriceHigh`, `priceHistory[]` (`date`, `price`) |
@@ -157,17 +157,19 @@ Before answering:
    when another source answered.
 2. Count the days. If the calendar has fewer rows than `calendarDays`, name the gap; the cheapest
    day may be in it.
-3. For a weekend question, work out the weekday of each `date` and drop the others before you rank.
-   `isCheapest` looks at all dates, not only at your weekends.
-4. A calendar price is the lowest fare of the day. It says nothing about stops or hours. Before
+3. For a weekend question, keep the rows with the right `weekday` and drop the others before you rank.
+4. Find the cheapest dates by `price`, not by `isCheapest`: that mark goes to five dates only, even
+   when more cost the same, and it looks at all dates, not only at your weekends.
+5. A calendar price is the lowest fare of the day. It says nothing about stops or hours. Before
    recommending a date, run a fixed-date search for the best one or two and look at the real
    flights.
-5. For destinations, `price` belongs to the dates in that row, not to any date.
+6. For destinations, `price` belongs to the dates in that row, not to any date.
 
 ### Step 5: Answer
 
 - Lead with the date and the price, then the next two or three dates and how much they save
-  against the dates the user had in mind.
+  against the dates the user had in mind. Often many dates share the lowest price: say how many, name
+  the period, and let the user's own plans decide between them.
 - **Good price or not:** compare the fare with `typicalPriceLow` and `typicalPriceHigh`, and say
   where today stands in `priceHistory`. This is Google's view of the past 60 days, not a forecast.
   Never promise that a fare will fall.
