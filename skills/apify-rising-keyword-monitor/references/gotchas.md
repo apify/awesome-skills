@@ -1,0 +1,29 @@
+# Gotchas: rising keyword monitor
+
+Cost traps and error recovery for `orbots/google-trends-scraper` in this workflow. Read it when choosing memory or sizing, and whenever a run does not end as `SUCCEEDED` or a check in `SKILL.md` fails.
+
+## Cost guardrails
+
+- **Memory above 1,024 MB.** The cap of 10 billed rows per term no longer applies. A run for a country or sub-region, in the default output format and without sizing, bills every row: up to 25 top and 25 rising rows per seed when `dataTypes` is only `related_queries`. A run with sizing, or with `geo` set to `worldwide`, ends with a message and no charge.
+- **Sizing.** In a test on 2026-12-28 with three seeds and five new queries compared with a reference term (`geo` `US`, `now 7-d`), the Actor delivered 949 rows and billed eight terms, the three seeds plus the five queries, as 80 results plus one start fee. A query already compared under one seed can be compared and billed again when another seed brings it in during a later run. Adding `interest_over_time` with sizing also compares the seeds.
+- **Empty lists.** When requesting only related queries, seeds with empty lists add no rows or charges. A run delivering zero rows costs nothing.
+- **Charge counts right after the run.** `chargedEventCounts` read in the first seconds after a run ends can still be low. Read run info again after 10 seconds before reporting charges.
+- **Long lists.** `NEW_QUERIES` holds up to 5,000 entries. Flag possible truncation at that limit.
+
+## Error recovery
+
+- **Unknown or unsuccessful status.** Locate the original run in Apify (`apify runs ls` in `SKILL.md`). Wait for final status and check charges before proposing another attempt. Never retry automatically. An interruption can leave the history of queries already seen (the `google-trends-seen` store) partly or wholly unsaved, causing repeated alerts and charges. Avoid resurrecting a run automatically, because the `NEW_QUERIES` and `RUN_SUMMARY` records it saved earlier may disappear or remain stale.
+- **`ABORTED` with `maximum cost`.** When the charges reach the run's cap (`maxTotalChargeUsd`) exactly, the platform can abort the run and replace its status message after rows and history are saved. Before deciding on another attempt, inspect charges, logs, dataset, `RUN_SUMMARY` and `NEW_QUERIES`.
+- **No collection.** A total refusal or no data can fail the run. For `Nothing collected`, inspect the message and log for the cause. Empty related lists can yield success. Check inputs and propose another attempt later. For the prefix `No rows delivered: the run charge limit`, review the cap with the user.
+- **Partial results.** Even on success, check for the message prefix `Incomplete run:` and log details starting with `not collected:`. Label the report partial. Give missing seeds and reasons from `notDelivered` in `RUN_SUMMARY` and from the log. Check `retryKeywords` in `RUN_SUMMARY` against delivered rows before proposing a targeted retry.
+- **Seed without related rows.** If `notDelivered` in `RUN_SUMMARY` lists the seed, report it as not collected, with the reason. If the record was read and omits it, Google returned no related queries for it: report no data.
+- **Every query looks new again.** Check settings and earlier runs. A query expires 90 days after its last delivery or sooner if the record of its lookup in the `google-trends-seen` store exceeds 5 MB. Suppress alerts if the log has a warning that starts with `The store with the related queries of earlier runs could not be opened` (whole run) or `Could not read which related queries earlier runs had delivered` (one lookup), if `RUN_SUMMARY` gives the reason `earlierRunsUnread` in `newQueriesNotCompared` (runs with sizing only), or if a warning starts with `Could not save the list of new queries` or `Could not save which related queries this run delivered`. When history is unreadable, the Actor marks everything new and usually skips sizing. In testing, a `google-trends-seen` store created by another Actor caused a permissions conflict. Ask the account owner to review renaming that store.
+- **Silent read or invalid record.** Zero bytes or invalid data mean unknown results even at exit 0. Recheck IDs, access and logs. In CLI 1.15.0 `apify runs log` prints the log on stderr, which `2>/dev/null` discards: use the `apify api` line in `SKILL.md`, where a JSON `error` object in place of the log means it was not read. Require complete coverage, reliable history, literal `NEW_QUERIES` output `[]` and `0 new rising queries in NEW_QUERIES.csv` in the message or log before reporting no new queries.
+- **Missing sizes.** Check `newQueriesNotCompared` in `RUN_SUMMARY` for limits, timeouts, refusals or `noData`. The next pass generally skips sizing both missed queries and those beyond the `compareNewQueries` number. Propose a separately approved lookup of missed queries in `keywords` with the same place, period and `referenceTerm` and only `interest_over_time` in `dataTypes`.
+- **Uncertain sizes.** In this workflow, queries that match a seed or the reference term itself get no size. Flag queries containing `+` because Google reads it as OR. Small values can round to zero beside a large reference. Suggest a reference term closer in popularity. The ratio is undefined when the reference average is zero. In December 2026 Google often refused comparisons against reference term `gpts` with `worldwide` and `now 7-d`. Propose a country and explain the lookup change.
+
+## Actor-specific notes
+
+### `orbots/google-trends-scraper`
+
+- **New marks on quick repeats.** In tests on 2026-12-28 the same input was started again about a minute after its first run started. The second run marked 13 of 44 rising rows as new with `geo` `GB` and 21 of 41 with `geo` `CA` (Canada), both with `now 7-d`, and 0 of 75 with `geo` `AU` and `today 5-y`. There was one test per lookup, so avoid generalizing.
