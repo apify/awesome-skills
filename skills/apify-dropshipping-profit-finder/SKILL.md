@@ -83,7 +83,7 @@ Filter on `deliveryDaysMax` yourself when the user names a delivery limit.
 
 ```bash
 apify actors call "serenido/aliexpress-product-details" \
-  -i '{"productUrls":["https://www.aliexpress.com/item/3256809687969440.html"],"shipTo":"DE","currency":"EUR"}' \
+  -i '{"productUrls":["https://www.aliexpress.com/item/1005006994627477.html"],"shipTo":"DE","currency":"EUR"}' \
   --json --user-agent apify-awesome-skills/apify-dropshipping-profit-finder 2>/dev/null
 ```
 
@@ -104,4 +104,6 @@ One table, best profit first: product, orders, rating, landed cost, suggested pr
 - **Fewer products than asked:** the filters or the country removed them. The run's status message says how many were skipped and why. Lower `minOrders` first, then `minRating`.
 - **Empty dataset:** use a broader keyword in plain words ("phone holder", not a brand or model), or check that `shipTo` is right. Report it; do not invent products.
 - **A row with `status` other than `ok`** from `serenido/aliexpress-product-details`: the product is gone, is not sold in that country, or could not be read. Say so for that link and continue with the others.
+- **A run fails with "AliExpress kept refusing":** a temporary block, not charged. Run the same input once more a few minutes later.
+- **`unavailable_in_region`:** AliExpress does not sell this product to the chosen country. Only send links from a Step 2 run with the same `shipTo`.
 - **Price differs from the website:** AliExpress shows other prices per country, currency and for new shoppers. Compare with the same `shipTo` and `currency`.
