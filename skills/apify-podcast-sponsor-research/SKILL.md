@@ -1,6 +1,14 @@
 ---
 name: apify-podcast-sponsor-research
-description: Find out who sponsors a podcast and what the hosts offer in the ad reads. Takes Apple Podcasts, Spotify or Deezer show or episode links, or RSS feeds, transcribes the newest episodes or those since a date, and returns per episode the sponsor brands with the offer, promo code or URL that was said, plus the second in the episode where each brand is named. Use when the user asks "who sponsors this podcast", "which brands advertise on these shows", "what promo codes do they read", wants a list of a show's advertisers before pitching it for a sponsorship, wants to compare which brands buy ads across several shows in a niche, or wants a weekly check of new sponsors on a watch list of shows. Audio podcasts only: not for YouTube videos, and it does not find shows by topic or report audience size.
+description: >-
+  Find out who sponsors a podcast and what the hosts offer in the ad reads. Takes Apple Podcasts, Spotify or
+  Deezer show or episode links, or RSS feeds, transcribes the newest episodes or those since a date, and
+  returns per episode the sponsor brands with the offer, promo code or URL that was said, plus the second in
+  the episode where each brand is named. Use when the user asks "who sponsors this podcast", "which brands
+  advertise on these shows", "what promo codes do they read", wants a list of a show's advertisers before
+  pitching it for a sponsorship, wants to compare which brands buy ads across several shows in a niche, or
+  wants a weekly check of new sponsors on a watch list of shows. Audio podcasts only: not for YouTube videos,
+  and it does not find shows by topic or report audience size.
 author: Aemon
 author_url: https://github.com/aemon-cz
 metadata:
@@ -88,12 +96,16 @@ Three limits, all worth setting:
   test, start the run through the API with `maxTotalChargeUsd`:
 
 ```bash
-curl -sS -X POST \
-  "https://api.apify.com/v2/acts/aemon~podcast-audio-to-text/runs?maxTotalChargeUsd=5&waitForFinish=300" \
-  -H "Authorization: Bearer $APIFY_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"urls":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"maxEpisodesPerPodcast":3,"aiSummary":true}'
+apify api POST "acts/aemon~podcast-audio-to-text/runs" \
+  -p '{"maxTotalChargeUsd":5}' \
+  -d '{"urls":["https://podcasts.apple.com/us/podcast/up-first-from-npr/id1222114325"],"maxEpisodesPerPodcast":3,"aiSummary":true}' \
+  --user-agent apify-awesome-skills/apify-podcast-sponsor-research
 ```
+
+It answers at once with `data.id` and `data.defaultDatasetId`. Wait for the end with
+`apify api GET "actor-runs/RUN_ID" -p '{"waitForFinish":60}'` until `status` is `SUCCEEDED`. If it becomes
+`FAILED`, `ABORTED` or `TIMED-OUT`, stop and report that instead of starting again. If the answer to the start is
+lost, look at the list of runs before you start again: the run may already be going.
 
 Re-read the price before quoting it. The public Actor record needs no token; take the last entry of
 `pricingInfos`, and check that its `startedAt` is not in the future:
@@ -136,6 +148,8 @@ report the sponsor.
 - The sponsor list is written by an AI from the transcript and the episode description. Report a brand only
   when its name is also in `text` or `segments`. Mark the rest "named by the summary, not found in the
   transcript".
+- Addresses and promo codes are written down by ear. Check each one against the transcript, where it is
+  often said twice, before you quote it.
 - On long episodes the summary may miss a mid-roll read: when a transcript is too long for one prompt, the
   summary reads a thinned-out version of it. For episodes over about 90 minutes, also search `segments`
   for ad-read phrases: "sponsored by", "brought to you by", "promo code", "use code".
