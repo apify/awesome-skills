@@ -26,7 +26,7 @@ Real-time competitive intelligence powered by live web data via Apify actors. **
 - Authenticated session (`apify login` or `APIFY_TOKEN` env var)
 
 **CLI rules:** Always pass `--json`, `--user-agent apify-awesome-skills/apify-easy-competitive-intelligence`, and `2>/dev/null`.
-- **Run actor:** `apify actors call "ACTOR_ID" -i 'INPUT' --user-agent apify-awesome-skills/apify-easy-competitive-intelligence --json 2>/dev/null` → returns run metadata with `defaultDatasetId`
+- **Run actor:** `apify actors call "ACTOR_ID" -i 'INPUT' --user-agent apify-awesome-skills/apify-easy-competitive-intelligence --json 2>/dev/null` → returns run metadata with `storage.defaultDatasetId` (`defaultDatasetId` before CLI 1.6.3)
 - **Fetch results:** `apify datasets get-items DATASET_ID --user-agent apify-awesome-skills/apify-easy-competitive-intelligence --format json > /tmp/results.json 2>/dev/null` — save locally, parse from file:
   - Quick extraction: `jq '.[] | "\(.field1) | \(.field2)"' /tmp/results.json`
   - Aggregation: `python3 -c "import json; d=json.load(open('/tmp/results.json')); ..."`

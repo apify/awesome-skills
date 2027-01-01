@@ -50,7 +50,7 @@ apify actors call "compass/crawler-google-places" \
   --json 2>/dev/null
 ```
 
-Returned: `id=abc123`, `defaultDatasetId=def456`. Pull items:
+Returned: `run.id=abc123`, `storage.defaultDatasetId=def456`. Pull items:
 
 ```bash
 apify datasets get-items def456 --format json \
