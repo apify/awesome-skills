@@ -11,7 +11,7 @@ metadata:
 
 # SEEK Job Listings (Australia and New Zealand)
 
-Get SEEK job listings as structured rows: one row per job, with salary, work type and the full description. No SEEK account, cookies or API key. SEEK shows at most 500 jobs per search, so a broad search returns a sample of the market, not every job.
+Get SEEK job listings as structured rows: one row per job, with salary, work type and the full description. No SEEK account, cookies or API key. The Actor returns at most 500 jobs per search, so a broad search returns a sample of the market, not every job.
 
 **Disclosure:** the routed Actor `krammer/seek-jobs-scraper` is built and published by the author of this skill. No affiliate or referral parameters are used on any link in this skill.
 
@@ -48,7 +48,7 @@ Out of scope (the boundary):
         apify actors info "krammer/seek-jobs-scraper" --input --json \
           --user-agent apify-awesome-skills/apify-seek-jobs 2>/dev/null
 
-3. Estimate the cost: `maxResults` × $0.0016. Start small (`maxResults` 20–50). Ask the user before a run above about $1.
+3. Estimate the cost: `maxResults` × $0.0016. Start small (`maxResults` 20–50). If you set a maximum charge for the run, the smallest cap that the Actor accepts is $0.02. Ask the user before a run above about $1.
 4. Run the Actor and read the dataset:
 
         apify actors call "krammer/seek-jobs-scraper" \
@@ -73,7 +73,7 @@ Out of scope (the boundary):
 | `workType` | `""` | `242` full time, `243` part time, `244` contract/temp, `245` casual/vacation. |
 | `workArrangement` | `""` | `1` on-site, `2` hybrid, `3` remote. |
 | `sortMode` | `relevance` | `relevance` or `date`. |
-| `maxResults` | `100` | `0` = all, up to SEEK's 500 per search. |
+| `maxResults` | `100` | `0` = all, up to the Actor's limit of 500 per search. |
 | `includeDetails` | `true` | Full description and apply link. Set `false` for a faster list. |
 
 ## Output fields
@@ -89,7 +89,9 @@ A value SEEK does not publish is `null`. `detailFetched: false` means the descri
 
 ## Troubleshooting
 
+- **"SEEK is temporarily limiting requests":** SEEK showed its security check page and the check did not pass in time. The failed search is not charged. Wait 10 minutes and run it again. If it fails again, tell the user and stop: do not loop. As a fallback, use a Google Jobs Actor with the same keywords and an Australian or New Zealand location.
+- **"Part of the job list could not be fetched":** a later list page failed. The jobs already fetched are delivered and charged. Run again with a narrower search for the rest.
 - **0 jobs:** the keyword and location are too narrow, or `dateRange` is too short. Clear `dateRange` or widen the location.
-- **Exactly 500 jobs:** SEEK's limit per search. Split by location, `workType` or `dateRange`.
+- **Exactly 500 jobs:** the Actor's limit per search. Split by location, `workType` or `dateRange`.
 - **Many `detailFetched: false`:** the description pages were busy. Run again later, or set `includeDetails` to `false` if the list is enough.
 - **Salary is `null`:** the employer did not publish one. `salaryText` may still have free text.
