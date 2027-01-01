@@ -1,0 +1,6 @@
+{
+  "videoUrl": "demo",
+  "mode": "scenes",
+  "maxFrames": 4,
+  "sceneThreshold": 0.16
+}
