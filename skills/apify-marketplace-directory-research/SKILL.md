@@ -16,7 +16,7 @@ All four Actors below are built and maintained by this skill's author
 are used. Each Actor is pay-per-event; state the cost estimate and set a charge
 cap (`maxTotalChargeUsd`) before running.
 
-## Actor routing and pricing (verified 2026-12-31 against R2 schemas, default 512 MB)
+## Actor routing and pricing (verified 2026-12-31, default 512 MB)
 
 The `apify-actor-start` event is charged once per GB of run memory, minimum one event
 (one event at the default 512 MB, four at 4 GB). Per-record prices below are unchanged.
@@ -28,9 +28,7 @@ The `apify-actor-start` event is charged once per GB of run memory, minimum one 
 | Atlassian Marketplace | `holistic_sandpaper_7kc/atlassian-marketplace-scraper` | $0.00005 | `app-record` $0.001 | $0.0002 |
 | Chrome Web Store | `holistic_sandpaper_7kc/chrome-web-store-scraper` | $0.0005 | `apify-default-dataset-item` $0.001 | — (no review event) |
 
-Example inputs and zero-dependency runners: https://github.com/mallda0131-sys/marketplace-scrapers-examples
-
-### Verified input fields (R2, updated 2026-12-31; no field is required)
+### Verified input fields (updated 2026-12-31; no field is required)
 
 - Shopify / HubSpot: `mode` (`"urls"` | `"category"` | `"search"`, optional — inferred
   from the other fields when omitted: `category` if set, else `search`, else `urls`),
@@ -65,13 +63,32 @@ Example inputs and zero-dependency runners: https://github.com/mallda0131-sys/ma
   (about 20–32 extensions).
 - Review records add `$0.0002` each (100 reviews = `+$0.02`) for Shopify, HubSpot, and Atlassian only.
 
+## Minimal input examples
+- **Shopify (`holistic_sandpaper_7kc~shopify-app-store-parser`)**:
+  `{"mode":"category","category":"marketing-and-conversion-marketing-email-marketing","maxApps":20,"includeReviews":false}`
+- **HubSpot (`holistic_sandpaper_7kc~hubspot-app-intel`)**:
+  `{"search":["crm"],"maxApps":10,"includeReviews":false}`
+- **Atlassian (`holistic_sandpaper_7kc~atlassian-marketplace-scraper`)**:
+  `{"category":"Time tracking","hosting":"cloud","maxItems":20,"includeReviews":false}`
+- **Chrome Web Store (`holistic_sandpaper_7kc~chrome-web-store-scraper`)**:
+  `{"searchQueries":["ad blocker"],"maxItems":20}`
+
 ## Workflow
 1. Confirm the marketplace, scope (category / search / specific URLs), and max record count.
-2. Estimate cost from the table above (add reviews only if requested for Shopify/HubSpot/Atlassian), tell the user, and pass `maxTotalChargeUsd` (e.g., estimate × 1.2) so a broad category cannot overspend.
-3. Run with the user's own `APIFY_TOKEN` via Apify CLI or MCP (never hard-code a token):
+2. Estimate cost from the table above (add reviews only if requested for Shopify/HubSpot/Atlassian), tell the user, and start the run via `apify api` so you can enforce `maxTotalChargeUsd` (e.g., estimate × 1.2) using the user's own Apify auth (`APIFY_TOKEN` or `apify login`; never hard-code a token):
 
 ```bash
-apify actors call "holistic_sandpaper_7kc/shopify-app-store-parser" -i '{"mode":"category","category":"marketing-and-conversion-marketing-email-marketing","maxApps":20,"includeReviews":false}' --json --user-agent apify-awesome-skills/apify-marketplace-directory-research 2>/dev/null
+# Start a capped run (replace actor ID and input JSON from the examples above)
+apify api POST "acts/holistic_sandpaper_7kc~shopify-app-store-parser/runs" \
+  -p '{"maxTotalChargeUsd":0.03,"waitForFinish":60}' \
+  -d '{"mode":"category","category":"marketing-and-conversion-marketing-email-marketing","maxApps":20,"includeReviews":false}'
+```
+
+   Note `data.id` and `data.defaultDatasetId` from the response. If `data.status` is still `RUNNING`, wait for completion with `apify runs wait <runId>`.
+3. Fetch the dataset rows using `defaultDatasetId` (or `storage.defaultDatasetId` when using MCP):
+
+```bash
+apify datasets get-items <defaultDatasetId> --format json
 ```
 
 4. Present the returned rows as a clean table using the real field names above. Keep missing/unpublished contact or rating fields `null`/blank — never invent values.
