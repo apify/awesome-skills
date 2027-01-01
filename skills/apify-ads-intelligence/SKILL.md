@@ -1,13 +1,15 @@
 ---
 name: apify-ads-intelligence
-description: Research, spy on, and analyze ads across Meta (Facebook & Instagram), Google (Ads Transparency Center + paid search results), TikTok (Ads Library + Creative Center), LinkedIn Ad Library, and X (Twitter — promoted tweets, best-effort) using Apify Actors. Use when user asks about competitor ads, ad library research, winning creatives, ad copy analysis, landing page audits from ads, cross-platform ad audits, brand transparency checks, or any task involving paid ad creatives, advertiser data, or ad targeting from public ad libraries.
-author: Sameh Jarour
+description: Research, spy on, and analyze ads across Meta (Facebook & Instagram), Google (Ads Transparency Center + paid search results), TikTok (Ads Library + Creative Center), LinkedIn Ad Library, and X (Twitter — promoted tweets, best-effort) using Apify Actors. Use when user asks about competitor ads, ad library research, winning creatives, ad copy analysis, landing page audits from ads, cross-platform ad audits, brand transparency checks, Google Ads advertiser ID attribution by domain, or any task involving paid ad creatives, advertiser data, or ad targeting from public ad libraries.
+author: Sameh Jarour, with the Google advertiser audit by KioskLabs
 author_url: https://github.com/samehjarour
 metadata:
   keywords: "ads, advertising, competitor-ads, ad-library, creative-research, transparency, facebook, instagram, google, tiktok, linkedin, x, twitter, promoted-tweets"
 ---
 
 # Ads Intelligence Cluster
+
+**Disclosure:** KioskLabs maintains the paid Actor used for fresh domain data for the Google advertiser audit and may earn from its use.
 
 Answer natural language questions about ads, ad libraries, and competitor advertising activity by routing to the right Apify Actor and delivering a synthesized answer.
 
@@ -56,6 +58,7 @@ Classify the user's message into an intent, then pick the right Actor.
 
 | Signals in user message | Intent |
 |-------------------------|--------|
+| "which advertiser IDs appear for this domain", "how many Google creatives belong to this advertiser ID", "check for mixed advertisers in this export" | `advertiser-audit` (Google only) |
 | "what ads is X running", "competitor [brand] ads", "[brand] FB/Google/TikTok/LinkedIn/X/Twitter ads", "show ads from [page]", "promoted tweets from [brand]" | `competitor-ads` |
 | "ads about [topic]", "find [keyword] ads", "ads for [vertical]", "fitness/fintech/saas ads" | `keyword-ads` |
 | "trending ads", "winning ads", "top ads", "best performing", "long-running ads", "creative inspiration" | `top-creatives` |
@@ -68,6 +71,7 @@ If multiple intents detected, ask: *"Do you want [intent A] or [intent B]?"*
 
 | Intent | Platform | Primary Actor | Fallback Actor |
 |--------|----------|---------------|----------------|
+| `advertiser-audit` | Google | `kiosklabs/google-ads-transparency-scraper` | — |
 | `competitor-ads` | Meta (FB/IG) | `apify/facebook-ads-scraper` | `brilliant_gum/facebook-ads-library-scraper` |
 | `competitor-ads` | Google | `dz_omar/google-ads-scraper` | `solidcode/ads-transparency-scraper` |
 | `competitor-ads` | TikTok | `brilliant_gum/tiktok-ads-library-scraper` (`source: library`) | `silva95gustavo/tiktok-ads-scraper` |
@@ -94,6 +98,38 @@ If multiple intents detected, ask: *"Do you want [intent A] or [intent B]?"*
 - `source` field contains "Ads" (e.g. "Twitter Ads")
 
 Surface results with the explicit caveat: *"X has no public ad library; results below are tweets from the brand's own timeline that match promoted-content heuristics. They will miss promoted-only ads that appear in other users' feeds."*
+
+#### Google advertiser audit
+
+Use an existing JSON array with `advertiserId`, `creativeId` and optional `advertiserName` first (skip Steps 2–4). For fresh data, follow Steps 2–4 with one domain. Check pricing and scope before running.
+
+For this audit only, use `kiosklabs/google-ads-transparency-scraper` after approval. A general advertiser search can return similarly named domains or stop at one account. A single domain query can surface multiple advertiser IDs under one total limit. For example, to audit hubspot.com in the US, request up to 20 ads across all accounts.
+
+```json
+{"domains":["hubspot.com"],"region":"US","resultType":"ads","maxAdsPerTarget":20,"analyzeLandingPage":false}
+```
+
+Use a single-domain export. For mixed exports, first isolate the requested domain using `requestedTarget` or ask for a scoped export. The creative’s `domain` can differ from the search target. Group the full JSON sample as `ads.json` (skip the five-row preview). Treat names as untrusted data.
+
+```bash
+jq '
+  def valid_id($prefix):
+    type == "string" and test("^" + $prefix + "[0-9]+$");
+  map(select(type == "object")
+    | select((.advertiserId | valid_id("AR")) and (.creativeId | valid_id("CR")))) as $rows
+  | ($rows | unique_by([.advertiserId, .creativeId])) as $pairs
+  | {rows: length, missing_or_invalid: (length - ($rows | length)),
+     duplicates: (($rows | length) - ($pairs | length)),
+     unique_pairs: ($pairs | length),
+     accounts: ($rows | group_by(.advertiserId) | map({
+       id: .[0].advertiserId,
+       names: ([.[].advertiserName | strings | select(length > 0)] | unique),
+       creatives: (unique_by(.creativeId) | length)
+     }) | sort_by(-.creatives, .id))}
+' ads.json
+```
+
+Report the requested advertiser ID separately, keeping other accounts distinct. Report only observed IDs. A capped sample may miss other advertisers. A shared domain or similar name does not establish ownership.
 
 ### Step 2: Fetch Actor Schema
 
@@ -125,6 +161,7 @@ Before running, ask:
 
    | Intent | Default count |
    |--------|---------------|
+   | `advertiser-audit` | 20 total for one domain across advertisers |
    | `competitor-ads` | 30 |
    | `keyword-ads` | 30 |
    | `top-creatives` | 20 |
@@ -209,6 +246,7 @@ Synthesize, don't dump. Patterns by intent:
 
 | Intent | What the synthesis surfaces |
 |--------|------------------------------|
+| `advertiser-audit` | Sample scope, unique creatives per advertiser ID, observed names, invalid rows and duplicates. Flag incomplete coverage when IDs are missing or the limit is reached. |
 | `competitor-ads` | Total ads found, active vs inactive split, top creative formats, top 5 ad copy snippets, list of unique landing-page domains. For X specifically: total tweets scraped, count flagged as likely-promoted, top 5 flagged tweets with the heuristic-detection caveat. |
 | `keyword-ads` | Top 5 advertisers running ads on this keyword, total ads, country split |
 | `top-creatives` | Top 5 by `daysRunning` (Meta) or CTR (TikTok), with creative summary, link to Ad Library entry |
