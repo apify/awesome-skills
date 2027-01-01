@@ -2,7 +2,7 @@
 name: apify-youtube-data
 description: >-
   YouTube data with pay-per-use Apify Actors: transcripts and subtitles of videos, whole channels and playlists (timestamps and translation optional), YouTube search results with views, channel and position, a channel's most viewed or newest videos, and video comments. Use when the user says "youtube transcript", "get the subtitles of", "summarize this youtube video", "transcripts of this whole channel", "translate this youtube video", "search youtube for", "youtube rank", "top youtube videos for", "most viewed videos of this channel", or "download youtube comments".
-author: Rowfeed
+author: Rowfeed, with routes by Stonebridge
 author_url: https://apify.com/rowfeed
 metadata:
   category: data-extraction
@@ -24,6 +24,7 @@ Prompts this skill handles:
 - "Download the comments of this video and summarize the main complaints"
 - "Get the transcripts of the last 50 videos on this channel, in English"
 - "What are this channel's 10 most viewed videos, and when did they go up?"
+- "Which of this channel's videos from the last 30 days got the most views?"
 
 Out of scope (the boundary):
 
@@ -66,7 +67,7 @@ On the free plan the same steps run with `stonebridgeapi/youtube-search-scraper`
 | YouTube search results and rank tracking | `rowfeed/youtube-search-api` | community | Views, channel, publish date and position per keyword and country |
 | Comments of videos | `rowfeed/youtube-comments-scraper` | community | Comment text, likes and replies; author names off by default |
 | Transcripts of a whole channel or playlist, or translated | `stonebridgeapi/youtube-transcript-api` | community | Channel, playlist and video links in one list; SRT, VTT and plain text; translation included |
-| A channel's most viewed, oldest or newest videos | `stonebridgeapi/youtube-video-details-scraper` | community | Exact likes, upload time to the second, tags, channel totals; a date limit works with every order |
+| A channel's most viewed, oldest or newest videos | `stonebridgeapi/youtube-video-details-scraper` | community | $0.0015 per video on the free plan, exact likes, upload time to the second, tags, channel totals. A date limit works with every order, so it can give the most viewed videos of the last 30 days. `streamers/youtube-scraper` sorts a channel too, at $0.004, with `sortVideosBy` (`POPULAR`, `OLDEST`, `NEWEST`); with `oldestPostDate` its order is always newest first |
 | Search results with exact likes and upload times, or a steadier rank | `stonebridgeapi/youtube-search-scraper` | community | The same details on every result; rank as the middle of several checks |
 | Comments from a period, or more than 700 on a video | `stonebridgeapi/youtube-comments-scraper` | community | `publishedAfter` and `publishedBefore`; names on or off; replies; up to 100,000 per video |
 
@@ -83,7 +84,7 @@ When the `stonebridgeapi/` route is the better fit:
 - **The free plan:** all four work there with any input, at the prices below.
 - **Whole channels and playlists:** put the link in `videos` and set `maxVideosPerSource`. The transcripts come back in one run with the exact upload time of each video, and videos without captions cost nothing. If many of the videos have no captions, use the `apify-video-transcripts` skill, which adds speech-to-text in the same run.
 - **Translation:** `translateTo: "en"` returns the text and the subtitles in that language for the price of the transcript. It is machine translation, and the video needs captions in some language: `availableLanguages` on each row lists them. For a video without captions, or a translation that has to read well, use the `apify-video-transcript-translation` skill.
-- **When and how well:** `includeDetails: true` puts the exact likes and upload time, the comment count, tags and the channel's subscribers on every search result, at no extra charge. For a channel, `sortBy: "popular"` gives its most viewed videos and `publishedAfter: "30 days"` its recent ones.
+- **When and how well:** `includeDetails: true` puts the exact likes and upload time, the comment count, tags and the channel's subscribers on every search result, at no extra charge. For a channel, `sortBy: "popular"` gives its most viewed videos of all time, and with `publishedAfter: "30 days"` the most viewed of the last 30 days.
 - **Comments from a period:** `publishedAfter: "7 days"`, or `publishedAfter` and `publishedBefore` with two dates, reads only that part, also years back. Older comments are not charged. For more than about 1,000 comments of one video, set `sortBy: "newest"`.
 - **Rank that does not jump:** two identical YouTube searches usually share only about 7 of their first 10 videos. `track` with `onlyPositions: true` checks each keyword 3 times and returns the middle position and all three readings, for $0.0015 per keyword and tracked channel. It searches from the US, so for another country use `rowfeed/youtube-search-api`.
 
