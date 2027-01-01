@@ -12,7 +12,7 @@ description: >
   "demand and competition check". No Google or YouTube API key is needed. Out of scope: absolute
   monthly search volumes (Google Trends publishes relative 0-100 values, not counts), ad keyword bids
   and YouTube transcripts.
-author: Lee (leekung125)
+author: Lee (leekung125), with routes by Stonebridge
 author_url: https://apify.com/leekung125
 metadata:
   category: data-extraction
@@ -66,8 +66,8 @@ Out of scope (the boundary):
 | "where is the demand" | Trends only, `interestByRegion: true` | Yes |
 | "what should I write / make next" | Trends (`relatedQueries: true`), then YouTube search on the 3–5 strongest rising queries | No |
 | "how crowded is it" | Trends, then YouTube search | No |
-| "is this niche worth entering", "should I make a video about X" | Trends, then YouTube search on the related terms, then Step 7 on the one they would enter | No |
-| "can a small channel rank", "how big are the channels", "how old are the videos that rank" | Step 7 only | Yes |
+| "is this niche worth entering", "should I make a video about X" | Trends, then YouTube search on the related terms, then Step 7, two runs, on the one they would enter | No |
+| "can a small channel rank", "how big are the channels", "how old are the videos that rank" | Step 7 only, two runs for a "should I" question | Yes |
 | "what already ranks for this exact term" | YouTube search only | Yes — demand is already assumed |
 
 The second Actor earns its cost only when the answer has to be **demand *and* competition**. A trending term with 20 videos averaging 2M views is a different decision from a trending term whose top result has 4k views, and Trends alone cannot tell those apart.
@@ -266,7 +266,7 @@ Say what the data cannot settle as plainly as what it can: Trends gives no volum
 
 ### Step 7 — Only if video age or channel size matters: get both for the top 30
 
-To answer "can a new channel get in", look at how old the ranked videos are and how big their channels are. `stonebridgeapi/youtube-search-scraper` with `includeDetails: true` returns each video's publish date, likes and comment count, and its channel's subscribers, video count and join date. It costs $0.0015 per video on Apify's free plan ($0.0012 on Business), against $0.0005 in Step 5, so run it only on the one or two terms the user would make videos for. 30 videos cost $0.045. Rank, title, views and length are in these rows too, so the same term does not need Step 5 as well. Results are for the US only; for another country, see [references/gotchas.md](references/gotchas.md).
+To answer "can a new channel get in", look at how old the ranked videos are and how big their channels are. `stonebridgeapi/youtube-search-scraper` with `includeDetails: true` returns each video's publish date, likes and comment count, and its channel's subscribers, video count and join date. It costs $0.0015 per video on Apify's free plan ($0.0012 on Business), against $0.0005 in Step 5, so run it only on the one or two terms the user would make videos for. 30 videos cost $0.045, and two runs cost $0.09. Rank, title, views and length are in these rows too, so the same term does not need Step 5 as well. Results are for the US only; for another country, see [references/gotchas.md](references/gotchas.md).
 
 ```bash
 apify actors call "stonebridgeapi/youtube-search-scraper" \
@@ -308,7 +308,7 @@ Entry: hand plane restoration, 30 results, two runs. 6 and 5 of the videos are f
        but only a few, and the videos are old.
 ```
 
-This is a rule of thumb. The page shows the videos that made it and says nothing about the small channels that tried and did not. Results also change between runs: two runs of the same search share about 20 of 30 videos. Before the user spends money or months on the answer, run it twice, and report both counts if they land in different rows.
+This is a rule of thumb. The page shows the videos that made it and says nothing about the small channels that tried and did not. Results also change between runs: two runs of the same search share about 20 of 30 videos. Three runs for `hand plane restoration` found 6, 5 and 10 small channels, which is two rows of the table. So for any "should I" question, run it twice and report both counts. If they land in different rows, tell the user the answer is not settled.
 
 ## Actor routing
 
@@ -318,7 +318,7 @@ This is a rule of thumb. The page shows the videos that made it and says nothing
 | What already ranks on YouTube for a term, with the rank it held | `leekung125/youtube-search-scraper` | community | The competition half of Step 5; pay per delivered row |
 | Age and channel size of the videos that rank | `stonebridgeapi/youtube-search-scraper` | community | Step 7, with `includeDetails: true`; $0.0015 per video on the free plan. For the plain list, the row above costs a third |
 | Same Trends data from an Apify-maintained Actor | `apify/google-trends-scraper` | apify | Prefer it when the user wants an Apify-maintained Actor, or when their plan tier makes it cheaper per result |
-| Channel-wide pulls with publish dates, comments, transcript add-ons | `streamers/youtube-scraper` | community | Anything this skill's search Actor leaves `null` — verify its fields and price with `apify actors info` first. Its search rows have the date and subscriber count too, at $0.004 per video on the free plan, so use it for Step 7 if the user already works with it. Its field names differ, so the `jq` command does not read them |
+| Channel-wide pulls with publish dates, comments, transcript add-ons | `streamers/youtube-scraper` | apify | Anything this skill's search Actor leaves `null` — verify its fields and price with `apify actors info` first. Its search rows have the date and subscriber count too, at $0.004 per video on the free plan, so use it for Step 7 if the user already works with it. Its field names differ, so the `jq` command does not read them |
 | Transcript text for the videos found in Step 5 | `leekung125/youtube-transcript-scraper` | community | The next job after this one (also the author's, also paid) |
 
 `Tier` = `apify` (Apify-maintained, prefer) or `community` (third-party).
