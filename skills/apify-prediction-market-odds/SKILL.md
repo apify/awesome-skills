@@ -65,7 +65,9 @@ Out of scope (the boundary):
 ### Step 1: Turn the question into an input
 
 - **`query`** is one or two words that stand in the market's own title: `fed`, `bitcoin`, `senate`.
-  A full sentence matches nothing.
+  A full sentence matches nothing. The word also brings other topics: `fed` returned the Bank of
+  Canada, the SOFR rate and titles with "federally". Leave these rows out when the question is about
+  the US Federal Reserve.
 - **`category`** opens a wider field: `Politics`, `Economics`, `Crypto`, `Sports`, `Culture`,
   `Science`; several with commas.
 - **Always set `minVolume`**, 1000 as a start. Both sites list thousands of contracts that nobody
@@ -116,7 +118,8 @@ apify actors call "lergassy/prediction-markets-api" \
 ```
 
 **Where the two sites disagree.** Here `maxMarkets` sets how much of each board is read; only the
-matched pairs are billed, usually a handful:
+matched pairs are billed. This example gave 13 pairs ($0.02) on 31 December and can give more on a busy
+day. The ceiling is `maxMarkets` itself: 200 pairs, $0.30:
 
 ```bash
 apify actors call "lergassy/prediction-markets-api" \
@@ -132,7 +135,8 @@ apify actors call "lergassy/prediction-markets-api" \
   --json --user-agent apify-awesome-skills/apify-prediction-market-odds 2>/dev/null
 ```
 
-**Tomorrow's high in a city** (up to 2 rows, less than $0.01):
+**Tomorrow's high in a city** (up to 2 rows, less than $0.01). In the morning the market for the next
+day may not be open yet; then only today's row comes back:
 
 ```bash
 apify actors call "lergassy/kalshi-weather-scraper" \
@@ -166,7 +170,8 @@ Before answering:
    the rules decide which source counts.
 3. **Check the depth.** With a `spread` above about 0.05, or little `volume24h`, the probability is a
    guess by a few people. Report it as thin or leave it out.
-4. `priceChange24h` is a change in price: `0.03` means 3 percentage points, not 3%.
+4. `priceChange24h` is a change in price: `0.03` means 3 percentage points, not 3%. For a contract
+   that opened less than a day ago it equals the price itself. That is a new market, not a move.
 5. The outcomes of an event can add up to more than 100%. That is the market's margin; do not
    "correct" it silently.
 6. In `compare`, pairs are matched by their wording. Read both questions and both rules first. A gap
@@ -197,6 +202,7 @@ Before answering:
 | Hundreds of history rows | `marketIds` was empty or `historyDays` too long. |
 | A decided market is missing | Closed markets are left out. Set `includeClosed: true`. |
 | No row for a city | Kalshi has no open temperature market for it. The mapped cities are in the US. |
+| Only today's row with `days: 2` | Tomorrow's market is not open yet. Say so, do not present today's row as tomorrow, and run it again later in the day. |
 
 ### Hard cost cap
 
