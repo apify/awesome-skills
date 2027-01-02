@@ -81,14 +81,15 @@ The `apify-actor-start` event is charged once per GB of run memory, minimum one 
 # Start a capped run (replace actor ID and input JSON from the examples above)
 apify api POST "acts/holistic_sandpaper_7kc~shopify-app-store-parser/runs" \
   -p '{"maxTotalChargeUsd":0.03,"waitForFinish":60}' \
-  -d '{"mode":"category","category":"marketing-and-conversion-marketing-email-marketing","maxApps":20,"includeReviews":false}'
+  -d '{"mode":"category","category":"marketing-and-conversion-marketing-email-marketing","maxApps":20,"includeReviews":false}' \
+  --user-agent apify-awesome-skills/apify-marketplace-directory-research 2>/dev/null
 ```
 
    Note `data.id` and `data.defaultDatasetId` from the response. If `data.status` is still `RUNNING`, wait for completion with `apify runs wait <runId>`.
 3. Fetch the dataset rows using `defaultDatasetId` (or `storage.defaultDatasetId` when using MCP):
 
 ```bash
-apify datasets get-items <defaultDatasetId> --format json
+apify datasets get-items <defaultDatasetId> --format json --user-agent apify-awesome-skills/apify-marketplace-directory-research 2>/dev/null
 ```
 
 4. Present the returned rows as a clean table using the real field names above. Keep missing/unpublished contact or rating fields `null`/blank — never invent values.
