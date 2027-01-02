@@ -16,9 +16,9 @@ metadata:
 
 # Paid Ads Intelligence to MX-Verified B2B Leads
 
-Discover companies actively spending budget on **Meta Ad Library**, **Google Ads Transparency Center**, and **LinkedIn Ad Library**, score their longest-running winning creatives (including EU DSA reach), and chain their brand-owned landing domains into live **DNS MX/SPF/DMARC-verified B2B email and ad-pixel enrichment**.
+Discover companies actively spending budget on **Meta Ad Library**, **Google Ads Transparency Center**, and **LinkedIn Ad Library**, identify longest-running creatives (including EU DSA reach), and chain brand-owned landing domains into **B2B contact, DNS MX/SPF/DMARC, and ad-pixel enrichment**.
 
-> **Disclosure:** Routed `apexfetch/*` Actors are built and maintained by the author. Official `apify/*` alternatives are listed alongside them in [`references/actor-index.md`](references/actor-index.md). No affiliate parameters are used in this skill.
+> **Disclosure:** Routed `apexfetch/*` Actors are built and maintained by the author. Official Apify-maintained Actors (`apify/facebook-ads-scraper` and `vdrmota/contact-info-scraper`) are provided alongside them below and in [`references/actor-index.md`](references/actor-index.md) so users can choose based on budget and required fields. No affiliate parameters are used in this skill.
 
 ## Example prompts
 
@@ -42,21 +42,25 @@ Out of scope (the boundary):
 
 ## Workflow
 
-1. **Clarify target network and scope:** Identify whether the user wants **Meta** (DTC, e-commerce, local services), **Google Ads Transparency** (Search, Shopping, YouTube advertisers), **LinkedIn Ad Library** (B2B SaaS, enterprise), or a cross-channel comparison, plus country/region (`DE`, `US`, `GB`, `FR`) and strict `maxAds` / `maxDomains` caps.
+1. **Clarify target network, required fields, and budget:** Identify whether the user wants **Meta** (DTC, e-commerce, local services), **Google Ads Transparency** (Search, Shopping, YouTube advertisers), **LinkedIn Ad Library** (B2B SaaS, enterprise), or a cross-channel comparison, plus country/region (`DE`, `US`, `GB`, `FR`) and strict `maxAds` / `maxDomains` caps. For Meta, ask or decide whether standard ad extraction is enough (default to Apify's lower-cost `apify/facebook-ads-scraper` at `$0.0034` to `$0.0058`/ad) or whether EU DSA reach (`euTotalReach`), `minDaysRunning` filtering, and `winningAdScore` justify `apexfetch/meta-ad-library-winning-ads-scraper` (`$0.015`/ad Free, `$0.006`/ad Gold+ from 5 January 2027).
 2. **Inspect live input schema and pricing before calling:** Verify current parameter names and active `PAY_PER_EVENT` prices with `apify actors info` rather than guessing fields or rates.
 3. **Run Step 1 (Ad Library discovery), filter out social and marketplace domains, and check cost:** Start with a small pilot (`maxAds: 10`, `maxDomains: 5` to `10`) and confirm with the user before scaling past `$5` estimated PPE spend (see [`references/gotchas.md`](references/gotchas.md) for the exact rates effective 5 January 2027). Before Step 2 enrichment, record the unique brand-owned landing domains from Step 1 and drop social platforms (`facebook.com`, `instagram.com`, `wa.me`, `linktr.ee`) and retail marketplaces (`amazon.*` such as `amazon.in` or `amazon.de`, `ebay.*`, `etsy.com`, `walmart.com`, `shopee.*`, `aliexpress.com`, `flipkart.com`, `zalando.*`).
-4. **Chain Step 2 (B2B Website Leads enrichment) and verify domain provenance:** Pass the Step 1 `defaultDatasetId` into `apexfetch/b2b-website-leads-contact-enricher` via `inputDatasetId` (which declares `"resourceType": "dataset"` and `"resourcePermissions": ["READ"]`, skips social/marketplace domains automatically, and fails the run cleanly if the dataset cannot be read), or pass the filtered `domains` array directly with `verifyMxRecords: true` and `detectTechAndPixels: true`. After Step 2 finishes, cross-check that every returned `domain` is present in the filtered landing-domain set from Step 1 before presenting leads to the user.
-5. **Deliver structured lead and creative intelligence:** Summarize top winning creatives (`pageName`, `daysRunning`, `winningAdScore`, `euTotalReach`, `landingUrl`) paired with verified advertiser contacts (`domain`, `b2bLeadQualityScore`, `primaryEmail`, `emailProvider`, `hasMxRecord`, `hasSpfRecord`, `hasDmarcRecord`, `ecommercePlatform`, `isRunningPaidAds`) and the Apify Console dataset link.
+4. **Chain Step 2 (B2B Website Contact enrichment) and verify domain provenance:** Choose between:
+   - **`vdrmota/contact-info-scraper` (Apify-maintained alternative):** Pass the filtered Step 1 landing URLs via `startUrls` when you only need website emails, phone numbers, and social links without DNS MX/SPF/DMARC checks or ad-pixel detection.
+   - **`apexfetch/b2b-website-leads-contact-enricher` (community):** Pass the Step 1 `defaultDatasetId` via `inputDatasetId` (which declares `"resourceType": "dataset"` and `"resourcePermissions": ["READ"]`, skips social/marketplace domains automatically, and fails cleanly if the dataset cannot be read) or pass the filtered `domains` array when you also need live DNS MX/SPF/DMARC deliverability checks, mail-host identification, and 36 ad-pixel/storefront signals in one pass.
+   After Step 2 finishes, cross-check that every returned `domain` is present in the filtered landing-domain set from Step 1 before presenting leads to the user.
+5. **Deliver structured lead and creative intelligence:** Summarize top creatives paired with advertiser contacts and the Apify Console dataset link. **Verification rule:** only call an email address "verified" when `hasMxRecord` is `true` (and `hasVerifiedEmail` is `true`). If a contact record has an email string with `hasMxRecord: false`, list it separately as unverified and warn the user before outbound use.
 
 ## Actor routing
 
-| User need | Actor ID | Tier | Best for |
-|-----------|----------|------|----------|
-| Meta Ad Library winning ads + EU DSA reach | `apexfetch/meta-ad-library-winning-ads-scraper` | community | Active ads, `daysRunning`, `winningAdScore`, `euTotalReach`, decoded `landingUrl` |
-| Official Meta Ad Library baseline | `apify/facebook-ads-scraper` | apify | Official Apify Store Meta Ad Library scraper |
+| User need | Actor ID | Tier | When to choose |
+|-----------|----------|------|----------------|
+| Meta Ad Library (default bulk ad discovery) | `apify/facebook-ads-scraper` | apify | **Default for Meta:** Apify-maintained and lower cost (`$0.0034` to `$0.0058`/ad) when standard ad creatives and destination URLs are enough |
+| Meta Ad Library + EU DSA reach & winning-ad scoring | `apexfetch/meta-ad-library-winning-ads-scraper` | community | Higher cost from 5 Jan 2027 (`$0.015`/ad Free, `$0.006` Gold+); choose when you specifically need `euTotalReach`, `minDaysRunning` filtering, `winningAdScore`, or built-in landing-page tech enrichment |
 | Google Ads Transparency (Search / YouTube / Shopping) | `apexfetch/google-ads-transparency-scraper` | community | Competitor domain/keyword ads + EU reach & targeting (`region`, `adFormat`) |
 | LinkedIn Ad Library (B2B SaaS ads, no cookies) | `apexfetch/linkedin-ad-library-scraper` | community | B2B sponsor creatives & EU impressions by company/keyword (`countries`, `dateOption`) |
-| Chain advertiser domains -> verified B2B emails & pixels | `apexfetch/b2b-website-leads-contact-enricher` | community | Live DNS MX/SPF/DMARC verification, `primaryEmail`, `b2bLeadQualityScore`, storefront & ad pixels |
+| Website emails, phones & social links (Apify-maintained) | `vdrmota/contact-info-scraper` | apify | **Apify-maintained alternative for Step 2:** extracts emails, phones, and social profiles from filtered landing URLs (`startUrls`) |
+| Chain advertiser domains -> MX-verified B2B emails & ad pixels | `apexfetch/b2b-website-leads-contact-enricher` | community | Direct `inputDatasetId` chaining, live DNS MX/SPF/DMARC verification (`hasMxRecord`), mail provider, `b2bLeadQualityScore`, and 36 ad-pixel/storefront signals |
 
 See [`references/actor-index.md`](references/actor-index.md) for full parameter guidance, exact 5 January 2027 event pricing, and fallback routing.
 
@@ -67,12 +71,24 @@ Always include `--json` (or `--format json` for datasets), `--user-agent apify-a
 ### 1. Inspect live input schema and pricing
 
 ```bash
-apify actors info "apexfetch/meta-ad-library-winning-ads-scraper" --input --json \
+apify actors info "apify/facebook-ads-scraper" --input --json \
   --user-agent apify-awesome-skills/apify-paid-ads-to-b2b-leads \
   2>/dev/null
 ```
 
-### 2. Discover active Meta winning ads with EU DSA reach
+### 2. Discover active Meta ads (default Apify Actor or EU-reach community Actor)
+
+**Default (lower cost, Apify-maintained):** pass a Meta Ad Library search URL to `apify/facebook-ads-scraper`:
+
+```bash
+apify actors call "apify/facebook-ads-scraper" \
+  -i '{"startUrls":[{"url":"https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=DE&q=skincare"}],"resultsLimit":10}' \
+  --json \
+  --user-agent apify-awesome-skills/apify-paid-ads-to-b2b-leads \
+  2>/dev/null
+```
+
+**When EU DSA reach (`euTotalReach`), `minDaysRunning`, or `winningAdScore` is needed:**
 
 ```bash
 apify actors call "apexfetch/meta-ad-library-winning-ads-scraper" \
@@ -110,9 +126,19 @@ apify actors call "apexfetch/linkedin-ad-library-scraper" \
   2>/dev/null
 ```
 
-### 4. Chain Step 1 dataset into MX-verified B2B email and pixel enrichment
+### 4. Chain Step 1 domains into B2B contact enrichment
 
-Replace `STEP1_DATASET_ID` with the `defaultDatasetId` returned by Step 2 or Step 3 (or pass the filtered brand domains via `"domains": [...]` if you pre-filtered marketplaces locally):
+**Option A (Apify-maintained alternative for emails, phones, and social links):** pass the filtered Step 1 brand URLs to `vdrmota/contact-info-scraper`:
+
+```bash
+apify actors call "vdrmota/contact-info-scraper" \
+  -i '{"startUrls":[{"url":"https://examplebrand.com"}],"maxRequestsPerStartUrl":4,"sameDomain":true}' \
+  --json \
+  --user-agent apify-awesome-skills/apify-paid-ads-to-b2b-leads \
+  2>/dev/null
+```
+
+**Option B (direct dataset chaining + live DNS MX/SPF/DMARC verification + 36 ad pixels):** replace `STEP1_DATASET_ID` with the `defaultDatasetId` returned by Step 2 or Step 3 (or pass the filtered brand domains via `"domains": [...]`):
 
 ```bash
 apify actors call "apexfetch/b2b-website-leads-contact-enricher" \
@@ -130,9 +156,10 @@ apify datasets get-items "ENRICHED_DATASET_ID" --format json \
   2>/dev/null
 ```
 
-Before reporting results to the user, verify two invariants on the Step 2 output:
-1. The Step 2 run status is `SUCCEEDED` (if `inputDatasetId` was unreadable or contained only social/marketplace links, the Actor fails cleanly rather than returning unrelated defaults).
+Before reporting results to the user, verify three invariants on the Step 2 output:
+1. The Step 2 run status is `SUCCEEDED` (if `inputDatasetId` was unreadable or contained only social/marketplace links, `apexfetch/b2b-website-leads-contact-enricher` fails cleanly rather than returning unrelated defaults).
 2. Every `domain` in `ENRICHED_DATASET_ID` appears in the filtered brand-domain list extracted from `STEP1_DATASET_ID` (strip `www.` and lowercase before comparing). Discard and flag any mismatch.
+3. Only mark an email as "verified" when `hasMxRecord` is `true` (if `hasMxRecord` is `false`, label the contact unverified even when `primaryEmail` is populated).
 
 ## Key output fields to present
 
@@ -141,5 +168,5 @@ Before reporting results to the user, verify two invariants on the Step 2 output
 
 ## References
 
-- [`references/actor-index.md`](references/actor-index.md): full routing table across Meta, Google, LinkedIn, and B2B enrichment Actors with exact 5 January 2027 event pricing
+- [`references/actor-index.md`](references/actor-index.md): full routing table across Meta, Google, LinkedIn, and B2B enrichment Actors (including Apify-maintained defaults/alternatives and exact 5 January 2027 event pricing)
 - [`references/gotchas.md`](references/gotchas.md): cost guardrails, EU DSA region rules, marketplace filtering, dataset-chaining verification, and failure recovery
