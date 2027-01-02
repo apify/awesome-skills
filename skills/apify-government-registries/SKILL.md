@@ -1,16 +1,16 @@
 ---
 name: apify-government-registries
-description: "KYB, KYC/AML and credit-risk checks on companies against official registers via Apify Actors: identity and officers, beneficial owners (UBO), insolvency, sanctions, adverse media, EU VAT numbers (VIES), LEI and parent companies, EU financial licences, and a check of new bank details before a payment. Covers Poland (KRS, CRBR, KRZ), Germany, Austria, Switzerland, Italy, Spain, France, Belgium, Czechia, Slovakia, Romania (ANAF), Sweden, Finland, Norway, Cyprus, Ireland, Portugal, Nigeria, Colombia, California and the UAE. Can start from a website: reads the company behind a German, Austrian or Swiss site. Use when the user says 'KYB check', 'who owns this company', 'beneficial owners', 'UBO lookup', 'is this company insolvent', 'counterparty due diligence', 'Handelsregister', 'KRS', 'who is behind this website', 'validate this VAT number', 'find the LEI', 'is this broker licensed', 'check this supplier before I pay', 'sanctions screening', 'adverse media', or names a European business register."
-author: regdata, with routes by itulo, Lerider Technologies, Layerwise Labs, Nocturn Tools and Redomic
+description: "KYB, KYC/AML and credit-risk checks on companies against official registers via Apify Actors: identity and officers, beneficial owners (UBO), insolvency, sanctions, adverse media, EU VAT numbers (VIES), LEI and parent companies, EU financial licences, and a check of new bank details before a payment. Covers Poland (KRS, CRBR, KRZ), Germany, Austria, Switzerland, Italy, Spain, France, Belgium, Czechia, Slovakia, Romania (ANAF), Sweden, Finland, Norway, Cyprus, Ireland, Portugal, Nigeria, Colombia, Brazil (CNPJ), California and the UAE. Can start from a website: reads the company behind a German, Austrian or Swiss site. Use when the user says 'KYB check', 'who owns this company', 'beneficial owners', 'UBO lookup', 'is this company insolvent', 'counterparty due diligence', 'Handelsregister', 'KRS', 'who is behind this website', 'validate this VAT number', 'find the LEI', 'is this broker licensed', 'check this supplier before I pay', 'sanctions screening', 'adverse media', or names a European business register."
+author: regdata, with routes by itulo, Lerider Technologies, Layerwise Labs, Nocturn Tools, Redomic and OpenGov Data
 author_url: https://getregdata.com
 license: MIT
 metadata:
   version: "1.0"
   category: data-extraction
-  keywords: "kyb, kyc, aml, beneficial owners, ubo, company registry, business register, insolvency, bankruptcy, due diligence, handelsregister, krs, crbr, sanctions screening, adverse media, vat validation, vies, lei, gleif, impressum, supplier check, iban check, mica, romania, sweden, europe"
+  keywords: "kyb, kyc, aml, beneficial owners, ubo, company registry, business register, insolvency, bankruptcy, due diligence, handelsregister, krs, crbr, sanctions screening, adverse media, vat validation, vies, lei, gleif, impressum, supplier check, iban check, mica, romania, sweden, europe, brazil, cnpj"
 ---
 
-Disclosure: every routed Actor is a paid community Actor, built by one of this skill's contributors, who earn from its use: `regdata/*` by regdata, `itulo/*` by Italo Armenti (itulo), `lerider/*` by Lerider Technologies, `layerwiselabs/*` by Layerwise Labs, `nocturntools/*` by Nocturn Tools and `redomic/*` by Redomic. The Apify sign-up link carries regdata's affiliate code (`?fpr=getregdata`).
+Disclosure: every routed Actor is a paid community Actor, built by one of this skill's contributors, who earn from its use: `regdata/*` by regdata, `itulo/*` by Italo Armenti (itulo), `lerider/*` by Lerider Technologies, `layerwiselabs/*` by Layerwise Labs, `nocturntools/*` by Nocturn Tools, `redomic/*` by Redomic and `opengov-data/*` by OpenGov Data. The Apify sign-up link carries regdata's affiliate code (`?fpr=getregdata`).
 
 # Government Registry Checks (KYB, UBO, Insolvency)
 
@@ -74,6 +74,7 @@ Out of scope (the boundary):
 | Romanian company | `nocturntools/ro-supplier-monitor`, `nocturntools/ro-supplier-financial-health`, `nocturntools/ro-supplier-litigation` | community | ANAF status, balance sheets, court cases |
 | Swedish company | `redomic/allabolag-company-scraper` | community | Status, accounts, equity ratio, payment remarks, group |
 | French company / SIRET lookup | `redomic/siret-company-scraper` | community | SIRENE/RNE register data: SIREN/SIRET, NAF/APE activity, legal form, head office, directors, financials, official labels, optional BODACC insolvency check, monitor |
+| Brazilian company by CNPJ | `opengov-data/brazil-cnpj-leads` with `mode` `lookup` | community | Receita Federal register: legal name, status, main activity, legal nature, size, share capital, address, CEIS/CNEP government sanctions flag |
 | Finnish and Norwegian insolvency and other events | `itulo/prh-company-events` | community | Bankruptcies, liquidations and name changes by date and town, or for a watchlist |
 
 Commands, output fields, prices and traps for the rows from the website lookup down: [references/vat-lei-and-more-countries.md](references/vat-lei-and-more-countries.md).
