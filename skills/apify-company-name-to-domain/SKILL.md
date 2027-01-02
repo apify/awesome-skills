@@ -40,7 +40,7 @@ Out of scope (the boundary):
 | User has | Actor ID | Tier | Best for |
 |-----------|----------|------|----------|
 | Company names, wants websites | `datagleaner/company-domain-finder` | community | Website and domain with confidence and evidence; logo and LinkedIn page |
-| Company names, wants contacts too, up to 500 websites | `datagleaner/company-domain-finder` with `findContacts: true` | community | One run, contacts on the same row |
+| Company names, wants contacts too, up to 10,000 websites | `datagleaner/company-domain-finder` with `findContacts: true` | community | One run, contacts on the same row |
 | The finished domain run, wants contacts | `datagleaner/website-contact-details-scraper` | community | Reads that dataset; gives the page each email was found on. Best for bigger lists, or when the matches should be checked first |
 
 Inputs and output fields per Actor are in `references/actor-index.md`.
@@ -108,8 +108,9 @@ Never start a second run because the first is slow; that charges twice.
 
 ### 5. Contacts, if asked
 
-- **Small list, one run:** add `"findContacts": true` (and `maxContactSites`, 50 by default, at most 500) in step 4. The contacts Actor then runs on the same account, and its charges are **not** covered by the cap from step 4.
+- **Small list, one run:** add `"findContacts": true` (and `maxContactSites`, 50 by default, at most 10,000) in step 4. The contacts Actor then runs on the same account, and its charges are **not** covered by the cap from step 4.
 - **Bigger list, or matches to check first:** run the contacts Actor on the finished dataset. It skips rows without a website. Use the `apify api` form from step 4 with `datagleaner~website-contact-details-scraper` to cap it.
+- **Alternative:** `vdrmota/contact-info-scraper`, maintained by Apify, also reads contacts from websites.
 
 ```bash
 apify actors call "datagleaner/website-contact-details-scraper" \
